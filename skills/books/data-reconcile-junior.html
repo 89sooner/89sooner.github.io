@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>두 표 모두 세 줄인데 한 주문이 사라졌다 · data-reconcile 초급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;--pencil:#f8c959;--on-pencil:#152d37;--stamp:#b7453e;--robo-a:#f48d52;--robo-b:#57c5b4;--sky:#84c0f4;
+ --peach:#ffb888;--mint:#70ceb5;--gold:#ffcc58;--lilac:#bba4f4;--blue:#83b9f6;--pink:#ff9191;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+
+.f-ra{fill:var(--robo-a)}.f-rb,.f-go,.f-b{fill:var(--robo-b)}.f-rim{fill:var(--rim,var(--sky))}.f-onp{fill:var(--on-pencil)}
+.s-panel{fill:none;stroke:var(--panel);stroke-width:3;stroke-linecap:round}.w7{stroke-width:7}
+.xmark,.route{fill:none;stroke:var(--stamp);stroke-width:4;stroke-linecap:round}.route{stroke-width:3;stroke-dasharray:5 6}
+.case>div{grid-column:2;grid-row:1}.case figure{grid-column:1;grid-row:1}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="shelf"><b>초급 개발자판 · 조사와 데이터</b><code>data-reconcile</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>두 표 모두 세 줄인데 한 주문이 사라졌다</h1>
+      <p>정산 시스템을 옮긴 주희는 이전 표와 새 표의 행 수가 같아 안심했습니다. 합계도 같았습니다. 그런데 고객 한 명이 주문이 보이지 않는다고 합니다.</p>
+    </div>
+    <figure class="pic"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="돋보기를 들이대자 나란히 놓인 네 구슬 중 하나가 크게 보여요." viewBox="0 0 480 248">
+        <path d="M0 204Q80 151 180 198T360 188Q425 156 480 180V270H0Z" fill="var(--line)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 226Q180 188 280 220T480 209V260H0Z" fill="var(--panel)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(48 44) rotate(0) scale(0.75)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(410 50) rotate(0) scale(1)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g><ellipse cx="81" cy="216" rx="52" ry="6" opacity=".14" fill="var(--ink)"/><ellipse cx="398" cy="219" rx="47" ry="6" opacity=".14" fill="var(--ink)"/><ellipse cx="240" cy="213" rx="90" ry="6" opacity=".14" fill="var(--ink)"/><g transform="translate(79 137) rotate(-5) scale(1)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q56 35 50 5" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q56 35 50 5" fill="none" stroke="var(--peach)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="5" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(398 143) rotate(5) scale(0.96)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--mint)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="8" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="145" y="134" width="189" height="54" rx="22" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="175" cy="161" r="13" fill="var(--peach)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="170.84" cy="156.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="218" cy="161" r="13" fill="var(--peach)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="213.84" cy="156.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="261" cy="161" r="13" fill="var(--peach)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256.84" cy="156.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="304" cy="161" r="13" fill="var(--blue)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="299.84" cy="156.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(261 161) rotate(0) scale(0.8)"><path d="M26 26L60 60" fill="none" stroke="#27324c" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 26L60 60" fill="none" stroke="var(--peach)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="40" fill="none" stroke="#27324c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="40" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-23 -10q4 -12 15 -14" fill="none" stroke="var(--panel)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(190 83) rotate(0) scale(1)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(303 62) rotate(0) scale(0.56)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg></figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　개념을 그림으로</span>
+      <h2>합계가 가리는 두 상자의 차이</h2>
+      <p>주문 번호처럼 같은 거래를 가리키는 값을 키라고 부릅니다. 양쪽에서 키가 고유한지 먼저 확인합니다. 중복된 줄을 무리하게 짝지으면 다른 거래가 정상처럼 보일 수 있습니다.</p>
+    </div>
+    <figure class="pic"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="가 상자는 세 개에서 두 개로 줄고 나 상자는 한 개에서 두 개로 늘었어요." viewBox="0 0 400 230">
+        <rect x="35.0" y="21" width="138" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="104" y="45" font-size="19" fill="var(--ink)" text-anchor="middle">어제</text><rect x="227.0" y="21" width="138" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="296" y="45" font-size="19" fill="var(--ink)" text-anchor="middle">오늘</text><rect x="16.0" y="84" width="52" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="108" font-size="17" fill="var(--ink)" text-anchor="middle">가</text><rect x="74" y="79" width="119" height="46" rx="11" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="95" cy="102" r="13" fill="var(--peach)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90.84" cy="97.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="132" cy="102" r="13" fill="var(--peach)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="127.84" cy="97.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="169" cy="102" r="13" fill="var(--peach)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="164.84" cy="97.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><rect x="16.0" y="152" width="52" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="176" font-size="17" fill="var(--ink)" text-anchor="middle">나</text><rect x="74" y="147" width="119" height="46" rx="11" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="95" cy="170" r="13" fill="var(--blue)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90.84" cy="165.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><rect x="208.0" y="84" width="52" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="234" y="108" font-size="17" fill="var(--ink)" text-anchor="middle">가</text><rect x="266" y="79" width="119" height="46" rx="11" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="287" cy="102" r="13" fill="var(--peach)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="282.84" cy="97.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="324" cy="102" r="13" fill="var(--peach)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="319.84" cy="97.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><rect x="208.0" y="152" width="52" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="234" y="176" font-size="17" fill="var(--ink)" text-anchor="middle">나</text><rect x="266" y="147" width="119" height="46" rx="11" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="287" cy="170" r="13" fill="var(--blue)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="282.84" cy="165.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="324" cy="170" r="13" fill="var(--blue)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="319.84" cy="165.58" r="2.99" fill="#fff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg></figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>이전 표</span><b>A · B · C</b></li>
+    <li><span>이후 표</span><b>A · A · C</b></li>
+    <li><span>차이</span><b>A 중복 B 누락</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>거래 번호로 찾은 빈자리</h2>
+      <p>A와 B의 금액이 같아 합계에서는 차이가 사라졌습니다. 주희는 중복 A와 누락 B를 먼저 보고하고 짝이 분명한 C의 금액을 따로 대조합니다.</p>
+    </div>
+    <figure class="screen"><b>예시 기록</b><code>이전   A 100원   B 100원   C 200원
+이후   A 100원   A 100원   C 200원
+<span>합계   양쪽 모두 400원</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$data-reconcile 이전 CSV와 새 CSV를 주문 번호로 대조해 줘. 중복과 누락을 먼저 찾고 고유한 주문끼리 금액 차이와 전체 합계를 보여 줘.</p>
+  </section>
+  <details>
+    <summary>한 주문에 여러 상품이 있는 표라면 주문 번호 중복은 모두 오류일까요?</summary>
+    <p>표의 한 줄이 상품 한 개라면 주문 번호가 반복될 수 있습니다. 주문 번호와 상품 행 번호를 묶어 실제로 고유한 키인지 확인합니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="data-reconcile-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

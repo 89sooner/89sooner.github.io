@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>첫 화면에서 어디를 눌러야 할까? · soonho-design 초급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;--pencil:#f8c959;--on-pencil:#152d37;--stamp:#b7453e;--robo-a:#f48d52;--robo-b:#57c5b4;--sky:#84c0f4;
+ --peach:#ffb888;--mint:#70ceb5;--gold:#ffcc58;--lilac:#bba4f4;--blue:#83b9f6;--pink:#ff9191;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+
+.f-ra{fill:var(--robo-a)}.f-rb,.f-go,.f-b{fill:var(--robo-b)}.f-rim{fill:var(--rim,var(--sky))}.f-onp{fill:var(--on-pencil)}
+.s-panel{fill:none;stroke:var(--panel);stroke-width:3;stroke-linecap:round}.w7{stroke-width:7}
+.xmark,.route{fill:none;stroke:var(--stamp);stroke-width:4;stroke-linecap:round}.route{stroke-width:3;stroke-dasharray:5 6}
+.case>div{grid-column:2;grid-row:1}.case figure{grid-column:1;grid-row:1}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="shelf"><b>초급 개발자판 · 설계와 화면</b><code>soonho-design</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>첫 화면에서 어디를 눌러야 할까?</h1>
+      <p>지원은 첫 프로젝트 생성 화면에 똑같이 진한 버튼 세 개를 놓았습니다. 처음 온 동료는 새로 만들기와 예제 둘러보기 중 어디서 시작할지 망설였습니다.</p>
+    </div>
+    <figure class="pic"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="두 로봇이 빨간 깃발이 달린 노란 미끄럼틀을 발견했어요." viewBox="0 0 480 248">
+        <path d="M0 204Q80 151 180 198T360 188Q425 156 480 180V270H0Z" fill="var(--line)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 226Q180 188 280 220T480 209V260H0Z" fill="var(--panel)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(48 44) rotate(0) scale(0.75)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(410 50) rotate(0) scale(1)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g><ellipse cx="81" cy="216" rx="52" ry="6" opacity=".14" fill="var(--ink)"/><ellipse cx="398" cy="219" rx="47" ry="6" opacity=".14" fill="var(--ink)"/><ellipse cx="240" cy="213" rx="90" ry="6" opacity=".14" fill="var(--ink)"/><g transform="translate(79 137) rotate(-5) scale(1)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q56 35 50 5" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q56 35 50 5" fill="none" stroke="var(--peach)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="5" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(398 143) rotate(5) scale(0.96)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--blue)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="8" fill="var(--blue)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--blue)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--blue)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--blue)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(228 128) rotate(0) scale(1.13)"><path d="M-62 63L-39 -39H9V64 M-51 15H8 M-56 39H8 M-46 -9H8" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -56H4C40 -56 38 36 85 36V59C12 59 24 -35 -4 -35H-40Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -56v-30 M-40 -84H1L-8 -74L1 -64H-40Z" fill="var(--pink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-79 66H92" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(303 68) rotate(0) scale(0.8)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg></figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　개념을 그림으로</span>
+      <h2>똑같이 강조한 세 개의 표지판</h2>
+      <p>화면의 우선순위는 사용자가 하려는 일에서 정합니다. 여기서는 첫 프로젝트 만들기가 핵심입니다. 행동 이름과 결과를 가까이 두고 자주 쓰지 않는 선택은 한 단계 낮춰 보입니다.</p>
+    </div>
+    <figure class="pic"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="서로 다른 곳을 가리키는 세 팻말이 색과 모양은 같아요." viewBox="0 0 400 230">
+        <g transform="translate(73 105) rotate(0) scale(0.83)"><rect x="-7" y="-6" width="14" height="88" rx="6" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-64 -30H43L70 0L43 30H-64Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="-4" y="7" font-size="21" fill="#182937" text-anchor="middle">그네</text></g><g transform="translate(199 105) rotate(0) scale(0.83)"><rect x="-7" y="-6" width="14" height="88" rx="6" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-64 -30H43L70 0L43 30H-64Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="-4" y="7" font-size="21" fill="#182937" text-anchor="middle">시소</text></g><g transform="translate(325 105) rotate(0) scale(0.83)"><rect x="-7" y="-6" width="14" height="88" rx="6" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-64 -30H43L70 0L43 30H-64Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="-4" y="7" font-size="21" fill="#182937" text-anchor="middle">쉼터</text></g>
+      </svg></figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>목적</span><b>첫 프로젝트</b></li>
+    <li><span>주요 동작</span><b>새로 만들기</b></li>
+    <li><span>보조 동작</span><b>예제 둘러보기</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>처음 온 사람을 위한 행동 순서</h2>
+      <p>진한 색을 빼도 버튼인지 알아볼 수 있어야 합니다. 지원은 키보드 포커스와 빈 화면, 생성 중, 실패 후 재시도 상태를 그리고 좁은 화면에서 긴 한글이 잘리지 않는지 확인합니다.</p>
+    </div>
+    <figure class="screen"><b>예시 기록</b><code>제목       첫 프로젝트를 시작하세요
+주요 버튼   프로젝트 만들기
+<span>보조 링크   예제로 먼저 둘러보기</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$soonho-design 첫 프로젝트 화면에서 가장 중요한 행동이 보이게 다듬어 줘. 한글 문구, 키보드 포커스, 모바일과 다크 모드, 생성 실패 후 동작도 보여 줘.</p>
+  </section>
+  <details>
+    <summary>주요 버튼을 강조했더니 보조 링크가 배경에 묻혔습니다. 괜찮을까요?</summary>
+    <p>보조 행동도 읽고 선택할 수 있어야 합니다. 글자 대비를 회복하고 크기, 배치, 여백으로 우선순위를 구분합니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="soonho-design-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

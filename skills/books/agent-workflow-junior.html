@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>초록색 검사 결과가 어제 커밋이라면 · agent-workflow 초급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;--pencil:#f8c959;--on-pencil:#152d37;--stamp:#b7453e;--robo-a:#f48d52;--robo-b:#57c5b4;--sky:#84c0f4;
+ --peach:#ffb888;--mint:#70ceb5;--gold:#ffcc58;--lilac:#bba4f4;--blue:#83b9f6;--pink:#ff9191;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+
+.f-ra{fill:var(--robo-a)}.f-rb,.f-go,.f-b{fill:var(--robo-b)}.f-rim{fill:var(--rim,var(--sky))}.f-onp{fill:var(--on-pencil)}
+.s-panel{fill:none;stroke:var(--panel);stroke-width:3;stroke-linecap:round}.w7{stroke-width:7}
+.xmark,.route{fill:none;stroke:var(--stamp);stroke-width:4;stroke-linecap:round}.route{stroke-width:3;stroke-dasharray:5 6}
+.case>div{grid-column:2;grid-row:1}.case figure{grid-column:1;grid-row:1}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robo-core" viewBox="0 0 120 160">
+      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
+      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
+      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
+      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
+      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
+      <circle class="f-ink" cx="48" cy="58" r="5"/>
+      <circle class="f-ink" cx="72" cy="58" r="5"/>
+      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
+      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
+      <circle class="o f-panel" cx="60" cy="120" r="9"/>
+    </symbol>
+    <symbol id="robo" viewBox="0 0 120 160">
+      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
+      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
+      <use href="#robo-core" width="120" height="160"/>
+    </symbol>
+    <symbol id="robo-b" viewBox="0 0 120 160">
+      <use href="#robo" width="120" height="160"/>
+      <circle class="o f-none" cx="48" cy="58" r="10"/>
+      <circle class="o f-none" cx="72" cy="58" r="10"/>
+      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
+    </symbol>
+    <symbol id="castle" viewBox="0 0 200 190">
+      <rect class="o f-pencil" x="20" y="52" width="52" height="60"/>
+      <rect class="o f-pencil" x="128" y="52" width="52" height="60"/>
+      <polygon class="o f-stamp" points="12,52 46,10 80,52"/>
+      <polygon class="o f-stamp" points="120,52 154,10 188,52"/>
+      <rect class="o f-panel" x="38" y="68" width="16" height="22" rx="8"/>
+      <rect class="o f-panel" x="146" y="68" width="16" height="22" rx="8"/>
+      <rect class="o f-sky" x="20" y="112" width="160" height="70" rx="4"/>
+      <path class="o f-panel" d="M86 182 V148 a14 14 0 0 1 28 0 V182 Z"/>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 협업과 기억</b><code>agent-workflow</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>초록색 검사 결과가 어제 커밋이라면</h1>
+      <p>서윤은 동료가 남긴 작업을 이어받았습니다. 검사는 초록색인데 그 뒤에 수정 커밋이 한 개 더 있습니다. 지금 병합해도 될까요?</p>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 600 290" role="img" aria-label="로봇 뚝딱이와 꼼꼼이가 알림장을 사이에 두고 서 있어요. 뚝딱이는 어제 뭐 했더라 하고, 꼼꼼이는 알림장 보면 돼 하고 말해요.">
+        <rect class="f-line" x="0" y="249" width="600" height="41"/>
+        <path class="o f-panel" d="M45 14 H215 a25 25 0 0 1 0 50 H142 L128 84 L116 64 H45 a25 25 0 0 1 0 -50 Z"/>
+        <text x="130" y="47" text-anchor="middle" font-size="23">어제 뭐 했더라?</text>
+        <path class="o f-panel" d="M385 14 H555 a25 25 0 0 1 0 50 H484 L472 84 L458 64 H385 a25 25 0 0 1 0 -50 Z"/>
+        <text x="470" y="47" text-anchor="middle" font-size="23">알림장 보면 돼!</text>
+        <use href="#robo" x="70" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
+        <use href="#robo-b" x="410" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
+        <rect class="o f-pencil" x="240" y="100" width="120" height="150" rx="10"/>
+        <rect class="o f-panel" x="254" y="130" width="92" height="46" rx="6"/>
+        <text x="300" y="162" text-anchor="middle" font-size="24">알림장</text>
+        <line class="s-onp" x1="262" y1="200" x2="338" y2="200"/>
+        <line class="s-onp" x1="262" y1="218" x2="316" y2="218"/>
+        <circle class="o f-panel" cx="258" cy="100" r="6"/>
+        <circle class="o f-panel" cx="279" cy="100" r="6"/>
+        <circle class="o f-panel" cx="300" cy="100" r="6"/>
+        <circle class="o f-panel" cx="321" cy="100" r="6"/>
+        <circle class="o f-panel" cx="342" cy="100" r="6"/>
+        <text x="130" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
+        <text x="470" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
+      </svg></figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　개념을 그림으로</span>
+      <h2>성을 쌓은 뒤 따로 확인할 세 가지</h2>
+      <p>기존 작업 번호와 작업 위치부터 찾습니다. 이어받은 기록의 브랜치, 커밋, 미커밋 변경을 현재 상태와 비교합니다. 어떤 코드에서 나온 검사 결과인지 연결돼야 재사용할 수 있습니다.</p>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="알림장에 성 만들기라고 쓰고, 문이 열려요, 흔들어도 튼튼해요, 친구가 봐 줬어요 세 칸을 적어 둔 그림">
+          <rect class="o f-panel" x="50" y="28" width="300" height="244" rx="12"/>
+          <line class="s-stamp w2" x1="96" y1="30" x2="96" y2="270" opacity=".5"/>
+          <line class="s-line" x1="96" y1="106" x2="349" y2="106"/>
+          <line class="s-line" x1="96" y1="150" x2="349" y2="150"/>
+          <line class="s-line" x1="96" y1="194" x2="349" y2="194"/>
+          <line class="s-line" x1="96" y1="238" x2="349" y2="238"/>
+          <circle class="o f-scene" cx="74" cy="58" r="6"/>
+          <circle class="o f-scene" cx="74" cy="96" r="6"/>
+          <circle class="o f-scene" cx="74" cy="134" r="6"/>
+          <circle class="o f-scene" cx="74" cy="172" r="6"/>
+          <circle class="o f-scene" cx="74" cy="210" r="6"/>
+          <circle class="o f-scene" cx="74" cy="248" r="6"/>
+          <text x="116" y="86" font-size="28">성 만들기</text>
+          <rect class="o f-panel" x="116" y="119" width="22" height="22" rx="5"/>
+          <text x="150" y="138" font-size="21">문이 열려요</text>
+          <rect class="o f-panel" x="116" y="163" width="22" height="22" rx="5"/>
+          <text x="150" y="182" font-size="21">흔들어도 튼튼해요</text>
+          <rect class="o f-panel" x="116" y="207" width="22" height="22" rx="5"/>
+          <text x="150" y="226" font-size="21">친구가 봐 줬어요</text>
+          <g transform="translate(378 150) rotate(28)">
+            <rect class="o f-stamp" x="-10" y="-100" width="20" height="18" rx="4"/>
+            <rect class="o f-line" x="-10" y="-84" width="20" height="10"/>
+            <rect class="o f-pencil" x="-10" y="-74" width="20" height="110"/>
+            <polygon class="o f-panel" points="-10,36 10,36 0,62"/>
+            <polygon class="f-ink" points="-4,52 4,52 0,62"/>
+          </g>
+        </svg></figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>이전 검사</span><b>변경 A 통과</b></li>
+    <li><span>현재 코드</span><b>변경 B 추가</b></li>
+    <li><span>다음 단계</span><b>다시 검증</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>검사를 통과한 코드는 어느 쪽일까?</h2>
+      <p>서윤은 B에서 관련 검사를 다시 돌리고 새 근거를 붙여 검토를 요청합니다. 검사가 끝났다는 사실만으로 독립 검토, 병합, 배포까지 끝났다고 보고하지 않습니다.</p>
+    </div>
+    <figure class="screen"><b>예시 기록</b><code>기록된 상태   A에서 검사 통과
+현재 상태     B에서 한 파일 변경
+<span>독립 검토     아직 대기</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$agent-workflow 기존 작업을 찾아 현재 브랜치와 인계 기록을 대조해 줘. 재사용할 수 있는 검사 근거와 다시 확인할 항목을 나누고 검토 전에는 병합을 보류해 줘.</p>
+  </section>
+  <details>
+    <summary>작업 번호는 같지만 현재 작업 폴더에 출처가 불분명한 수정이 있다면요?</summary>
+    <p>어떤 파일이 달라졌는지와 소유가 불명확한 부분을 보고합니다. 변경을 덮어쓰지 않고 작업 범위를 확인한 뒤 이어갑니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="agent-workflow-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

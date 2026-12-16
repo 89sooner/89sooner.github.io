@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>두 번 눌러야 저장되는 이유 · like-fable5 초급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;--pencil:#f8c959;--on-pencil:#152d37;--stamp:#b7453e;--robo-a:#f48d52;--robo-b:#57c5b4;--sky:#84c0f4;
+ --peach:#ffb888;--mint:#70ceb5;--gold:#ffcc58;--lilac:#bba4f4;--blue:#83b9f6;--pink:#ff9191;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+
+.f-ra{fill:var(--robo-a)}.f-rb,.f-go,.f-b{fill:var(--robo-b)}.f-rim{fill:var(--rim,var(--sky))}.f-onp{fill:var(--on-pencil)}
+.s-panel{fill:none;stroke:var(--panel);stroke-width:3;stroke-linecap:round}.w7{stroke-width:7}
+.xmark,.route{fill:none;stroke:var(--stamp);stroke-width:4;stroke-linecap:round}.route{stroke-width:3;stroke-dasharray:5 6}
+.case>div{grid-column:2;grid-row:1}.case figure{grid-column:1;grid-row:1}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robo-core" viewBox="0 0 120 160">
+      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
+      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
+      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
+      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
+      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
+      <circle class="f-ink" cx="48" cy="58" r="5"/>
+      <circle class="f-ink" cx="72" cy="58" r="5"/>
+      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
+      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
+      <circle class="o f-panel" cx="60" cy="120" r="9"/>
+    </symbol>
+    <symbol id="robo" viewBox="0 0 120 160">
+      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
+      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
+      <use href="#robo-core" width="120" height="160"/>
+    </symbol>
+    <symbol id="robo-b" viewBox="0 0 120 160">
+      <use href="#robo" width="120" height="160"/>
+      <circle class="o f-none" cx="48" cy="58" r="10"/>
+      <circle class="o f-none" cx="72" cy="58" r="10"/>
+      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
+    </symbol>
+    <symbol id="train" viewBox="0 0 180 116">
+      <rect class="o f-pencil" x="118" y="18" width="18" height="26"/>
+      <rect class="o f-ink" x="113" y="10" width="28" height="10" rx="3"/>
+      <rect class="o f-sky" x="70" y="42" width="82" height="40" rx="8"/>
+      <rect class="o f-stamp" x="12" y="16" width="58" height="66" rx="5"/>
+      <rect class="o f-panel" x="24" y="28" width="34" height="24" rx="4"/>
+      <polygon class="o f-ink" points="158,80 174,92 158,92"/>
+      <rect class="o f-ink" x="8" y="80" width="150" height="12" rx="4"/>
+      <circle class="o f-pencil" cx="40" cy="96" r="16"/>
+      <circle class="f-ink" cx="40" cy="96" r="4"/>
+      <circle class="o f-pencil" cx="92" cy="96" r="16"/>
+      <circle class="f-ink" cx="92" cy="96" r="4"/>
+      <circle class="o f-pencil" cx="136" cy="99" r="13"/>
+      <circle class="f-ink" cx="136" cy="99" r="4"/>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 입문과 문제 해결</b><code>like-fable5</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>두 번 눌러야 저장되는 이유</h1>
+      <p>수빈이 만든 메모 앱에서 첫 저장만 사라집니다. 서버가 느린 건지 버튼이 값을 늦게 읽는 건지 아직 모릅니다.</p>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 600 290" role="img" aria-label="꼼꼼이가 기차가 안 간다고 하자 뚝딱이가 종이를 들고 차근차근 보겠다고 말해요. 가운데에 멈춘 장난감 기차가 있어요.">
+        <rect class="f-line" x="0" y="249" width="600" height="41"/>
+        <rect class="f-ink" x="206" y="255" width="14" height="6" rx="2"/>
+        <rect class="f-ink" x="246" y="255" width="14" height="6" rx="2"/>
+        <rect class="f-ink" x="286" y="255" width="14" height="6" rx="2"/>
+        <rect class="f-ink" x="326" y="255" width="14" height="6" rx="2"/>
+        <rect class="f-ink" x="366" y="255" width="14" height="6" rx="2"/>
+        <path class="o f-panel" d="M45 14 H205 a25 25 0 0 1 0 50 H122 L108 84 L96 64 H45 a25 25 0 0 1 0 -50 Z"/>
+        <text x="125" y="47" text-anchor="middle" font-size="23">차근차근 볼게!</text>
+        <path class="o f-panel" d="M405 14 H555 a25 25 0 0 1 0 50 H504 L492 84 L478 64 H405 a25 25 0 0 1 0 -50 Z"/>
+        <text x="480" y="47" text-anchor="middle" font-size="23">기차가 안 가!</text>
+        <text class="t-muted" x="300" y="118" text-anchor="middle" font-size="20">덜컹… 멈춤</text>
+        <use href="#robo" x="50" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
+        <use href="#robo-b" x="430" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
+        <line class="o" x1="196" y1="250" x2="404" y2="250"/>
+        <use href="#train" x="210" y="137" width="180" height="116"/>
+        <rect class="o f-panel" x="164" y="186" width="40" height="52" rx="4"/>
+        <rect class="f-ink" x="175" y="181" width="18" height="9" rx="2"/>
+        <line class="s-line" x1="171" y1="204" x2="197" y2="204"/>
+        <line class="s-line" x1="171" y1="216" x2="197" y2="216"/>
+        <line class="s-line" x1="171" y1="228" x2="197" y2="228"/>
+        <text x="110" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
+        <text x="490" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
+      </svg></figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　개념을 그림으로</span>
+      <h2>기차 한 바퀴, 저장 한 번</h2>
+      <p>같은 브라우저에서 새 메모를 열고 한 글자를 쓴 뒤 딱 한 번 저장합니다. 화면에 보인 값, 실제 요청에 실린 값, 서버가 돌려준 값을 시간순으로 나란히 둡니다.</p>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이가 큰 종이에 다 됐다는 건 기차가 한 바퀴 도는 것이라고 적고 동그란 기찻길을 그려요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <line class="o w5" x1="222" y1="240" x2="206" y2="281"/>
+          <line class="o w5" x1="408" y1="240" x2="424" y2="281"/>
+          <rect class="o f-panel" x="180" y="36" width="270" height="206" rx="10"/>
+          <text class="t-stamp" x="204" y="86" font-size="26">다 됐다 =</text>
+          <text x="204" y="126" font-size="22">기차가 한 바퀴 돌기</text>
+          <ellipse class="o f-none dash" cx="315" cy="186" rx="92" ry="30"/>
+          <polygon class="f-ink" points="354,153 367,160 354,167"/>
+          <rect class="o f-stamp" x="210" y="174" width="28" height="18" rx="3"/>
+          <circle class="f-ink" cx="217" cy="194" r="4"/>
+          <circle class="f-ink" cx="231" cy="194" r="4"/>
+          <use href="#robo" x="20" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <g transform="translate(146 228) rotate(60)">
+            <rect class="o f-pencil" x="-5" y="-26" width="10" height="44"/>
+            <polygon class="o f-panel" points="-5,-26 5,-26 0,-38"/>
+          </g>
+        </svg></figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>입력창</span><b>새 값 A</b></li>
+    <li><span>첫 요청</span><b>빈 문자열</b></li>
+    <li><span>서버 응답</span><b>빈 문자열</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>값이 처음 달라지는 지점</h2>
+      <p>서버에 도착하기 전부터 값이 비어 있습니다. 저장 함수가 이전 값을 잡고 있는지 확인하고, 이 사례에서는 입력값을 직접 넘긴 뒤 첫 클릭과 재저장을 모두 다시 검사합니다.</p>
+    </div>
+    <figure class="screen"><b>예시 기록</b><code>화면        A
+보낸 본문   {&quot;text&quot;:&quot;&quot;}
+<span>받은 본문   {&quot;text&quot;:&quot;&quot;}</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$like-fable5 첫 저장에서만 내용이 사라져. 화면 값과 요청 본문을 비교해서 두 가설을 가르고, 수정 후 같은 경로에서 재현이 사라졌는지 확인해 줘.</p>
+  </section>
+  <details>
+    <summary>처음 보낸 본문에 이미 A가 있었다면 어디를 볼까요?</summary>
+    <p>클라이언트가 빈 값을 보냈다는 가설은 약해집니다. 응답과 새로 읽은 메모를 대조해 저장 과정과 화면 갱신 중 어느 쪽에서 값이 달라지는지 좁힙니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="like-fable5-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

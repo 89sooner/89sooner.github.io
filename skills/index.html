@@ -102,16 +102,14 @@ li:nth-child(6n){--wash:#f1e7d7}
 .grid>li:has(.editions){border-radius:1.25rem;box-shadow:0 3px 0 #132f2920}
 .grid>li:has(.editions) .card{height:auto;flex:1;border-radius:1.25rem 1.25rem 0 0;box-shadow:none;border-bottom:none;transform:none}
 .editions,.modes{display:flex;gap:.4rem;align-items:center}
-.editions{padding:0 1rem 1rem;border:1px solid var(--line);border-top:none;border-radius:0 0 1.25rem 1.25rem;background:var(--surface)}
+.editions{gap:.25rem;padding:0 .65rem .75rem;border:1px solid var(--line);border-top:none;border-radius:0 0 1.25rem 1.25rem;background:var(--surface)}
 .editions a,.modes button{flex:1;display:flex;justify-content:center;align-items:center;min-height:44px;padding:.4rem .3rem;border-radius:.76rem;background:var(--shy);font-size:.91rem;font-weight:750;letter-spacing:-.04em;text-decoration:none}
-.editions{gap:.25rem;padding:0 .65rem .75rem}
 .editions a{flex:1.45;font-size:clamp(.78rem,1.1vw,.9rem);padding:.35rem .08rem;line-height:1.35}
 .editions a:first-child{flex:1}
 .editions a[data-edition="junior"]{background:var(--hero);color:var(--brand)}
-.editions a[data-edition="advanced"]{background:var(--ink);color:var(--surface)}
+.editions a[data-edition="advanced"]{background:color-mix(in srgb,var(--ring) 12%,var(--surface));color:var(--ring)}
 .editions a:hover,.editions a:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-.editions a:hover,.editions a:focus-visible{background:var(--brand);color:var(--active)}
-.editions [aria-current="true"]{box-shadow:inset 0 0 0 2px var(--surface),inset 0 0 0 4px var(--brand)}
+.editions a[aria-current="true"]{color:var(--active);background:var(--brand)}
 .tools .modes{padding:3px;gap:.25rem;border-radius:1rem;background:var(--shy)}
 .tools .modes button{border:0;padding:.4rem .78rem;border-radius:.85rem;font-size:.91rem}
 .tools .modes button[aria-pressed="true"]{background:var(--brand);color:var(--active)}
@@ -15177,6 +15175,7 @@ details{margin-top:.65rem}
     style.textContent = [...doc.querySelectorAll("head style")].map(s => s.textContent).join("\n");
     svg.prepend(style);
     svg.dataset.theme = "light";
+    if (svg.classList.contains("blueprint")) svg.style.borderRadius = "0";
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
   }
   const parts = one("#book-parts")?.textContent.split("\n");
@@ -15227,7 +15226,7 @@ details{margin-top:.65rem}
   } else if (available.includes("junior")) {
     one(".lead").textContent = "다섯 살의 눈높이로 읽거나 초급 개발자의 첫 실무로 만나 보세요.";
   }
-  let view = available.find(v => location.hash === "#" + v) || "";
+  let view = "";
   let selected = filters[0];
   let visible = books;
   function showCover(book, version) {
@@ -15301,7 +15300,6 @@ details{margin-top:.65rem}
   });
   one(".field").hidden = false;
   one(".filters").hidden = false;
-  update();
 
   // A new document keeps SVG fragments and per-book styles independent.
   // A related book outside the active filter uses the complete sequence.
@@ -15392,14 +15390,26 @@ details{margin-top:.65rem}
     frame.removeAttribute("srcdoc");
     opener?.focus({preventScroll:true});
   };
-  const direct = versions.find(v => location.hash.startsWith("#" + v + "-")) || "eli5";
-  const prefix = direct === "eli5" ? "#book-" : "#" + direct + "-";
-  const linked = books.find(b => b[direct] && prefix + b.key === location.hash);
-  if (linked && dialog.showModal) {
-    opener = linked.item.querySelector("a");
-    opener.scrollIntoView({block:"center"});
-    read(linked, direct);
+  function followLink() {
+    const target = location.hash.slice(1);
+    if (available.includes(target) || !target) {
+      if (dialog.open) dialog.close();
+      view = target;
+      update();
+      return;
+    }
+    const direct = versions.find(v => target.startsWith(v + "-")) || "eli5";
+    const prefix = direct === "eli5" ? "book-" : direct + "-";
+    const linked = books.find(b => b[direct] && prefix + b.key === target);
+    update();
+    if (linked && dialog.showModal) {
+      opener = linked.item.querySelector("a");
+      opener.scrollIntoView({block:"center"});
+      read(linked, direct);
+    }
   }
+  window.addEventListener("hashchange", followLink);
+  followLink();
 })();
 </script>
 </body>

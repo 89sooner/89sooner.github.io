@@ -81,6 +81,7 @@ h2{font-size:1.4rem}
 .card{display:flex;flex-direction:column;height:100%;border-radius:1.25rem;text-decoration:none;border:1px solid var(--line);background:var(--surface);overflow:hidden;box-shadow:0 3px 0 #132f2920}
 .jacket{display:none;background:var(--wash,#f8e9c9);aspect-ratio:1.85;position:relative;overflow:hidden}
 .jacket:has(img){display:block}
+.card[href$="-junior.html"] .jacket{aspect-ratio:400 / 244}
 .jacket img{position:absolute;width:100%;height:100%;object-fit:contain}
 li:nth-child(6n+2){--wash:#f7dfd5}
 li:nth-child(6n+3){--wash:#dbece7}
@@ -12836,7 +12837,7 @@ a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
     }
     const doc = new DOMParser().parseFromString(html, "text/html");
     const jacket = cover(doc);
-    const subject = doc.querySelector(".case h2")?.textContent;
+    const subject = id.startsWith("junior-") ? doc.querySelector(".case h2")?.textContent : null;
     doc.querySelectorAll("style,svg,footer").forEach(el => el.remove());
     return {html, jacket, subject, title:doc.querySelector("h1").textContent, text:normalize(doc.body.textContent)};
   }

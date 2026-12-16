@@ -89,6 +89,23 @@ li:nth-child(6n){--wash:#f1e7d7}
 .sign{margin-top:auto;gap:.4rem;font-weight:600;color:var(--brand)}
 .sign code{font:600 .8rem/1.35 ui-monospace,"SFMono-Regular",Consolas,monospace}
 .sign span{font-size:1.3rem;line-height:1}
+.grid>li{display:flex;flex-direction:column}
+.grid>li:has(.editions){border-radius:1.25rem;box-shadow:0 3px 0 #132f2920}
+.grid>li:has(.editions) .card{height:auto;flex:1;border-radius:1.25rem 1.25rem 0 0;box-shadow:none;border-bottom:none;transform:none}
+.editions,.modes{display:flex;gap:.4rem;align-items:center}
+.editions{padding:0 1rem 1rem;border:1px solid var(--line);border-top:none;border-radius:0 0 1.25rem 1.25rem;background:var(--surface)}
+.editions a,.modes button{flex:1;display:flex;justify-content:center;align-items:center;min-height:44px;padding:.4rem .3rem;border-radius:.76rem;background:var(--shy);font-size:.91rem;font-weight:750;letter-spacing:-.04em;text-decoration:none}
+.editions a:last-child{flex:1.45;background:var(--hero);color:var(--brand)}
+.editions a:hover,.editions a:focus-visible{background:var(--brand);color:var(--active)}
+.editions [aria-current="true"]{box-shadow:inset 0 0 0 2px var(--brand)}
+.tools .modes{padding:3px;gap:.25rem;border-radius:1rem;background:var(--shy)}
+.tools .modes button{border:0;padding:.4rem .78rem;border-radius:.85rem;font-size:.91rem}
+.tools .modes button[aria-pressed="true"]{background:var(--brand);color:var(--active)}
+@media(max-width:800px){
+  .tools:has(.modes:not([hidden])){flex-wrap:wrap;row-gap:.4rem;padding-block:.45rem}
+  .tools .modes{order:4;flex:0 0 100%}
+  .tools .modes button{min-height:44px}
+}
 .empty{padding:3.5rem 1.5rem;background:var(--shy);border-radius:1.5rem;text-align:center}
 .empty p{margin:.6rem 0 1.25rem;color:var(--muted)}
 footer{margin:3rem auto 0;border-top:1px solid var(--line);padding:1.5rem 0 2rem;color:var(--muted);font-size:.9rem;gap:.75rem;flex-wrap:wrap}
@@ -550,6 +567,10 @@ iframe{width:100%;border:none;flex:1;min-height:0}
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>목록
     </button>
     <div class="info" aria-live="polite"><b id="current"></b><span id="position"></span></div>
+    <div class="modes" role="group" aria-label="그림책 버전 선택" hidden>
+      <button type="button" data-edition="eli5" aria-pressed="true">다섯 살</button>
+      <button type="button" data-edition="junior" aria-pressed="false">초급 개발자</button>
+    </div>
     <div class="turns">
       <button type="button" id="prev" aria-label="이전 그림책">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>이전</span>
@@ -10980,24 +11001,50 @@ a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
     item.querySelector(".jacket").append(img);
   }
+  function edition(item, id) {
+    const source = document.getElementById(id);
+    if (!source) return null;
+    const html = source.textContent;
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    if (id.startsWith("story-")) cover(doc, item);
+    doc.querySelectorAll("style,svg,footer").forEach(el => el.remove());
+    return {html, title:doc.querySelector("h1").textContent, text:normalize(doc.body.textContent)};
+  }
   const books = [...document.querySelectorAll("[data-book]")].map(item => {
     const key = item.dataset.book;
-    const html = document.getElementById("story-" + key).textContent;
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    cover(doc, item);
-    doc.querySelectorAll("style,svg,footer").forEach(el => el.remove());
-    const text = normalize(item.textContent + doc.body.textContent);
-    const title = item.querySelector("strong").textContent;
-    return {item, key, html, text, title};
+    const eli5 = edition(item, "story-" + key);
+    const junior = edition(item, "junior-" + key);
+    const storage = "skills.library.edition." + key;
+    let preferred = "eli5";
+    try {
+      if (junior && localStorage.getItem(storage) === "junior") preferred = "junior";
+    } catch { /* No storage needed to read. */ }
+    const text = normalize(item.querySelector(".card").textContent);
+    const book = {item, key, eli5, junior, storage, preferred, text};
+    for (const link of item.querySelectorAll("[data-edition]")) {
+      link.title = book[link.dataset.edition].title;
+    }
+    return book;
   });
+  if (books.some(book => book.junior)) {
+    one(".lead").textContent = "다섯 살의 눈높이로 읽거나 초급 개발자의 첫 실무로 만나 보세요.";
+  }
   let selected = filters[0];
   let visible = books;
   function update() {
     const terms = query.value.trim().split(/\s+/).map(normalize).filter(Boolean);
     const shelf = selected.dataset.shelf;
-    visible = books.filter(({item, text}) => {
-      const match = (!shelf || item.dataset.shelf === shelf) && terms.every(term => text.includes(term));
+    visible = books.filter(book => {
+      const {item, text, eli5, junior} = book;
+      const matches = part => part && terms.every(t => text.includes(t) || part.text.includes(t));
+      const simple = matches(eli5), dev = matches(junior);
+      const match = (!shelf || item.dataset.shelf === shelf) && (simple || dev);
       item.hidden = !match;
+      book.defaultEdition = simple && dev ? book.preferred : dev ? "junior" : "eli5";
+      item.querySelector(".card").href = "books/" + book.key + "-" + book.defaultEdition + ".html";
+      for (const link of item.querySelectorAll("[data-edition]")) {
+        link.setAttribute("aria-current", link.dataset.edition === book.defaultEdition);
+      }
       return match;
     });
     filters.forEach(el => el.setAttribute("aria-pressed", el === selected));
@@ -11031,27 +11078,45 @@ a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
 
   // A new document keeps SVG fragments and per-book styles independent.
   // A related book outside the active filter uses the complete sequence.
-  let sequence, index, opener;
-  function read(book) {
+  const picker = one(".modes");
+  let sequence, index, opener, active;
+  function read(book, requested = active, remember = false) {
     sequence = visible.includes(book) ? visible : books;
     index = sequence.indexOf(book);
-    one("#current").textContent = book.title;
+    active = requested === "junior" && book.junior ? "junior" : "eli5";
+    const {title, html} = book[active];
+    if (remember) {
+      book.preferred = active;
+      try { localStorage.setItem(book.storage, active); } catch { /* Session only. */ }
+      update();
+    }
+    picker.hidden = !book.junior;
+    for (const button of picker.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", button.dataset.edition === active);
+    }
+    one("#current").textContent = title;
     one("#position").textContent = (sequence === books ? "전체 " : "목록 ") + (index + 1) + " / " + sequence.length;
     one("#prev").disabled = index === 0;
     one("#next").disabled = index === sequence.length - 1;
-    frame.title = book.title;
+    frame.title = title;
     const mode = root.dataset.theme;
-    frame.srcdoc = mode ? book.html.replace(/<html\b/i, '<html data-theme="' + mode + '"') : book.html;
+    frame.srcdoc = mode ? html.replace(/<html\b/i, '<html data-theme="' + mode + '"') : html;
     if (!dialog.open) dialog.showModal();
   }
-  for (const book of books) {
-    const link = book.item.querySelector("a");
-    link.onclick = e => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !dialog.showModal) return;
-      e.preventDefault();
-      opener = link;
-      read(book);
+  for (const button of picker.querySelectorAll("button")) {
+    button.onclick = () => {
+      if (active !== button.dataset.edition) read(sequence[index], button.dataset.edition, true);
     };
+  }
+  for (const book of books) {
+    for (const link of book.item.querySelectorAll("a")) {
+      link.onclick = e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !dialog.showModal) return;
+        e.preventDefault();
+        opener = link;
+        read(book, link.dataset.edition || book.defaultEdition, !!link.dataset.edition);
+      };
+    }
   }
   frame.onload = () => {
     const doc = frame.contentDocument;
@@ -11059,7 +11124,8 @@ a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
     doc.addEventListener("keydown", e => { if (e.key === "Escape") dialog.close(); });
     for (const anchor of doc.querySelectorAll("a[href]")) {
       const href = anchor.getAttribute("href");
-      const related = books.find(b => b.key + "-eli5.html" === href);
+      const edition = href.endsWith("-junior.html") ? "junior" : "eli5";
+      const related = books.find(b => b.key + "-" + edition + ".html" === href && b[edition]);
       if (href.startsWith("#")) {
         anchor.onclick = e => {
           e.preventDefault();
@@ -11068,7 +11134,7 @@ a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
       } else if (related || href === "../index.html") {
         anchor.onclick = e => {
           e.preventDefault();
-          if (related) read(related);
+          if (related) read(related, edition);
           else dialog.close();
         };
       }
@@ -11081,11 +11147,12 @@ a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
     frame.removeAttribute("srcdoc");
     opener?.focus({preventScroll:true});
   };
-  const linked = books.find(book => "#" + book.item.id === location.hash);
+  const direct = location.hash.startsWith("#junior-") ? "junior" : "eli5";
+  const linked = books.find(b => b[direct] && (direct === "junior" ? "#junior-" + b.key : "#" + b.item.id) === location.hash);
   if (linked && dialog.showModal) {
     opener = linked.item.querySelector("a");
     opener.scrollIntoView({block:"center"});
-    read(linked);
+    read(linked, direct);
   }
 })();
 </script>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>토큰 예산에 담을 증거 고르기 · ctx-pack 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>ctx-pack</code></div>
+      <h1>토큰 예산에 담을 증거 고르기</h1>
+      <p>남은 입력 예산은 10단위다. 오류 지점, 호출자, 실패 테스트를 통째로 넣으면 넘친다. 필수 지시문 비용을 먼저 떼고 나머지 조각의 선택을 재현한다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="가장 중요한 파일 하나가 최선일까? · 15 pt">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#212b52"/>
+<text x="28" y="36" fill="#a9c6ff" font-size="15" text-anchor="start">PACK VALUE</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  06</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">15 pt</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 132)">
+<rect x="0" y="7" width="201" height="14" rx="4" fill="#ffbe7b"/><text x="238" y="20" fill="#ffbe7b" font-size="15" text-anchor="middle">9 pt</text><rect x="0" y="46" width="167" height="14" rx="4" fill="#a9c6ff"/><rect x="173" y="46" width="167" height="14" rx="4" fill="#a9c6ff"/><text x="83" y="82" fill="#f3fbff" font-size="15" text-anchor="middle">8 pt</text><text x="256" y="82" fill="#f3fbff" font-size="15" text-anchor="middle">7 pt</text>
+</g></svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>가장 중요한 파일 하나가 최선일까?</h2>
+      <p>조각마다 추정 토큰 수와 연관도 점수를 기록한다. 예산 1단위가 100토큰이라고 하자. 작은 예제에서 가능한 부분집합을 전부 비교해 탐욕적으로 첫 파일을 고른 결과와 대조한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="저장소 조각 변경점과 의존성 → 크기 추정 토큰 비용 및 연관도 평가 가치 점수 → 부분집합 선택 예산 10단위 → 입력 묶음 호출자와 테스트">
+<g class="port" transform="translate(200 43)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">저장소 조각</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">변경점과 의존성</text>
+</g>
+<path d="M200 76V96H104V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 106l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 76V96H296V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">크기 추정</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">토큰 비용</text>
+</g>
+<g class="unit" transform="translate(296 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">연관도 평가</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">가치 점수</text>
+</g>
+<path d="M104 182V202H200V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 182V202H200V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 255)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">부분집합 선택</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">예산 10단위</text>
+</g>
+<path d="M200 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">입력 묶음</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">호출자와 테스트</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">from itertools import combinations
+
+items = [("오류 지점", 6, 9), ("호출자", 5, 8),
+         ("테스트", 5, 7)]
+options = (group for n in range(len(items) + 1)
+           for group in combinations(items, n))
+cost = lambda g: sum(i[1] for i in g)
+value = lambda g: sum(i[2] for i in g)
+best = max((g for g in options if cost(g) &lt;= 10),
+           key=value)
+assert cost(best) == 10 and value(best) == 15
+print([x[0] for x in best], value(best))</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">['호출자', '테스트'] 15</code>
+    <p>가장 높은 단일 점수 9를 먼저 쓰면 남은 4단위에 다른 조각을 넣지 못한다. 값 15는 이 점수표에서의 최적해다. 실제 묶음에는 선택한 줄 범위와 파일 지문을 남기고 직렬화 후 길이를 다시 센다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$ctx-pack 필수 오류 줄을 먼저 예약하고 나머지 예산 안에서 호출자와 테스트를 비교해 줘. 빠진 범위도 적어 줘.</p>
+    <details>
+      <summary>후보가 수천 개로 늘어나면?</summary>
+      <p>부분집합 열거는 후보가 하나 늘 때마다 두 배가 된다. 필수 문맥을 고정한 뒤 후보를 줄이고 예산별 최고 가치를 저장하는 동적 계획법을 쓸 수 있다. 중복 정보의 가치는 따로 조정한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="ctx-pack-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

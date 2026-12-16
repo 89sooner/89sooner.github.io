@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>늦게 온 저장 응답이 이기는 순간 · like-fable5 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>like-fable5</code></div>
+      <h1>늦게 온 저장 응답이 이기는 순간</h1>
+      <p>편집 화면에서 두 번 저장한 뒤 첫 번째 글이 다시 보인다. 서버 기록은 최신인데 화면만 과거로 돌아간다. 응답 순서와 화면 상태 갱신 규칙을 분리해 재현한다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="같은 두 응답의 순서만 뒤집으면 어떻게 될까? · 1 / 2">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#13344a"/>
+<text x="28" y="36" fill="#86def3" font-size="15" text-anchor="start">STALE RENDER</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  03</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">1 / 2</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 132)">
+<path d="M20 18H110L224 72H316" stroke="#ffbe7b" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 72H110L224 18H316" stroke="#86def3" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="18" r="18" fill="#ffbe7b"/><text x="20" y="23" fill="#0b2134" font-size="14" text-anchor="middle">1</text><circle cx="20" cy="72" r="18" fill="#86def3"/><text x="20" y="77" fill="#0b2134" font-size="14" text-anchor="middle">2</text><circle cx="318" cy="18" r="18" fill="#86def3"/><text x="318" y="23" fill="#0b2134" font-size="14" text-anchor="middle">2</text><circle cx="318" cy="72" r="18" fill="#ffbe7b"/><text x="318" y="77" fill="#0b2134" font-size="14" text-anchor="middle">1</text>
+</g></svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>같은 두 응답의 순서만 뒤집으면 어떻게 될까?</h2>
+      <p>두 요청의 버전은 저장소가 같은 문서에서 단조 증가하도록 부여했다고 가정한다. 네트워크 대신 순열을 입력해 매번 같은 실패를 만든다. 비교 대상은 서버에 남은 값과 화면에 그려진 값이다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="저장 요청 같은 문서 → 첫 번째 요청 버전 1 · 지연 및 두 번째 요청 버전 2 · 먼저 도착 → 화면 리듀서 버전 최댓값 유지 → 렌더링 최종 버전 2">
+<g class="port" transform="translate(200 43)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">저장 요청</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">같은 문서</text>
+</g>
+<path d="M200 76V96H104V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 106l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 76V96H296V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">첫 번째 요청</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">버전 1 · 지연</text>
+</g>
+<g class="unit" transform="translate(296 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">두 번째 요청</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">버전 2 · 먼저 도착</text>
+</g>
+<path d="M104 182V202H200V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 182V202H200V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 255)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">화면 리듀서</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">버전 최댓값 유지</text>
+</g>
+<path d="M200 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">렌더링</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">최종 버전 2</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">from itertools import permutations
+
+def render(replies, guard):
+    current = 0
+    for version in replies:
+        if not guard or version &gt; current:
+            current = version
+    return current
+
+orders = list(permutations([1, 2]))
+bad = [p for p in orders if render(p, False) != 2]
+assert all(render(p, True) == 2 for p in orders)
+assert render([2, 2, 1], True) == 2
+print("재현 순서", bad)
+print("수정 후", render(bad[0], True))</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">재현 순서 [(2, 1)]
+수정 후 2</code>
+    <p>기존 구현은 재현 순서에서 마지막 응답을 그대로 화면에 썼다. 버전 비교를 추가하면 순서를 뒤집거나 같은 응답을 재전송해도 화면이 되돌아가지 않는다. 두 순열은 운영에서의 발생 빈도를 알려 주지 않는다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$like-fable5 두 저장 응답의 도착 순서를 고정해 회귀를 재현하고, 서버와 화면 중 어디서 값이 바뀌는지 좁혀 줘.</p>
+    <details>
+      <summary>서버 자체가 예전 값으로 덮였다면?</summary>
+      <p>화면의 버전 검사로는 복구할 수 없다. 저장 시 기대 버전을 비교하는 조건부 쓰기를 시험하고, 두 탭에서 같은 버전을 읽고 수정하는 충돌을 별도로 재현한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="like-fable5-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

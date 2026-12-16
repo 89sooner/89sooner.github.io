@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>저장 알림 뒤의 읽기 일관성 · web-probe 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>web-probe</code></div>
+      <h1>저장 알림 뒤의 읽기 일관성</h1>
+      <p>테스트 환경에서 프로필을 저장했다. 화면에는 완료 알림이 떠도 새 창은 한동안 이전 이름을 보여 준다. 응답과 새 조회에 같은 변경 번호를 남겨 읽기 지연을 측정한다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="몇 번째 관찰을 저장 성공의 증거로 쓸까? · 420 ms">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#30244a"/>
+<text x="28" y="36" fill="#dfbaff" font-size="15" text-anchor="start">FIRST MATCH</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  17</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">420 ms</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 132)">
+<path d="M4 45H337M336 10V85" stroke="#36556b" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="45" r="8" fill="#ffbe7b"/><text x="42" y="78" fill="#ffbe7b" font-size="15" text-anchor="middle">80</text><circle cx="149" cy="45" r="8" fill="#ffbe7b"/><text x="149" y="78" fill="#ffbe7b" font-size="15" text-anchor="middle">240</text><circle cx="277" cy="45" r="8" fill="#dfbaff"/><text x="277" y="78" fill="#dfbaff" font-size="15" text-anchor="middle">420</text><text x="277" y="20" fill="#f3fbff" font-size="15" text-anchor="middle">v42</text>
+</g></svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>몇 번째 관찰을 저장 성공의 증거로 쓸까?</h2>
+      <p>저장 시점을 단조 시계의 원점으로 삼는다. 캐시를 공유하지 않는 조회에서 동일 버전과 기대값을 처음 본 시각을 기록한다. 실제 브라우저가 남길 수 있는 관측 기록을 작은 함수로 재생한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="브라우저 저장 동작 → 쓰기 서비스 승인 번호 42 → 알림 표시 요청 접수 및 조회 모델 비동기 반영 → 독립 재조회 번호와 값 확인">
+<g class="port" transform="translate(200 43)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">브라우저</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">저장 동작</text>
+</g>
+<path d="M200 76V96H200V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 149)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">쓰기 서비스</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">승인 번호 42</text>
+</g>
+<path d="M200 182V202H104V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 212l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 182V202H296V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">알림 표시</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">요청 접수</text>
+</g>
+<g class="unit" transform="translate(296 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">조회 모델</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">비동기 반영</text>
+</g>
+<path d="M104 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">독립 재조회</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">번호와 값 확인</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">def observe(trace, deadline):
+    prev = -1
+    for ms, rev, name in trace:
+        if ms &lt; prev:
+            raise ValueError("시각 역전")
+        prev = ms
+        if ms &gt; deadline:
+            break
+        if rev &gt; 42:
+            return "후속 변경 확인"
+        if rev == 42 and name == "새 이름":
+            return ms
+    return "미확인"
+
+log = [(80, 41, "옛 이름"), (240, 41, "옛 이름"),
+       (420, 42, "새 이름")]
+assert observe(log, 419) == "미확인"
+assert observe(log, 420) == 420
+print(observe(log, 500), "ms")</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">420 ms</code>
+    <p>240ms 때는 예전 값이고 420ms 때 새 값이다. 실제 반영 시점은 그 사이일 수 있다. 고정 대기 후 한 번 확인하면 더 빠른 성공도, 기한을 넘긴 실패도 구분하기 어렵다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$web-probe 테스트 프로필의 저장 응답 번호와 새로 연 화면의 값을 대조해 줘. 제한 시간 안에 처음 일치한 시각을 기록해 줘.</p>
+    <details>
+      <summary>재조회가 기한을 넘기면 다시 저장할까?</summary>
+      <p>확인 실패만으로 쓰기 실패를 확정할 수 없다. 기존 작업 식별자로 처리 상태를 먼저 확인한다. 같은 쓰기를 반복하면 중복 동작이 생길 수 있다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="web-probe-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

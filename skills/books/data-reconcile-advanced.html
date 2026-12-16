@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>같은 합계 속에서 사라진 주문 · data-reconcile 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>data-reconcile</code></div>
+      <h1>같은 합계 속에서 사라진 주문</h1>
+      <p>두 지점이 같은 주문 번호 체계를 쓴다. 이관 전후 금액 총합도 행 수도 같다. 주문 번호만 키로 쓰면 어느 지점의 주문이 중복됐는지 찾기 어렵다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="합계와 행 수가 같은데 왜 이관에 실패했을까? · 3 = 3">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#102e3a"/>
+<text x="28" y="36" fill="#79e5c1" font-size="15" text-anchor="start">ROW COUNTS</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  20</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">3 = 3</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 132)">
+<circle cx="30" cy="19" r="18" fill="#79e5c1"/><text x="30" y="24" fill="#0b2134" font-size="14" text-anchor="middle">A7</text><circle cx="30" cy="72" r="18" fill="#ffbe7b"/><text x="30" y="77" fill="#0b2134" font-size="14" text-anchor="middle">B7</text><circle cx="132" cy="19" r="18" fill="#79e5c1"/><text x="132" y="24" fill="#0b2134" font-size="14" text-anchor="middle">B7</text><circle cx="132" cy="72" r="18" fill="#79e5c1"/><text x="132" y="77" fill="#0b2134" font-size="14" text-anchor="middle">B7</text><circle cx="234" cy="19" r="18" fill="#79e5c1"/><text x="234" y="24" fill="#0b2134" font-size="14" text-anchor="middle">A8</text><circle cx="234" cy="72" r="18" fill="#79e5c1"/><text x="234" y="77" fill="#0b2134" font-size="14" text-anchor="middle">A8</text><text x="312" y="57" fill="#ffbe7b" font-size="40" text-anchor="middle">≠</text>
+</g></svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>합계와 행 수가 같은데 왜 이관에 실패했을까?</h2>
+      <p>지점과 주문 번호의 복합 키를 구성하고 금액까지 포함한 행의 출현 횟수를 센다. 집합으로 바꾸면 같은 행이 두 번 나타났다는 증거가 사라진다. 입력 금액은 처음부터 문자열로 받는다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="원본 내역 지점 A와 B 및 이관 내역 지점 B 중복 → 정규화 지점·주문·십진 금액 → 원본 − 이관 누락 목록 및 이관 − 원본 초과 목록 → 대사 결과 중복 수량 보존">
+<g class="port" transform="translate(104 43)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">원본 내역</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">지점 A와 B</text>
+</g>
+<g class="port" transform="translate(296 43)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">이관 내역</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">지점 B 중복</text>
+</g>
+<path d="M104 76V96H200V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 76V96H200V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 149)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">정규화</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">지점·주문·십진 금액</text>
+</g>
+<path d="M200 182V202H104V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 212l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 182V202H296V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">원본 − 이관</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">누락 목록</text>
+</g>
+<g class="unit" transform="translate(296 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">이관 − 원본</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">초과 목록</text>
+</g>
+<path d="M104 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">대사 결과</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">중복 수량 보존</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">from collections import Counter
+from decimal import Decimal
+
+def rows(entries):
+    return Counter((site, order, Decimal(amount))
+                   for site, order, amount in entries)
+
+old = [("A", "07", "9.90"), ("B", "07", "9.9"),
+       ("A", "08", "1.00")]
+new = [old[1], old[1], old[2]]
+a, b = rows(old), rows(new)
+assert a.total() == b.total() == 3
+assert sum((a - b).values()) == 1
+for label, gap in [("누락", a-b), ("초과", b-a)]:
+    for (site, order, amount), n in gap.items():
+        print(label, site, order, n)</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">누락 A 07 1
+초과 B 07 1</code>
+    <p>행 수 3과 총액 20.80이 일치해도 A 지점의 07은 빠졌다. 잔여 행을 복합 키로 다시 묶으면 값이 바뀐 후보도 찾을 수 있다. 중복 키가 여럿이면 대응 관계를 임의로 정하지 않는다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$data-reconcile 지점과 주문 번호를 문자열 복합 키로 유지하고 중복 수량, 누락, 초과를 양방향으로 대사해 줘.</p>
+    <details>
+      <summary>9.90과 9.9의 차이도 기록해야 한다면?</summary>
+      <p>십진수 비교는 두 값을 같게 본다. 금액의 동등성과 표시 형식을 별도 규칙으로 두고 원문 열도 보존한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="data-reconcile-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

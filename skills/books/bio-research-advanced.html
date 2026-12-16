@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>논문 세 편과 독립 근거 두 개 · bio-research 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>bio-research</code></div>
+      <h1>논문 세 편과 독립 근거 두 개</h1>
+      <p>검색 엔진의 색인 속도가 개선됐다는 기술 조사다. 기사 두 편이 같은 실험을 인용하고 별도 보고서 한 편이 다른 환경에서 측정했다. 출처 수와 독립 측정 수를 분리한다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="인용이 겹친 결과를 몇 번 세어야 할까? · 3 → 2">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#13344a"/>
+<text x="28" y="36" fill="#86def3" font-size="15" text-anchor="start">SOURCE GROUPS</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  18</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">3 → 2</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 132)">
+<path d="M30 19H175M30 72L175 19M266 72H307" stroke="#86def3" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="19" r="18" fill="#86def3"/><text x="30" y="24" fill="#0b2134" font-size="14" text-anchor="middle">A</text><circle cx="30" cy="72" r="18" fill="#86def3"/><text x="30" y="77" fill="#0b2134" font-size="14" text-anchor="middle">B</text><circle cx="175" cy="19" r="18" fill="#f3fbff"/><text x="175" y="24" fill="#0b2134" font-size="14" text-anchor="middle">X</text><circle cx="266" cy="72" r="18" fill="#ffbe7b"/><text x="266" y="77" fill="#0b2134" font-size="14" text-anchor="middle">C</text><circle cx="316" cy="72" r="18" fill="#f3fbff"/><text x="316" y="77" fill="#0b2134" font-size="14" text-anchor="middle">Y</text>
+</g></svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>인용이 겹친 결과를 몇 번 세어야 할까?</h2>
+      <p>각 수치가 최초로 관측된 자료와 측정 규약을 키로 쓴다. 같은 원자료와 조건에 서로 다른 수치가 붙으면 평균하기 전에 인용을 다시 대조한다. 모든 수치는 교육용 가상 기록이다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="기사 A와 B 원자료 X 공유 및 독립 보고서 C 원자료 Y 사용 → 출처 연결 원자료와 측정 조건 → 자료 X 시간 30% 감소 및 자료 Y 시간 4% 감소 → 근거 요약 조건별 결과 유지">
+<g class="port" transform="translate(104 43)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">기사 A와 B</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">원자료 X 공유</text>
+</g>
+<g class="port" transform="translate(296 43)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">독립 보고서 C</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">원자료 Y 사용</text>
+</g>
+<path d="M104 76V96H200V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 76V96H200V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 149)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">출처 연결</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">원자료와 측정 조건</text>
+</g>
+<path d="M200 182V202H104V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 212l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 182V202H296V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">자료 X</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">시간 30% 감소</text>
+</g>
+<g class="unit" transform="translate(296 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">자료 Y</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">시간 4% 감소</text>
+</g>
+<path d="M104 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">근거 요약</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">조건별 결과 유지</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">from collections import defaultdict
+
+records = [("A", "X", "cold", 30),
+           ("B", "X", "cold", 30),
+           ("C", "Y", "warm", 4)]
+evidence = defaultdict(set)
+for article, dataset, mode, reduction in records:
+    evidence[dataset, mode].add(reduction)
+assert len(evidence) == 2
+for key, values in sorted(evidence.items()):
+    if len(values) != 1:
+        raise ValueError("원문 재검토")
+    print(*key, str(min(values)) + "%")</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">X cold 30%
+Y warm 4%</code>
+    <p>개선 방향은 같지만 캐시 조건이 다르다. X의 30%를 두 번 반영하면 출처가 많은 결과에 과도한 무게가 실린다. 조건별로 원문 위치와 측정 범위를 남기고 동일 조건 재현을 요청한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$bio-research 인용을 최초 측정까지 거슬러 올라가 기사와 독립 실험을 구분하고, 캐시 상태별 근거와 불확실성을 정리해 줘.</p>
+    <details>
+      <summary>자료 식별자가 다르면 무조건 독립일까?</summary>
+      <p>같은 원시 기록을 다른 이름으로 재가공했을 수 있다. 수집 시점, 표본 중복과 연구팀의 공유 여부를 확인한다. 중복을 배제하지 못하면 독립성 미확인으로 남긴다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="bio-research-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>차이 1%에 숨은 버튼 손실 · visual-regression 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>visual-regression</code></div>
+      <h1>차이 1%에 숨은 버튼 손실</h1>
+      <p>축소한 화면을 10×10 칸으로 나타낸다. 시계와 결제 버튼에서 한 칸씩 달라졌다. 시간 표시만 제외하고 결제 영역이 한 칸이라도 바뀌면 확인 대상으로 올린다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="작은 변화를 위치에 따라 다르게 판정할 수 있을까? · 1 / 99">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#212b52"/>
+<text x="28" y="36" fill="#a9c6ff" font-size="15" text-anchor="start">VISIBLE DIFF</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  16</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">1 / 99</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 132)">
+<rect x="3" y="1" width="7" height="7" rx="1" fill="#36556b"/><rect x="12" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="1" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="10" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="19" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="28" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="37" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="46" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="55" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="64" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="84" y="73" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="3" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="12" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="21" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="30" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="39" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="48" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="57" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="66" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><rect x="75" y="82" width="7" height="7" rx="1" fill="#ffbe7b"/><rect x="84" y="82" width="7" height="7" rx="1" fill="#a9c6ff"/><path d="M94 85H164L217 35H329" stroke="#ffbe7b" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="272" y="24" fill="#ffbe7b" font-size="15" text-anchor="middle">(8, 9)</text><text x="276" y="67" fill="#f3fbff" font-size="15" text-anchor="middle">1.01%</text>
+</g></svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>작은 변화를 위치에 따라 다르게 판정할 수 있을까?</h2>
+      <p>기준선과 후보의 크기가 같은지 먼저 확인한다. 변동 영역과 핵심 영역이 겹치면 마스크 설정을 거부한다. 제외한 픽셀은 분모에서도 빼고 핵심 영역의 교집합을 따로 센다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="기준 화면 크기와 상태 고정 및 후보 화면 같은 좌표계 → 차이 좌표 매 픽셀 값 대조 → 제외 영역 시계 한 칸 제거 → 전체 비율 가시 영역 99칸 및 핵심 교차 결제 버튼 1칸">
+<g class="port" transform="translate(104 43)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">기준 화면</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">크기와 상태 고정</text>
+</g>
+<g class="port" transform="translate(296 43)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">후보 화면</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">같은 좌표계</text>
+</g>
+<path d="M104 76V96H200V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 76V96H200V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 149)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">차이 좌표</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">매 픽셀 값 대조</text>
+</g>
+<path d="M200 182V202H200V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 255)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">제외 영역</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">시계 한 칸 제거</text>
+</g>
+<path d="M200 288V308H104V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 318l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 288V308H296V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(104 361)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">전체 비율</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">가시 영역 99칸</text>
+</g>
+<g class="end" transform="translate(296 361)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">핵심 교차</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">결제 버튼 1칸</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">base = {(x, y): 0 for x in range(10) for y in range(10)}
+next_view = base | {(0, 0): 1, (8, 9): 1}
+mask = {(0, 0)}
+pay = {(x, 9) for x in range(6, 10)}
+assert base.keys() == next_view.keys()
+assert not (mask &amp; pay) and mask &lt;= base.keys()
+visible = base.keys() - mask
+diff = {p for p in visible if base[p] != next_view[p]}
+assert diff == {(8, 9)}
+print(f"전체 {len(diff)/len(visible):.2%}")
+print("결제 영역", len(diff &amp; pay))</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">전체 1.01%
+결제 영역 1</code>
+    <p>전체 허용치가 2%라면 통과할 변화다. 결제 영역의 한 칸 때문에 검토를 연다. 실제 화면에서는 해상도와 글꼴 로딩을 고정하고 차이 이미지에서 사라진 경계를 확인한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$visual-regression 모바일 결제 화면에서 시계만 제외하고 버튼 영역의 차이는 별도 보고해 줘. 기준선 갱신은 보류해 줘.</p>
+    <details>
+      <summary>이미지가 같으면 버튼도 동작할까?</summary>
+      <p>투명한 레이어가 클릭을 가려도 픽셀은 같을 수 있다. 결제까지 진행할 필요가 없는 시험 화면에서 포커스 이동과 클릭 이벤트를 별도로 확인한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="visual-regression-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

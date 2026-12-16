@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>두 번째 적용도 안전한 패치 · edit-apply 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>edit-apply</code></div>
+      <h1>두 번째 적용도 안전한 패치</h1>
+      <p>패치 응답을 받기 전에 실행기가 종료됐다. 다시 실행하면 같은 블록을 두 번 고칠 수 있다. 변경 전과 후의 전체 내용을 각각 식별해 재시도 의미를 고정한다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="이미 반영된 수정과 원본 충돌을 어떻게 구분할까? · 2 → 1">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#19353a"/>
+<text x="28" y="36" fill="#b8e789" font-size="15" text-anchor="start">SINGLE CHANGE</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  09</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">2 → 1</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 132)">
+<path d="M38 45H302M276 45V8H171V22M164 15L171 22L178 15" stroke="#b8e789" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="45" r="18" fill="#ffbe7b"/><text x="38" y="50" fill="#0b2134" font-size="14" text-anchor="middle">5</text><circle cx="171" cy="45" r="18" fill="#b8e789"/><text x="171" y="50" fill="#0b2134" font-size="14" text-anchor="middle">15</text><circle cx="301" cy="45" r="18" fill="#b8e789"/><text x="301" y="50" fill="#0b2134" font-size="14" text-anchor="middle">15</text><text x="230" y="84" fill="#b8e789" font-size="15" text-anchor="middle">REPLAY</text>
+</g></svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>이미 반영된 수정과 원본 충돌을 어떻게 구분할까?</h2>
+      <p>찾을 문자열이 한 번만 나오는지 먼저 검사한다. 실제 적용 때는 현재 파일이 계획의 원본인지, 이미 완성된 후보인지 확인한다. 두 지문 모두 다르면 편집을 멈춘다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 298" role="img" aria-label="편집 계획 원본과 후보 지문 → 현재 파일 읽기 지문 비교 → 원본과 일치 교체 후보 반환 및 후보와 일치 그대로 종료">
+<g class="port" transform="translate(200 43)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">편집 계획</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">원본과 후보 지문</text>
+</g>
+<path d="M200 76V96H200V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 149)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">현재 파일 읽기</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">지문 비교</text>
+</g>
+<path d="M200 182V202H104V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 212l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 182V202H296V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(104 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">원본과 일치</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">교체 후보 반환</text>
+</g>
+<g class="end" transform="translate(296 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">후보와 일치</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">그대로 종료</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">from hashlib import sha256
+
+def plan(base, old, new):
+    if not old or base.count(old) != 1:
+        raise ValueError("대상 범위 확인")
+    after = base.replace(old, new, 1)
+    def apply(current):
+        if sha256(current).digest() == sha256(after).digest():
+            return current
+        if sha256(current).digest() != sha256(base).digest():
+            raise ValueError("원본 충돌")
+        return after
+    return apply
+
+src = b"limit=5"
+patch = plan(src, b"5", b"15")
+assert patch(patch(src)) == patch(src)
+print(patch(src).decode())
+try:
+    patch(b"limit=6")
+except ValueError as exc:
+    print(exc)</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">limit=15
+원본 충돌</code>
+    <p>문자 5는 새 값 15에도 들어 있다. 맹목적으로 재치환하면 115가 된다. 전체 후보를 비교해 두 번째 적용을 무시하고, 동료가 넣은 6은 덮어쓰지 않는다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$edit-apply 현재 파일의 지문과 검색 블록의 유일성을 검사하고, 재시도와 충돌을 구분하는 미리보기만 만들어 줘.</p>
+    <details>
+      <summary>검사 직후 다른 프로세스가 쓴다면?</summary>
+      <p>이 함수는 바이트열만 돌려준다. 디스크에 반영할 때는 협력하는 쓰기 주체 사이의 잠금 안에서 다시 읽고 확인한다. 원자적 파일 교체만으로 동시 편집 분실을 막을 수 없다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="edit-apply-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

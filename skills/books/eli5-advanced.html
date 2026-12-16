@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>통과율 99%가 가린 결제 장애 · eli5 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>eli5</code></div>
+      <h1>통과율 99%가 가린 결제 장애</h1>
+      <p>출시 회의에서 100개 중 99개가 통과했다는 보고가 나왔다. 실패한 한 건은 유일한 중복 결제 방지 검사다. 운영 결제의 실패 확률로 읽히지 않게 요약해야 한다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="실패 한 건의 무게를 어떻게 설명할까? · 99%">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#212b52"/>
+<text x="28" y="36" fill="#a9c6ff" font-size="15" text-anchor="start">CHECKS PASSED</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  01</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">99%</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 132)">
+<rect x="1" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="18" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="35" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="52" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="69" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="86" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="103" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="120" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="137" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="154" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="171" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="188" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="205" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="222" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="239" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="256" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="273" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="290" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="307" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="324" y="6" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="1" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="18" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="35" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="52" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="69" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="86" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="103" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="120" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="137" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="154" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="171" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="188" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="205" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="222" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="239" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="256" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="273" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="290" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="307" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="324" y="23" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="1" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="18" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="35" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="52" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="69" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="86" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="103" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="120" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="137" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="154" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="171" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="188" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="205" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="222" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="239" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="256" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="273" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="290" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="307" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="324" y="40" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="1" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="18" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="35" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="52" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="69" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="86" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="103" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="120" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="137" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="154" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="171" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="188" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="205" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="222" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="239" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="256" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="273" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="290" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="307" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="324" y="57" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="1" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="18" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="35" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="52" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="69" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="86" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="103" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="120" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="137" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="154" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="171" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="188" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="205" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="222" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="239" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="256" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="273" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="290" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="307" y="74" width="13" height="13" rx="3" fill="#a9c6ff"/><rect x="324" y="74" width="13" height="13" rx="3" fill="#ffbe7b"/>
+</g></svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>실패 한 건의 무게를 어떻게 설명할까?</h2>
+      <p>집계기는 검사 수와 필수 여부를 함께 보낸다. 정책 모듈이 먼저 출시 여부를 결정하고, 설명 단계에서 같은 판단을 일상어로 바꾼다. 비유를 제거해도 결론과 분모가 남아야 한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="검사 기록 100건 → 일반 기능 99 / 99 통과 및 중복 결제 방지 0 / 1 통과 → 출시 정책 필수 실패 시 보류 → 회의용 요약 분모와 영향 유지">
+<g class="port" transform="translate(200 43)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">검사 기록</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">100건</text>
+</g>
+<path d="M200 76V96H104V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 106l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 76V96H296V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">일반 기능</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">99 / 99 통과</text>
+</g>
+<g class="unit" transform="translate(296 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">중복 결제 방지</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">0 / 1 통과</text>
+</g>
+<path d="M104 182V202H200V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 182V202H200V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 255)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">출시 정책</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">필수 실패 시 보류</text>
+</g>
+<path d="M200 288V308H200V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">회의용 요약</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">분모와 영향 유지</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">checks = [("일반", True)] * 99 + [("중복 방지", False)]
+required = {"중복 방지"}
+passed = sum(ok for _, ok in checks)
+covered = {k for k, _ in checks}
+failed = {k for k, ok in checks if not ok}
+blocked = required &amp; failed | (required - covered)
+assert passed == 99 and blocked == required
+print(f"검사 {len(checks)}개 중 {passed}개 통과")
+print("출시 보류 ·", ", ".join(sorted(blocked)))</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">검사 100개 중 99개 통과
+출시 보류 · 중복 방지</code>
+    <p>“매장 점검표 100칸 중 99칸에 동그라미가 있어요. 카드를 한 번 긁었을 때 돈이 두 번 빠지지 않는지 확인하는 칸에서 문제가 나와 문을 열기 전에 다시 살펴봐요.” 검사 한 건이 실제 사고 한 건을 뜻하지는 않는다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$eli5 출시 회의용으로 두 문장에 풀어 줘. 검사 건수와 결제 건수를 구분하고 보류 이유를 남겨 줘.</p>
+    <details>
+      <summary>필수 검사가 실행조차 되지 않았다면?</summary>
+      <p>일반 검사만 모으면 통과율은 100%가 된다. required에서 covered를 뺀 차집합이 누락을 잡는다. 설명에도 “실패”와 “확인하지 못함”을 구분해 쓴다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="eli5-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>toolkit 그림책</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+.wiggle{transform-box:fill-box; transform-origin:50% 100%; transform:rotate(-3deg)}
+@media (prefers-reduced-motion:no-preference){
+  .wiggle{animation:wiggle 1.1s ease-in-out infinite alternate}
+}
+@keyframes wiggle{from{transform:rotate(-3deg)} to{transform:rotate(3deg)}}
+
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+/* extras */
+.more,.notes{display:flex; flex-direction:column; gap:1.75rem}
+.more > h2,.notes > h2{font-size:clamp(1.5rem,3.6vw,2rem); line-height:1.2}
+.trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.5rem,4vw,2.5rem)}
+.trio > div{display:flex; flex-direction:column; gap:.5rem; min-width:0}
+.trio svg{width:72px; height:72px; display:block}
+.trio h3{font-size:1.35rem; line-height:1.25}
+.trio p{font-size:1.05rem; line-height:1.55}
+.trio .cmd{display:flex; flex-wrap:wrap; gap:.4rem}
+.duo{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.5rem,4vw,3rem)}
+.duo > div{display:flex; flex-direction:column; gap:.6rem; min-width:0; border-top:3px solid var(--ink); padding-top:1rem}
+.duo h3{font-size:1.4rem; line-height:1.3}
+.duo .grown{border-top:0; padding-top:0}
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+@media print{.page, .trio>div, .duo>div{break-inside:avoid}}
+
+@media (max-width:720px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  .page:nth-child(even) .pic{order:0}
+  .trio,.duo{grid-template-columns:minmax(0,1fr)}
+  .pic{border-radius:20px}
+}
+/* additions for this book: chapters, a contents list, one table, and extra fills for the tool icons */
+.w3{stroke-width:3}
+.f-onp{fill:var(--on-pencil)} .f-ra{fill:var(--robo-a)} .f-rb{fill:var(--robo-b)}
+.toc{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.35rem; font-family:var(--display); font-size:clamp(1.1rem,2.4vw,1.3rem)}
+.toc a,.tools a{color:inherit; text-underline-offset:.2em}
+.chapter{display:flex; flex-direction:column; gap:var(--gap-page)}
+.chap-head{display:flex; flex-direction:column; gap:.5rem; border-top:3px solid var(--ink); padding-top:1.25rem}
+.chap-head h2{font-size:clamp(2rem,5.6vw,3.1rem); line-height:1.15}
+.chap-head p:last-child{max-width:38rem; font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+.words h3{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.steps{margin:0; padding-left:1.5em; font-size:clamp(1.1rem,2.4vw,1.25rem); line-height:1.65}
+.tools-block{display:flex; flex-direction:column; gap:1rem}
+.tools-block h3{font-size:clamp(1.4rem,3.4vw,1.8rem); line-height:1.2}
+.tablewrap{overflow-x:auto}
+.tools{border-collapse:collapse; width:100%; min-width:36rem; font-size:1rem; line-height:1.5}
+.tools th,.tools td{text-align:left; padding:.65rem .75rem; border-bottom:2px solid var(--line); vertical-align:top}
+.tools th{font-family:var(--display); font-weight:400; font-size:1.05rem}
+.tools td:first-child{font-family:var(--display); font-size:1.1rem; white-space:nowrap}
+.tools th:last-child,.tools td:last-child{text-align:right; font-variant-numeric:tabular-nums}
+@media (max-width:720px){
+  /* the table becomes a stack of rows: title and tool name on one line, then what it does, then the test count */
+  .tools{min-width:0}
+  .tools thead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .tools tr{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.3rem .75rem; align-items:baseline; padding:.85rem 0; border-bottom:2px solid var(--line)}
+  .tools td{display:block; padding:0; border:0}
+  .tools td:first-child{white-space:normal}
+  .tools td:nth-child(3),.tools td:nth-child(4){grid-column:1 / -1}
+  .tools td:last-child{text-align:left; color:var(--muted); font-size:.95rem}
+  .tools td:last-child::before{content:"테스트 "}
+  .tools td:last-child::after{content:"개"}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robo-core" viewBox="0 0 120 160">
+      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
+      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
+      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
+      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
+      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
+      <circle class="f-ink" cx="48" cy="58" r="5"/>
+      <circle class="f-ink" cx="72" cy="58" r="5"/>
+      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
+      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
+      <circle class="o f-panel" cx="60" cy="120" r="9"/>
+    </symbol>
+    <symbol id="robo" viewBox="0 0 120 160">
+      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
+      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
+      <use href="#robo-core" width="120" height="160"/>
+    </symbol>
+    <symbol id="robo-b" viewBox="0 0 120 160">
+      <use href="#robo" width="120" height="160"/>
+      <circle class="o f-none" cx="48" cy="58" r="10"/>
+      <circle class="o f-none" cx="72" cy="58" r="10"/>
+      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
+    </symbol>
+    <symbol id="robo-b-core" viewBox="0 0 120 160">
+      <use href="#robo-core" width="120" height="160"/>
+      <circle class="o f-none" cx="48" cy="58" r="10"/>
+      <circle class="o f-none" cx="72" cy="58" r="10"/>
+      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
+    </symbol>
+    <symbol id="mini" viewBox="0 0 100 104">
+      <line class="o f-none" x1="50" y1="14" x2="50" y2="28"/>
+      <circle class="o f-panel" cx="50" cy="9" r="6"/>
+      <rect class="o f-sky" x="6" y="50" width="14" height="24" rx="7"/>
+      <rect class="o f-sky" x="80" y="50" width="14" height="24" rx="7"/>
+      <rect class="o f-ink" x="28" y="86" width="16" height="12" rx="4"/>
+      <rect class="o f-ink" x="56" y="86" width="16" height="12" rx="4"/>
+      <rect class="o f-sky" x="14" y="26" width="72" height="64" rx="28"/>
+      <rect class="o f-panel" x="26" y="40" width="48" height="28" rx="12"/>
+      <circle class="f-ink" cx="40" cy="53" r="4.5"/>
+      <circle class="f-ink" cx="60" cy="53" r="4.5"/>
+      <path class="o f-none" d="M46 61 h8"/>
+    </symbol>
+    <symbol id="t-bag" viewBox="0 0 64 64">
+      <path class="o f-none" d="M24 20 a8 8 0 0 1 16 0"/>
+      <rect class="o f-pencil" x="14" y="20" width="36" height="36" rx="10"/>
+      <rect class="o f-panel" x="22" y="36" width="20" height="12" rx="4"/>
+    </symbol>
+    <symbol id="t-shape" viewBox="0 0 64 64">
+      <rect class="o f-sky" x="10" y="26" width="44" height="30" rx="3"/>
+      <rect class="o f-pencil" x="7" y="18" width="50" height="10" rx="4"/>
+      <polygon class="o w2 f-panel" points="32,33 34.4,38.8 40.6,39.2 35.8,43.2 37.3,49.3 32,46 26.7,49.3 28.2,43.2 23.4,39.2 29.6,38.8"/>
+    </symbol>
+    <symbol id="t-note" viewBox="0 0 64 64">
+      <rect class="o f-panel" x="14" y="8" width="36" height="48" rx="4"/>
+      <line class="o w2 dash f-none" x1="18" y1="32" x2="46" y2="32"/>
+      <circle class="o f-stamp" cx="32" cy="20" r="6"/>
+      <rect class="o f-pencil" x="26" y="38" width="12" height="12" rx="2"/>
+    </symbol>
+    <symbol id="t-bucket" viewBox="0 0 64 64">
+      <path class="o f-none" d="M12 22 a20 16 0 0 1 40 0"/>
+      <path class="o f-pencil" d="M12 22 H52 L46 56 H18 Z"/>
+      <ellipse class="o f-sky" cx="32" cy="22" rx="20" ry="5"/>
+    </symbol>
+    <symbol id="t-lock" viewBox="0 0 64 64">
+      <path class="o f-none" d="M22 28 v-8 a10 10 0 0 1 20 0 v8"/>
+      <rect class="o f-pencil" x="14" y="28" width="36" height="28" rx="6"/>
+      <circle class="f-onp" cx="32" cy="42" r="4"/>
+    </symbol>
+    <symbol id="t-door" viewBox="0 0 64 64">
+      <rect class="o f-sky" x="16" y="6" width="32" height="50" rx="3"/>
+      <rect class="o w2 f-panel" x="21" y="12" width="15" height="18" rx="2"/>
+      <path class="o w2 f-none" d="M24 21 l3 4 l6 -7"/>
+      <circle class="o w2 f-pencil" cx="42" cy="36" r="3"/>
+    </symbol>
+    <symbol id="t-mail" viewBox="0 0 64 64">
+      <rect class="o f-panel" x="8" y="18" width="48" height="32" rx="4"/>
+      <polyline class="o f-none" points="9,21 32,38 55,21"/>
+      <circle class="o f-stamp" cx="32" cy="38" r="5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="book">
+
+  <header class="cover">
+    <p class="eyebrow">toolkit 도구 · 다섯 살 버전 · 긴 이야기</p>
+    <h1>깜빡이의 도구 상자</h1>
+    <figure class="pic">
+      <svg viewBox="0 0 600 290" role="img" aria-label="뚝딱이와 꼼꼼이가 작은 로봇 깜빡이에게 도구 상자를 만들어 줬어요. 상자 안에 가방, 양동이, 편지가 보여요.">
+        <rect class="f-line" x="0" y="249" width="600" height="41"/>
+        <path class="o f-panel" d="M45 14 H195 a25 25 0 0 1 0 50 H112 L98 84 L86 64 H45 a25 25 0 0 1 0 -50 Z"/>
+        <text x="120" y="47" text-anchor="middle" font-size="21">도구를 만들었어!</text>
+        <path class="o f-panel" d="M415 14 H555 a25 25 0 0 1 0 50 H514 L502 84 L488 64 H415 a25 25 0 0 1 0 -50 Z"/>
+        <text x="485" y="47" text-anchor="middle" font-size="22">잘 되나 볼게!</text>
+        <path class="o f-panel" d="M198 86 H254 a22 22 0 0 1 0 44 H236 L226 146 L216 130 H198 a22 22 0 0 1 0 -44 Z"/>
+        <text x="226" y="115" text-anchor="middle" font-size="20">고마워!</text>
+        <use href="#robo" x="40" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
+        <use href="#robo-b" x="440" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
+        <use href="#mini" x="176" y="146" width="100" height="104"/>
+        <rect class="o f-stamp" x="298" y="150" width="114" height="52" rx="8"/>
+        <path class="o w5 f-none" d="M335 150 v-8 a8 8 0 0 1 8 -8 h24 a8 8 0 0 1 8 8 v8"/>
+        <use href="#t-bag" x="300" y="164" width="40" height="40"/>
+        <use href="#t-bucket" x="336" y="160" width="40" height="40"/>
+        <use href="#t-mail" x="372" y="166" width="40" height="40"/>
+        <rect class="o f-stamp" x="292" y="196" width="126" height="54" rx="8"/>
+        <rect class="o f-pencil" x="345" y="208" width="20" height="14" rx="3"/>
+        <text x="100" y="277" text-anchor="middle" font-size="20">뚝딱이</text>
+        <text x="226" y="277" text-anchor="middle" font-size="20">깜빡이</text>
+        <text x="355" y="277" text-anchor="middle" font-size="20">도구 상자</text>
+        <text x="500" y="277" text-anchor="middle" font-size="20">꼼꼼이</text>
+      </svg>
+    </figure>
+    <p class="lead">깜빡이는 작고 잘 까먹는 로봇이에요. 마음은 착한데 혼자 일하면 자꾸 틀려요. 그래서 뚝딱이와 꼼꼼이가 깜빡이를 도와줄 도구 상자를 만들었어요. 이 책은 그 상자와, 상자를 늘 튼튼하게 지키는 방법 이야기예요.</p>
+    <p class="grown"><b>어른 말로</b>깜빡이는 사내 저성능 모델이에요. 7B~30B급이고, 컨텍스트가 작고, 툴 콜이 약하거나 없는 채팅 전용이에요. <code>toolkit/</code> 폴더에는 툴킷 설명서(<code>README.md</code>), 공용 헬퍼 블록의 원본(<code>conventions.py</code>), 점검 스크립트(<code>check.py</code>)가 들어 있어요. 도구 일곱 개의 본체는 <code>custom/</code> 아래에 스킬로 있어요.</p>
+    <nav aria-label="차례">
+      <ul class="toc">
+        <li><a href="#ch1">첫째 이야기 · 왜 상자가 필요할까</a></li>
+        <li><a href="#ch2">둘째 이야기 · 상자 속 일곱 도구</a></li>
+        <li><a href="#ch3">셋째 이야기 · 약속 카드와 점검하는 날</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="chapter" id="ch1">
+    <div class="chap-head">
+      <p class="eyebrow">첫째 이야기</p>
+      <h2>왜 상자가 필요할까</h2>
+      <p>깜빡이를 다른 로봇으로 바꿀 수는 없어요. 대신 깜빡이 곁에 놓는 도구는 바꿀 수 있어요.</p>
+    </div>
+
+    <ol class="pages">
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="깜빡이가 자주 하는 다섯 가지 실수: 엉뚱한 곳에 붙이기, 긴 종이, 없는 길, 깨진 모양, 확인 안 함.">
+            <rect class="f-line" x="0" y="281" width="480" height="19"/>
+            <text class="t-stamp" x="36" y="152" font-size="30">?</text>
+            <text class="t-stamp" x="74" y="136" font-size="24">?</text>
+            <use href="#mini" x="12" y="177" width="100" height="104"/>
+
+            <rect class="o f-panel" x="124" y="24" width="110" height="118" rx="12"/>
+            <rect class="o f-none dash" x="146" y="42" width="36" height="36" rx="4"/>
+            <rect class="o f-pencil" x="172" y="60" width="32" height="32" rx="4" transform="rotate(12 188 76)"/>
+            <text x="179" y="128" text-anchor="middle" font-size="17">엉뚱한 곳</text>
+
+            <rect class="o f-panel" x="244" y="24" width="110" height="118" rx="12"/>
+            <rect class="o f-panel" x="279" y="34" width="40" height="72" rx="3"/>
+            <line class="s-line" x1="286" y1="46" x2="312" y2="46"/>
+            <line class="s-line" x1="286" y1="56" x2="306" y2="56"/>
+            <line class="s-stamp w3" x1="286" y1="66" x2="312" y2="66"/>
+            <line class="s-line" x1="286" y1="76" x2="308" y2="76"/>
+            <line class="s-line" x1="286" y1="86" x2="312" y2="86"/>
+            <line class="s-line" x1="286" y1="96" x2="302" y2="96"/>
+            <text x="299" y="128" text-anchor="middle" font-size="17">긴 종이</text>
+
+            <rect class="o f-panel" x="364" y="24" width="110" height="118" rx="12"/>
+            <line class="o f-none" x1="396" y1="44" x2="396" y2="106"/>
+            <polygon class="o f-pencil" points="396,48 432,48 444,60 432,72 396,72"/>
+            <path class="o f-none dash" d="M447 63 q 16 14 4 38"/>
+            <text x="419" y="128" text-anchor="middle" font-size="17">없는 길</text>
+
+            <rect class="o f-panel" x="184" y="154" width="110" height="118" rx="12"/>
+            <polygon class="o f-pencil" points="239,172 244.9,187.9 261.8,188.6 248.5,199.1 253.1,215.4 239,206 224.9,215.4 229.5,199.1 216.2,188.6 233.1,187.9"/>
+            <polyline class="s-stamp w3" points="236,176 242,188 234,196 243,206 237,214"/>
+            <text x="239" y="258" text-anchor="middle" font-size="17">깨진 모양</text>
+
+            <rect class="o f-panel" x="304" y="154" width="110" height="118" rx="12"/>
+            <rect class="o f-panel" x="344" y="186" width="30" height="30" rx="5"/>
+            <path class="o f-none dash" d="M326 206 q 30 -52 60 0"/>
+            <polyline class="o f-none" points="377.2,200.7 386,206 385.8,195.7"/>
+            <text x="359" y="258" text-anchor="middle" font-size="17">확인 안 함</text>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>깜빡이는 다섯 가지를 자주 틀려요</h3>
+          <p class="say">엉뚱한 곳에 붙이고, 긴 종이에 파묻히고, 없는 길을 있다고 말해요. 모양을 깨뜨리기도 하고, 확인도 안 하고 “다 했어!” 하기도 해요.</p>
+          <p class="grown"><b>어른 말로</b>약한 모델의 실패는 대부분 다섯 가지에서 와요. 부정확한 편집, 긴 로그, 경로 환각, 깨진 JSON, 검증 생략이에요. 각 도구가 그중 하나를 결정론적으로 막아요.</p>
+        </div>
+      </li>
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="깜빡이는 작은 조각 하나를 맡고, 꼼꼼이가 큰 일을 밀어요.">
+            <rect class="f-line" x="0" y="281" width="480" height="19"/>
+            <path class="o f-panel" d="M33 100 H167 a25 25 0 0 1 0 50 H86 L72 172 L60 150 H33 a25 25 0 0 1 0 -50 Z"/>
+            <text x="100" y="133" text-anchor="middle" font-size="20">이건 할 수 있어!</text>
+            <path class="o f-panel" d="M315 30 H449 a25 25 0 0 1 0 50 H424 L412 110 L398 80 H315 a25 25 0 0 1 0 -50 Z"/>
+            <text x="382" y="63" text-anchor="middle" font-size="20">큰 일은 도구가!</text>
+            <use href="#mini" x="20" y="177" width="100" height="104"/>
+            <rect class="o f-pencil" x="130" y="237" width="44" height="44" rx="6"/>
+            <text x="152" y="226" text-anchor="middle" font-size="18">작은 조각</text>
+            <rect class="o f-sky" x="220" y="131" width="110" height="150" rx="8"/>
+            <rect class="o f-panel" x="240" y="186" width="70" height="38" rx="6"/>
+            <text x="275" y="212" text-anchor="middle" font-size="22">큰 일</text>
+            <g style="--c:var(--robo-b)">
+              <rect class="o f-c" x="440" y="224" width="14" height="36" rx="7"/>
+              <line class="arm-out" x1="374" y1="232" x2="340" y2="214"/>
+              <line class="arm-in" x1="374" y1="232" x2="340" y2="214"/>
+              <use href="#robo-b-core" x="350" y="124" width="120" height="160"/>
+            </g>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>어려운 일은 도구가, 작은 조각은 깜빡이가 해요</h3>
+          <p class="say">틀리기 쉬운 일은 도구가 해요. 도구는 백 번을 시켜도 백 번 똑같이 움직이니까요. 깜빡이에게는 작고, 맞았는지 바로 알 수 있는 조각만 줘요.</p>
+          <p class="grown"><b>어른 말로</b>전제는 하나예요. 모델이 약할수록 승부처는 모델이 아니라 하네스예요. 컨텍스트 선별, 편집 적용, 검사 실행과 로그 요약, 구조화 출력 검증, 완료 판정은 결정론적 스크립트가 해요.</p>
+        </div>
+      </li>
+
+    </ol>
+  </section>
+
+  <section class="chapter" id="ch2">
+    <div class="chap-head">
+      <p class="eyebrow">둘째 이야기</p>
+      <h2>상자 속 일곱 도구</h2>
+      <p>도구마다 그림책이 따로 있어요. 여기서는 일곱 개가 어떻게 한 팀이 되는지 봐요.</p>
+    </div>
+
+    <ol class="pages">
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="일곱 도구: 작은 가방, 모양 상자, 바꿔 쪽지, 양동이, 비밀 스티커, 검사표 문, 편지 고리.">
+            <rect class="o f-panel" x="14" y="14" width="104" height="124" rx="12"/>
+            <use href="#t-bag" x="34" y="24" width="64" height="64"/>
+            <text x="66" y="118" text-anchor="middle" font-size="17">작은 가방</text>
+            <rect class="o f-panel" x="130" y="14" width="104" height="124" rx="12"/>
+            <use href="#t-shape" x="150" y="24" width="64" height="64"/>
+            <text x="182" y="118" text-anchor="middle" font-size="17">모양 상자</text>
+            <rect class="o f-panel" x="246" y="14" width="104" height="124" rx="12"/>
+            <use href="#t-note" x="266" y="24" width="64" height="64"/>
+            <text x="298" y="118" text-anchor="middle" font-size="17">바꿔 쪽지</text>
+            <rect class="o f-panel" x="362" y="14" width="104" height="124" rx="12"/>
+            <use href="#t-bucket" x="382" y="24" width="64" height="64"/>
+            <text x="414" y="118" text-anchor="middle" font-size="17">양동이</text>
+            <rect class="o f-panel" x="72" y="152" width="104" height="124" rx="12"/>
+            <use href="#t-lock" x="92" y="162" width="64" height="64"/>
+            <text x="124" y="256" text-anchor="middle" font-size="17">비밀 스티커</text>
+            <rect class="o f-panel" x="188" y="152" width="104" height="124" rx="12"/>
+            <use href="#t-door" x="208" y="162" width="64" height="64"/>
+            <text x="240" y="256" text-anchor="middle" font-size="17">검사표 문</text>
+            <rect class="o f-panel" x="304" y="152" width="104" height="124" rx="12"/>
+            <use href="#t-mail" x="324" y="162" width="64" height="64"/>
+            <text x="356" y="256" text-anchor="middle" font-size="17">편지 고리</text>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>상자에는 도구가 일곱 개 있어요</h3>
+          <p class="say">가방, 모양 상자, 쪽지, 양동이, 스티커, 문, 편지 고리예요. 하나하나는 한 가지 일만 해요. 그래서 믿을 수 있어요.</p>
+          <p class="grown"><b>어른 말로</b><code>ctx-pack</code>, <code>output-contract</code>, <code>edit-apply</code>, <code>verify-digest</code>, <code>paste-guard</code>, <code>work-ledger</code>, <code>chat-loop</code>이에요. 아래 표에 하는 일과 테스트 수를 적었어요.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="tools-block">
+      <h3>일곱 도구 한눈에</h3>
+      <div class="tablewrap">
+        <table class="tools">
+          <thead>
+            <tr><th>그림책</th><th>도구</th><th>하는 일</th><th>테스트</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="ctx-pack-eli5.html">깜빡이의 작은 가방</a></td><td><code>ctx-pack</code></td><td>볼 코드를 골라 토큰 예산 안에 담아요. 담은 파일과 범위를 적어 두고, 그 목록만 고칠 수 있어요.</td><td>67</td></tr>
+            <tr><td><a href="output-contract-eli5.html">꼼꼼이의 모양 상자</a></td><td><code>output-contract</code></td><td>답의 모양(JSON, 줄 형식, 필수 제목, 편집 블록)을 검사해요. 틀리면 3줄짜리 고쳐 달라는 쪽지를 만들어요.</td><td>78</td></tr>
+            <tr><td><a href="edit-apply-eli5.html">바꿔 줘 쪽지</a></td><td><code>edit-apply</code></td><td>SEARCH/REPLACE 블록을 조심해서 붙여요. 허용 목록 밖, 오래된 파일, 너무 많이 지우는 편집은 거부하고, 되돌릴 수 있어요.</td><td>77</td></tr>
+            <tr><td><a href="verify-digest-eli5.html">구멍 난 양동이</a></td><td><code>verify-digest</code></td><td>테스트·린트·타입체크를 돌려 종료 코드로만 판정해요. 긴 로그를 짧게 줄이고, 새 실패와 고쳐진 실패를 알려 줘요.</td><td>61</td></tr>
+            <tr><td><a href="paste-guard-eli5.html">비밀을 가리는 스티커</a></td><td><code>paste-guard</code></td><td>비밀키와 한국 개인정보를 가렸다가 모델 답변에서 되돌려요. 커밋 전 검사 훅도 달아 줘요.</td><td>72</td></tr>
+            <tr><td><a href="work-ledger-eli5.html">다 치워야 열리는 문</a></td><td><code>work-ledger</code></td><td>완료 조건을 스크립트가 직접 돌려서 “완료”를 계산해요. 실패하면 닫기를 거부해요.</td><td>65</td></tr>
+            <tr><td><a href="chat-loop-eli5.html">깜빡이에게 보내는 편지</a></td><td><code>chat-loop</code></td><td>위 도구들을 한 고리로 이어요. 편지를 매번 처음부터 다시 써서 대화 기록이 필요 없어요.</td><td>48</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <ol class="pages">
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="가방, 편지, 깜빡이, 모양 상자, 쪽지, 양동이가 화살표로 이어져 한 바퀴를 돌아요.">
+            <text x="240" y="146" text-anchor="middle" font-size="24">한 바퀴</text>
+            <text class="t-muted" x="240" y="174" text-anchor="middle" font-size="17">편지 고리가 돌려요</text>
+            <line class="o f-none" x1="272" y1="58" x2="338" y2="86"/>
+            <polyline class="o f-none" points="326.5,87.6 338,86 331.1,76.6"/>
+            <line class="o f-none" x1="370" y1="132" x2="370" y2="164"/>
+            <polyline class="o f-none" points="364,154 370,164 376,154"/>
+            <line class="o f-none" x1="338" y1="214" x2="272" y2="242"/>
+            <polyline class="o f-none" points="278.9,232.6 272,242 283.5,243.6"/>
+            <line class="o f-none" x1="208" y1="242" x2="142" y2="214"/>
+            <polyline class="o f-none" points="153.5,212.4 142,214 148.9,223.4"/>
+            <line class="o f-none" x1="110" y1="168" x2="110" y2="132"/>
+            <polyline class="o f-none" points="104,142 110,132 116,142"/>
+            <line class="o f-none" x1="142" y1="86" x2="208" y2="58"/>
+            <polyline class="o f-none" points="201.1,67.4 208,58 196.5,56.4"/>
+            <use href="#t-bag" x="212" y="22" width="56" height="56"/>
+            <use href="#t-mail" x="342" y="72" width="56" height="56"/>
+            <use href="#mini" x="339" y="168" width="62" height="64"/>
+            <use href="#t-shape" x="212" y="222" width="56" height="56"/>
+            <use href="#t-note" x="82" y="172" width="56" height="56"/>
+            <use href="#t-bucket" x="82" y="72" width="56" height="56"/>
+            <circle class="o f-pencil" cx="210" cy="26" r="12"/>
+            <text class="t-onp" x="210" y="32" text-anchor="middle" font-size="17">1</text>
+            <circle class="o f-pencil" cx="400" cy="76" r="12"/>
+            <text class="t-onp" x="400" y="82" text-anchor="middle" font-size="17">2</text>
+            <circle class="o f-pencil" cx="403" cy="172" r="12"/>
+            <text class="t-onp" x="403" y="178" text-anchor="middle" font-size="17">3</text>
+            <circle class="o f-pencil" cx="210" cy="274" r="12"/>
+            <text class="t-onp" x="210" y="280" text-anchor="middle" font-size="17">4</text>
+            <circle class="o f-pencil" cx="80" cy="176" r="12"/>
+            <text class="t-onp" x="80" y="182" text-anchor="middle" font-size="17">5</text>
+            <circle class="o f-pencil" cx="80" cy="76" r="12"/>
+            <text class="t-onp" x="80" y="82" text-anchor="middle" font-size="17">6</text>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>도구들이 손을 잡고 한 바퀴 돌아요</h3>
+          <ol class="steps">
+            <li>가방에 필요한 것만 담아요.</li>
+            <li>편지를 써서 깜빡이에게 보내요.</li>
+            <li>깜빡이가 답장을 써요.</li>
+            <li>답장 모양이 맞는지 봐요.</li>
+            <li>맞으면 조심조심 붙여요.</li>
+            <li>물을 부어서 진짜 됐는지 봐요.</li>
+          </ol>
+          <p class="say">안 됐으면 틀린 곳을 적어서 1번부터 다시 돌아요.</p>
+          <p class="grown"><b>어른 말로</b><code>chat_loop next</code>가 ctx-pack의 <code>map</code>과 <code>pack</code>으로 <code>prompt.md</code>를 만들어요. 모델의 답을 <code>reply.md</code>로 저장하면 <code>chat_loop ingest</code>가 output-contract <code>blocks</code>, edit-apply <code>apply</code>, verify-digest <code>suite</code>를 차례로 돌려요. <code>ingest</code>가 exit 2면 <code>next</code>부터 반복해요. exit 0은 테스트 통과, exit 4는 모델이 QUESTION이나 DONE을 보낸 경우예요.</p>
+        </div>
+      </li>
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="한 바퀴 도는 고리 양옆에 비밀 스티커 자물쇠와 검사표 문이 서서 지켜봐요.">
+            <rect class="f-line" x="0" y="281" width="480" height="19"/>
+            <use href="#t-lock" x="40" y="84" width="96" height="96"/>
+            <line class="o f-none" x1="146" y1="132" x2="182" y2="132"/>
+            <polyline class="o f-none" points="174,125 182,132 174,139"/>
+            <circle class="o f-none dash" cx="240" cy="132" r="46"/>
+            <use href="#t-mail" x="212" y="104" width="56" height="56"/>
+            <line class="o f-none" x1="334" y1="132" x2="298" y2="132"/>
+            <polyline class="o f-none" points="306,125 298,132 306,139"/>
+            <use href="#t-door" x="344" y="84" width="96" height="96"/>
+            <text x="88" y="216" text-anchor="middle" font-size="20">비밀 스티커</text>
+            <text class="t-muted" x="88" y="244" text-anchor="middle" font-size="17">나가기 전에 가려요</text>
+            <text x="240" y="216" text-anchor="middle" font-size="20">한 바퀴</text>
+            <text x="392" y="216" text-anchor="middle" font-size="20">검사표 문</text>
+            <text class="t-muted" x="392" y="244" text-anchor="middle" font-size="17">다 돼야 열려요</text>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>두 친구는 옆에서 지켜봐요</h3>
+          <p class="say">비밀 스티커는 편지가 나가기 전에 비밀을 가리고, 답장이 오면 되돌려 놓아요. 검사표 문은 할 일이 다 끝나야만 열려요.</p>
+          <p class="grown"><b>어른 말로</b>수동으로 보낼 때는 <code>next --redact</code>와 <code>ingest --unredact</code>를 써요. 자동 실행은 <code>run --redact</code>로 재시도까지 가려요. 이메일과 내부 호스트 이름은 <code>--redact strict</code>로 가리고 다시 시작할 때도 옵션을 붙여요.</p>
+        </div>
+      </li>
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="왼쪽은 옛 편지를 쌓아 넘치는 작은 가방에 가위표가 있고, 오른쪽은 깜빡이가 새 편지 한 장만 봐요.">
+            <rect class="f-line" x="0" y="281" width="480" height="19"/>
+            <g transform="rotate(-14 62 110)">
+              <rect class="o f-panel" x="40" y="96" width="44" height="28" rx="3"/>
+              <polyline class="o f-none" points="40,98 62,114 84,98"/>
+            </g>
+            <g transform="rotate(10 112 98)">
+              <rect class="o f-panel" x="90" y="84" width="44" height="28" rx="3"/>
+              <polyline class="o f-none" points="90,86 112,102 134,86"/>
+            </g>
+            <g transform="rotate(-4 86 136)">
+              <rect class="o f-panel" x="64" y="122" width="44" height="28" rx="3"/>
+              <polyline class="o f-none" points="64,124 86,140 108,124"/>
+            </g>
+            <use href="#t-bag" x="30" y="140" width="116" height="116"/>
+            <line class="s-stamp w5" x1="22" y1="76" x2="154" y2="250"/>
+            <line class="s-stamp w5" x1="154" y1="76" x2="22" y2="250"/>
+            <text class="t-muted" x="88" y="272" text-anchor="middle" font-size="18">쌓아 두면 넘쳐요</text>
+            <line class="s-line dash" x1="200" y1="30" x2="200" y2="270"/>
+            <text x="262" y="98" text-anchor="middle" font-size="20">딱 한 장, 새로</text>
+            <rect class="o f-panel" x="214" y="116" width="90" height="64" rx="6"/>
+            <polyline class="o f-none" points="214,119 259,152 304,119"/>
+            <circle class="o f-stamp" cx="259" cy="152" r="7"/>
+            <path class="o f-panel" d="M345 96 H449 a25 25 0 0 1 0 50 H414 L402 172 L390 146 H345 a25 25 0 0 1 0 -50 Z"/>
+            <text x="397" y="128" text-anchor="middle" font-size="18">이것만 보면 돼!</text>
+            <use href="#mini" x="350" y="177" width="100" height="104"/>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>편지는 매번 처음부터 새로 써요</h3>
+          <p class="say">깜빡이의 가방은 아주 작아요. 옛날 편지를 쌓아 두면 금방 넘쳐서 중요한 걸 못 봐요. 그래서 매번 지금 필요한 것만 담은 새 편지 한 장을 써요.</p>
+          <p class="grown"><b>어른 말로</b>프롬프트를 매 턴 무상태로 다시 조립해요. 작은 컨텍스트 창에서는 대화 누적이 가장 큰 적이기 때문이에요. 그래서 모델은 대화 기록이 필요 없고, 새 대화에 붙여 넣어도 돼요.</p>
+        </div>
+      </li>
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="깜빡이가 다 했어 하고 말하지만, 검사 기계에는 빨간 불이 하나 남아서 아직이라고 떠요.">
+            <rect class="f-line" x="0" y="281" width="480" height="19"/>
+            <path class="o f-panel" d="M35 96 H125 a25 25 0 0 1 0 50 H86 L72 172 L60 146 H35 a25 25 0 0 1 0 -50 Z"/>
+            <text x="80" y="129" text-anchor="middle" font-size="21">다 했어!</text>
+            <use href="#mini" x="20" y="177" width="100" height="104"/>
+            <line class="o f-none" x1="240" y1="240" x2="240" y2="281"/>
+            <line class="o f-none" x1="410" y1="240" x2="410" y2="281"/>
+            <rect class="o f-panel" x="200" y="44" width="250" height="198" rx="12"/>
+            <text x="290" y="84" text-anchor="middle" font-size="22">검사 기계</text>
+            <circle class="o f-rb" cx="236" cy="124" r="13"/>
+            <path class="s-onp" d="M229 124 l5 6 l9 -11"/>
+            <text x="262" y="131" font-size="19">테스트 통과</text>
+            <circle class="o f-rb" cx="236" cy="164" r="13"/>
+            <path class="s-onp" d="M229 164 l5 6 l9 -11"/>
+            <text x="262" y="171" font-size="19">모양 맞음</text>
+            <circle class="o f-stamp" cx="236" cy="204" r="13"/>
+            <path class="s-onp" d="M230 198 l12 12 M242 198 l-12 12"/>
+            <text x="262" y="211" font-size="19">약속 하나 남음</text>
+            <rect class="o f-pencil" x="366" y="26" width="96" height="38" rx="19"/>
+            <text class="t-onp" x="414" y="52" text-anchor="middle" font-size="21">아직!</text>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>다 됐는지는 도구가 세어 봐요</h3>
+          <p class="say">깜빡이는 “다 했어!”를 너무 빨리 말해요. 그래서 깜빡이 말을 듣고 정하지 않아요. 도구가 약속을 하나씩 직접 해 보고, 다 맞아야 끝이에요.</p>
+          <p class="grown"><b>어른 말로</b>완료는 사람이 느끼는 것이 아니라 스크립트가 계산해요. 약한 모델은 “다 했습니다”를 너무 빨리 말하니까요. 완료 판정을 강제하려면 work-ledger의 Stop 훅을 걸어요. <code>work_ledger.py</code>의 <code>install --harness claude-code</code>예요.</p>
+        </div>
+      </li>
+
+    </ol>
+
+    <section class="more">
+      <h2>상자를 쓰는 길 세 가지</h2>
+      <div class="trio">
+        <div>
+          <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#t-mail" width="64" height="64"/></svg>
+          <h3>손으로 편지 나르기</h3>
+          <p>깜빡이에게 채팅 창만 있을 때예요. 편지를 붙여 넣고 답장을 받아 와요.</p>
+          <p class="cmd"><code>init</code><code>select</code><code>next</code><code>ingest</code></p>
+        </div>
+        <div>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path class="o w5 f-none" d="M50 32 A18 18 0 1 1 41 16.4"/>
+            <polyline class="o w5 f-none" points="37.9,7.9 41,16.4 32.1,18"/>
+          </svg>
+          <h3>도구가 혼자 주고받기</h3>
+          <p>깜빡이에게 전화선이 있으면 도구가 혼자 편지를 보내고 받아요.</p>
+          <p class="cmd"><code>run --endpoint</code><code>--max-turns 5</code></p>
+        </div>
+        <div>
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path class="o f-none" d="M22 26 v-6 a6 6 0 0 1 6 -6 h8 a6 6 0 0 1 6 6 v6"/>
+            <rect class="o f-stamp" x="8" y="26" width="48" height="28" rx="5"/>
+            <rect class="o f-pencil" x="27" y="32" width="10" height="8" rx="2"/>
+          </svg>
+          <h3>일꾼 로봇이 도구 쓰기</h3>
+          <p>Claude Code 같은 일꾼 로봇을 깜빡이와 이어 놓았다면, 그 로봇이 같은 도구를 그대로 써요.</p>
+          <p class="cmd"><code>install --harness claude-code</code></p>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="chapter" id="ch3">
+    <div class="chap-head">
+      <p class="eyebrow">셋째 이야기</p>
+      <h2>약속 카드와 점검하는 날</h2>
+      <p>toolkit 폴더가 하는 일이 바로 이거예요. 일곱 도구가 늘 같은 약속을 지키는지 살펴요.</p>
+    </div>
+
+    <ol class="pages">
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="위에 약속 카드 원본이 있고, 일곱 도구가 저마다 똑같은 카드를 한 장씩 품고 있어요.">
+            <line class="s-line dash" x1="240" y1="98" x2="36" y2="148"/>
+            <line class="s-line dash" x1="240" y1="98" x2="102" y2="148"/>
+            <line class="s-line dash" x1="240" y1="98" x2="168" y2="148"/>
+            <line class="s-line dash" x1="240" y1="98" x2="234" y2="148"/>
+            <line class="s-line dash" x1="240" y1="98" x2="300" y2="148"/>
+            <line class="s-line dash" x1="240" y1="98" x2="366" y2="148"/>
+            <line class="s-line dash" x1="240" y1="98" x2="432" y2="148"/>
+            <rect class="o f-pencil" x="176" y="16" width="128" height="82" rx="8"/>
+            <text class="t-onp" x="240" y="52" text-anchor="middle" font-size="21">약속 카드</text>
+            <text class="t-onp" x="240" y="80" text-anchor="middle" font-size="18">원본</text>
+            <use href="#t-bag" x="12" y="150" width="48" height="48"/>
+            <use href="#t-shape" x="78" y="150" width="48" height="48"/>
+            <use href="#t-note" x="144" y="150" width="48" height="48"/>
+            <use href="#t-bucket" x="210" y="150" width="48" height="48"/>
+            <use href="#t-lock" x="276" y="150" width="48" height="48"/>
+            <use href="#t-door" x="342" y="150" width="48" height="48"/>
+            <use href="#t-mail" x="408" y="150" width="48" height="48"/>
+            <rect class="o f-pencil" x="21" y="206" width="30" height="22" rx="3"/>
+            <rect class="o f-pencil" x="87" y="206" width="30" height="22" rx="3"/>
+            <rect class="o f-pencil" x="153" y="206" width="30" height="22" rx="3"/>
+            <rect class="o f-pencil" x="219" y="206" width="30" height="22" rx="3"/>
+            <rect class="o f-pencil" x="285" y="206" width="30" height="22" rx="3"/>
+            <rect class="o f-pencil" x="351" y="206" width="30" height="22" rx="3"/>
+            <rect class="o f-pencil" x="417" y="206" width="30" height="22" rx="3"/>
+            <text x="240" y="270" text-anchor="middle" font-size="20">한 글자도 안 틀리게 똑같아요</text>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>도구마다 똑같은 약속 카드가 들어 있어요</h3>
+          <p class="say">상자 뚜껑에는 약속 카드 원본이 한 장 있어요. 도구마다 그 카드를 한 글자도 안 틀리게 베껴서 품고 있어요. 그래서 도구 하나만 친구에게 빌려줘도 혼자 잘 움직여요.</p>
+          <p class="grown"><b>어른 말로</b><code>toolkit/conventions.py</code>가 공용 헬퍼 블록의 원본이에요. 지금 <code>CONVENTIONS_VERSION</code>은 1.2.0이에요. 스킬 디렉터리 하나만 복사해도 동작하도록 각 스크립트가 이 블록을 그대로 내장해요. 도구끼리는 import하지 않고 subprocess로 서로를 불러요.</p>
+        </div>
+      </li>
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="도구들이 내미는 번호표: 0은 잘 됐어요, 1은 고칠 게 있어요, 2는 깜빡이가 다시 써요, 3은 쓰는 법이 틀렸어요, 4는 어른을 불러요, 124는 시간이 다 됐어요.">
+            <rect class="f-line" x="0" y="281" width="480" height="19"/>
+            <rect class="o f-rb" x="20" y="18" width="70" height="32" rx="16"/>
+            <text class="t-onp" x="55" y="41" text-anchor="middle" font-size="20">0</text>
+            <text x="106" y="41" font-size="19">잘 됐어요</text>
+            <rect class="o f-pencil" x="20" y="60" width="70" height="32" rx="16"/>
+            <text class="t-onp" x="55" y="83" text-anchor="middle" font-size="20">1</text>
+            <text x="106" y="83" font-size="19">고칠 게 있어요</text>
+            <rect class="o f-pencil" x="20" y="102" width="70" height="32" rx="16"/>
+            <text class="t-onp" x="55" y="125" text-anchor="middle" font-size="20">2</text>
+            <text x="106" y="125" font-size="19">깜빡이가 다시 써요</text>
+            <rect class="o f-panel" x="20" y="144" width="70" height="32" rx="16"/>
+            <text x="55" y="167" text-anchor="middle" font-size="20">3</text>
+            <text x="106" y="167" font-size="19">쓰는 법이 틀렸어요</text>
+            <rect class="o f-stamp" x="20" y="186" width="70" height="32" rx="16"/>
+            <text class="t-onp" x="55" y="209" text-anchor="middle" font-size="20">4</text>
+            <text x="106" y="209" font-size="19">어른을 불러요</text>
+            <rect class="o f-panel" x="20" y="228" width="70" height="32" rx="16"/>
+            <text x="55" y="251" text-anchor="middle" font-size="20">124</text>
+            <text x="106" y="251" font-size="19">시간이 다 됐어요</text>
+            <use href="#robo-b" x="352" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>도구들은 번호표로 말해요</h3>
+          <p class="say">도구는 일이 끝나면 번호 하나를 내밀어요. 0은 “잘 됐어요”, 2는 “깜빡이가 다시 써야 해요”, 4는 “어른을 불러 주세요”예요. 일곱 도구가 같은 번호를 쓰니까 서로 말이 통해요.</p>
+          <p class="grown"><b>어른 말로</b>종료 코드가 공통이에요. <code>EXIT_OK</code> 0, <code>EXIT_FINDINGS</code> 1(실패가 있거나 일부만 됨), <code>EXIT_CONTRACT</code> 2(계약 위반이라 모델이 다시 시도), <code>EXIT_USAGE</code> 3(설정이나 사용법 오류), <code>EXIT_HUMAN</code> 4(사람이 필요함), <code>EXIT_TIMEOUT</code> 124(시간 초과)예요.</p>
+        </div>
+      </li>
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="약속 카드의 조심 규칙 네 가지: 메모는 한 서랍에, 마당 밖은 안 나가요, 쓰다 만 종이는 없어요, 가방 무게를 어림해요.">
+            <rect class="o f-panel" x="12" y="14" width="222" height="130" rx="12"/>
+            <rect class="o f-sky" x="88" y="26" width="70" height="66" rx="6"/>
+            <line class="o f-none" x1="96" y1="42" x2="150" y2="42"/>
+            <rect class="o f-pencil" x="80" y="54" width="86" height="30" rx="4"/>
+            <circle class="o f-panel" cx="123" cy="69" r="4"/>
+            <text x="123" y="126" text-anchor="middle" font-size="18">메모는 한 서랍에</text>
+
+            <rect class="o f-panel" x="246" y="14" width="222" height="130" rx="12"/>
+            <line class="o f-none" x1="278" y1="62" x2="322" y2="62"/>
+            <polyline class="o f-none" points="314,55 322,62 314,69"/>
+            <circle class="s-stamp w5" cx="350" cy="62" r="16"/>
+            <line class="s-stamp w5" x1="339" y1="73" x2="361" y2="51"/>
+            <line class="o f-none" x1="380" y1="50" x2="444" y2="50"/>
+            <line class="o f-none" x1="380" y1="74" x2="444" y2="74"/>
+            <rect class="o f-pencil" x="384" y="36" width="10" height="54" rx="2"/>
+            <rect class="o f-pencil" x="407" y="36" width="10" height="54" rx="2"/>
+            <rect class="o f-pencil" x="430" y="36" width="10" height="54" rx="2"/>
+            <text x="357" y="126" text-anchor="middle" font-size="18">마당 밖은 안 나가요</text>
+
+            <rect class="o f-panel" x="12" y="156" width="222" height="130" rx="12"/>
+            <rect class="o f-panel" x="96" y="168" width="54" height="70" rx="4"/>
+            <line class="s-line" x1="104" y1="188" x2="142" y2="188"/>
+            <line class="s-line" x1="104" y1="202" x2="142" y2="202"/>
+            <line class="s-line" x1="104" y1="216" x2="130" y2="216"/>
+            <circle class="o f-rb" cx="150" cy="172" r="13"/>
+            <path class="s-onp" d="M143 172 l5 6 l9 -11"/>
+            <text x="123" y="268" text-anchor="middle" font-size="18">쓰다 만 종이는 없어요</text>
+
+            <rect class="o f-panel" x="246" y="156" width="222" height="130" rx="12"/>
+            <polygon class="o f-line" points="347,238 367,238 357,206"/>
+            <line class="o f-none" x1="311" y1="206" x2="403" y2="206"/>
+            <use href="#t-bag" x="291" y="164" width="40" height="40"/>
+            <circle class="o f-pencil" cx="403" cy="192" r="13"/>
+            <text x="357" y="268" text-anchor="middle" font-size="18">가방 무게를 어림해요</text>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>카드에는 조심하는 법도 적혀 있어요</h3>
+          <p class="say">메모는 서랍 하나에만 넣어요. 마당 밖 물건은 건드리지 않아요. 종이는 다 쓴 다음에 한 번에 바꿔 끼워서, 쓰다 만 종이가 남지 않아요. 가방이 넘칠지 미리 어림해 보기도 해요.</p>
+          <p class="grown"><b>어른 말로</b><code>stateDir</code>은 <code>.agent/</code>를 가리키고 <code>AGENT_STATE_DIR</code>로 바꿀 수 있어요. <code>insideRoot</code>는 프로젝트 밖으로 나가는 경로와 심볼릭 링크를 막아요. <code>writeTextAtomic</code>은 임시 파일에 쓴 뒤 바꿔치기해요. <code>estimateTokens</code>는 토큰을 어림해요. 영문은 4자, 한글과 한자는 1.5자에 토큰 하나꼴이에요. <code>walkFiles</code>는 <code>node_modules</code> 같은 폴더, <code>.gitignore</code>에 적힌 것, 512KB 넘는 파일, 바이너리를 건너뛰어요. <code>llmChat</code>은 OpenAI 호환 엔드포인트를 부르고, 429나 5xx면 2, 4, 8초 뒤에 다시 시도해요.</p>
+        </div>
+      </li>
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="꼼꼼이가 점검표의 네 칸을 확인해요: 옛 기계도 읽나, 집에 있는 것만 썼나, 카드가 원본과 같나, 써 보면 잘 되나.">
+            <rect class="f-line" x="0" y="281" width="480" height="19"/>
+            <use href="#robo-b" x="24" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+            <rect class="o f-panel" x="170" y="26" width="292" height="246" rx="12"/>
+            <rect class="o f-pencil" x="286" y="14" width="60" height="24" rx="6"/>
+            <text x="250" y="78" text-anchor="middle" font-size="24">점검표</text>
+            <line class="s-line" x1="190" y1="94" x2="442" y2="94"/>
+            <circle class="o f-rb" cx="204" cy="124" r="12"/>
+            <path class="s-onp" d="M197 124 l5 6 l9 -11"/>
+            <text x="228" y="131" font-size="19">옛 기계도 읽나</text>
+            <circle class="o f-rb" cx="204" cy="164" r="12"/>
+            <path class="s-onp" d="M197 164 l5 6 l9 -11"/>
+            <text x="228" y="171" font-size="19">집에 있는 것만 썼나</text>
+            <circle class="o f-rb" cx="204" cy="204" r="12"/>
+            <path class="s-onp" d="M197 204 l5 6 l9 -11"/>
+            <text x="228" y="211" font-size="19">카드가 원본과 같나</text>
+            <circle class="o f-rb" cx="204" cy="244" r="12"/>
+            <path class="s-onp" d="M197 244 l5 6 l9 -11"/>
+            <text x="228" y="251" font-size="19">써 보면 잘 되나</text>
+            <g transform="rotate(-12 414 60)">
+              <circle class="s-stamp w5" cx="414" cy="60" r="28"/>
+              <text class="t-stamp" x="414" y="67" text-anchor="middle" font-size="19">통과</text>
+            </g>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>점검하는 날, 꼼꼼이는 네 가지를 봐요</h3>
+          <p class="say">꼼꼼이는 도구를 하나씩 꺼내서 네 가지를 봐요. 옛 기계도 읽을 수 있는 글씨인지, 집에 있는 것만 썼는지, 약속 카드가 원본과 똑같은지, 그리고 진짜로 써 보면 잘 되는지요. 하나라도 틀리면 그 도구 이름을 크게 불러요.</p>
+          <p class="grown"><b>어른 말로</b><code>python3 toolkit/check.py</code>는 공용 블록을 품은 스킬마다 네 가지를 확인해요. Python 3.10 문법, 표준 라이브러리만 쓰는지, 내장 블록이 <code>toolkit/conventions.py</code>와 바이트 단위로 같은지, 단위 테스트가 통과하는지예요. <code>--skills ctx-pack,edit-apply</code>로 고를 수 있고 <code>--no-tests</code>로 테스트를 건너뛸 수 있어요. 전부 통과하면 exit 0, 아니면 1이에요.</p>
+        </div>
+      </li>
+
+      <li class="page">
+        <figure class="pic">
+          <svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이가 새 약속 카드를 일곱 도구에 다시 베껴요. 가방과 쪽지는 지문도 새로 적어요.">
+            <rect class="f-line" x="0" y="281" width="480" height="19"/>
+            <path class="o f-panel" d="M33 14 H167 a25 25 0 0 1 0 50 H88 L74 116 L62 64 H33 a25 25 0 0 1 0 -50 Z"/>
+            <text x="100" y="46" text-anchor="middle" font-size="19">모두 다시 베끼자!</text>
+            <use href="#robo" x="14" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+            <rect class="o f-pencil" x="150" y="92" width="96" height="62" rx="8"/>
+            <text class="t-onp" x="198" y="130" text-anchor="middle" font-size="20">새 카드</text>
+            <line class="o f-none" x1="252" y1="123" x2="268" y2="123"/>
+            <polyline class="o f-none" points="261,117 268,123 261,129"/>
+            <use href="#t-bag" x="278" y="78" width="44" height="44"/>
+            <use href="#t-shape" x="326" y="78" width="44" height="44"/>
+            <use href="#t-note" x="374" y="78" width="44" height="44"/>
+            <use href="#t-bucket" x="422" y="78" width="44" height="44"/>
+            <use href="#t-lock" x="302" y="130" width="44" height="44"/>
+            <use href="#t-door" x="350" y="130" width="44" height="44"/>
+            <use href="#t-mail" x="398" y="130" width="44" height="44"/>
+            <use href="#t-bag" x="176" y="196" width="56" height="56"/>
+            <use href="#t-note" x="240" y="196" width="56" height="56"/>
+            <line class="o f-none" x1="302" y1="224" x2="316" y2="224"/>
+            <polyline class="o f-none" points="310,218 316,224 310,230"/>
+            <rect class="o f-panel" x="322" y="200" width="140" height="48" rx="8"/>
+            <text x="392" y="231" text-anchor="middle" font-size="19">지문도 새로!</text>
+          </svg>
+        </figure>
+        <div class="words">
+          <h3>카드를 고치면 모두 다시 베껴요</h3>
+          <p class="say">약속을 바꾸고 싶으면 원본 카드를 먼저 고쳐요. 그다음 일곱 도구 안의 카드를 전부 새로 베끼고, 점검을 다시 해요. 가방과 쪽지는 카드 지문까지 따로 적어 두었으니 그 지문도 새로 적어요.</p>
+          <p class="grown"><b>어른 말로</b>블록을 고치면 모든 스크립트에 다시 복사하고 <code>check.py</code>로 확인해요. ctx-pack과 edit-apply는 블록 해시를 <code>references/conventions.md</code>에 고정해 두었으니 그 값도 함께 갱신해요.</p>
+        </div>
+      </li>
+
+    </ol>
+  </section>
+
+  <section class="notes">
+    <h2>두 가지만 더</h2>
+    <div class="duo">
+      <div>
+        <h3>집에 있는 것만으로 만들었어요</h3>
+        <p>다른 가게에서 뭘 사 올 필요가 없어요. 그래서 어느 집에 가져가도 바로 움직여요.</p>
+        <p class="grown"><b>어른 말로</b>Python 3.10 이상을 써요. <code>chat-loop</code>는 코드 선별, 답변 검사, 편집 적용, 결과 검증을 맡는 네 도구가 필요해요. 비밀 가리기와 장부 연동은 사용할 때만 더해요.</p>
+      </div>
+      <div>
+        <h3>메모 서랍은 집 밖으로 내보내지 않아요</h3>
+        <p>도구들이 적는 메모는 서랍 하나에만 모여요. 그 서랍은 다른 사람에게 보내지 않아요.</p>
+        <p class="grown"><b>어른 말로</b>상태는 대상 프로젝트 루트의 <code>.agent/</code> 한 곳에만 써요. 프로젝트의 <code>.gitignore</code>에 <code>.agent/</code>를 추가해요.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+
+</main>
+</body>
+</html>

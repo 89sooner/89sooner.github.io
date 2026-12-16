@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>agent-context-handoff 그림책</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+.wiggle{transform-box:fill-box; transform-origin:50% 100%; transform:rotate(-3deg)}
+@media (prefers-reduced-motion:no-preference){
+  .wiggle{animation:wiggle 1.1s ease-in-out infinite alternate}
+}
+@keyframes wiggle{from{transform:rotate(-3deg)} to{transform:rotate(3deg)}}
+
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+/* extras */
+.more,.notes{display:flex; flex-direction:column; gap:1.75rem}
+.more > h2,.notes > h2{font-size:clamp(1.5rem,3.6vw,2rem); line-height:1.2}
+.trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.5rem,4vw,2.5rem)}
+.trio > div{display:flex; flex-direction:column; gap:.5rem; min-width:0}
+.trio svg{width:72px; height:72px; display:block}
+.trio h3{font-size:1.35rem; line-height:1.25}
+.trio p{font-size:1.05rem; line-height:1.55}
+.trio .cmd{display:flex; flex-wrap:wrap; gap:.4rem}
+.duo{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.5rem,4vw,3rem)}
+.duo > div{display:flex; flex-direction:column; gap:.6rem; min-width:0; border-top:3px solid var(--ink); padding-top:1rem}
+.duo h3{font-size:1.4rem; line-height:1.3}
+.duo .grown{border-top:0; padding-top:0}
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+@media print{.page, .trio>div, .duo>div{break-inside:avoid}}
+
+@media (max-width:720px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  .page:nth-child(even) .pic{order:0}
+  .trio,.duo{grid-template-columns:minmax(0,1fr)}
+  .pic{border-radius:20px}
+}
+
+/* agent-context-handoff: the map and the low battery */
+.f-onp{fill:var(--on-pencil)}
+.route{fill:none; stroke:var(--stamp); stroke-width:3; stroke-dasharray:5 6; stroke-linecap:round}
+.xmark{fill:none; stroke:var(--stamp); stroke-width:4; stroke-linecap:round}
+.river{fill:none; stroke:var(--sky); stroke-width:12}
+.blink{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .blink{animation:blink .9s ease-in-out infinite alternate}
+}
+@keyframes blink{from{opacity:1} to{opacity:.3}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robo-core" viewBox="0 0 120 160">
+      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
+      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
+      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
+      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
+      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
+      <circle class="f-ink" cx="48" cy="58" r="5"/>
+      <circle class="f-ink" cx="72" cy="58" r="5"/>
+      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
+      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
+      <circle class="o f-panel" cx="60" cy="120" r="9"/>
+    </symbol>
+    <symbol id="robo" viewBox="0 0 120 160">
+      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
+      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
+      <use href="#robo-core" width="120" height="160"/>
+    </symbol>
+    <symbol id="robo-b" viewBox="0 0 120 160">
+      <use href="#robo" width="120" height="160"/>
+      <circle class="o f-none" cx="48" cy="58" r="10"/>
+      <circle class="o f-none" cx="72" cy="58" r="10"/>
+      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="book">
+
+  <header class="cover">
+    <p class="eyebrow">agent-context-handoff 스킬 · 다섯 살 버전</p>
+    <h1>배터리가 다 되기 전에</h1>
+    <figure class="pic">
+      <svg viewBox="0 0 600 290" role="img" aria-label="숲에서 뚝딱이가 배터리가 다 돼 가 하고 말해요. 옆에는 빨간 칸 하나만 남은 배터리가 있어요. 가운데에는 접힌 보물지도가 있고, 꼼꼼이가 내가 이어서 갈게 하고 말해요.">
+        <polygon class="f-line" points="2,249 30,150 58,249"/>
+        <polygon class="f-line" points="196,249 232,128 268,249"/>
+        <polygon class="f-line" points="330,249 372,104 414,249"/>
+        <polygon class="f-line" points="544,249 572,160 600,249"/>
+        <rect class="f-line" x="0" y="249" width="600" height="41"/>
+        <path class="o f-panel" d="M35 14 H201 a25 25 0 0 1 0 50 H112 L98 84 L86 64 H35 a25 25 0 0 1 0 -50 Z"/>
+        <text x="118" y="47" text-anchor="middle" font-size="21">배터리가 다 돼 가…</text>
+        <path class="o f-panel" d="M413 14 H561 a25 25 0 0 1 0 50 H514 L502 84 L488 64 H413 a25 25 0 0 1 0 -50 Z"/>
+        <text x="487" y="47" text-anchor="middle" font-size="21">내가 이어서 갈게!</text>
+        <use href="#robo" x="40" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
+        <use href="#robo-b" x="440" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
+        <rect class="o f-panel" x="170" y="132" width="46" height="24" rx="5"/>
+        <rect class="f-ink" x="217" y="139" width="5" height="10" rx="1"/>
+        <rect class="f-stamp blink" x="175" y="137" width="9" height="14" rx="2"/>
+        <polygon class="o f-panel" points="250,152 283,140 317,152 350,140 350,232 317,244 283,232 250,244"/>
+        <line class="o w2" x1="283" y1="140" x2="283" y2="232"/>
+        <line class="o w2" x1="317" y1="152" x2="317" y2="244"/>
+        <path class="route" d="M262 226 Q282 192 300 204 T338 168"/>
+        <path class="xmark" d="M332 160 l12 12 m0 -12 l-12 12"/>
+        <text x="100" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
+        <text x="500" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
+      </svg>
+    </figure>
+    <p class="lead">뚝딱이는 숲에서 보물을 찾고 있어요. 그런데 배터리가 다 돼 가요. 꼼꼼이가 이어서 찾을 수 있게, 알아낸 걸 작은 지도로 접어서 건네줘요.</p>
+    <p class="grown"><b>어른 말로</b>배터리는 대화 컨텍스트, 지도는 <code>agent-context/_handoff/</code>에 만드는 핸드오프 팩이에요. 세션이 끝나거나 컨텍스트가 거의 찼을 때, 다른 에이전트(Claude Code, Codex, ChatGPT Agent)가 이어 가도록 남겨요.</p>
+  </header>
+
+  <ol class="pages">
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이가 큰 종이에 네 가지를 적어요. 어디까지 왔나, 왜 이 길로 갔나, 어디서 넘어졌나, 다음에 할 일.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <use href="#robo" x="26" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <rect class="o f-panel" x="196" y="22" width="266" height="250" rx="10"/>
+          <line class="s-line" x1="212" y1="92" x2="446" y2="92"/>
+          <line class="s-line" x1="212" y1="148" x2="446" y2="148"/>
+          <line class="s-line" x1="212" y1="204" x2="446" y2="204"/>
+          <line class="o" x1="218" y1="48" x2="218" y2="80"/>
+          <polygon class="o f-stamp" points="218,48 240,56 218,64"/>
+          <text x="258" y="71" font-size="20">어디까지 왔나</text>
+          <path class="o f-none" d="M226 136 V120 L214 106 M226 120 L238 106"/>
+          <text x="258" y="127" font-size="20">왜 이 길로 갔나</text>
+          <polygon class="o f-pencil" points="226,160 242,190 210,190"/>
+          <line class="s-onp" x1="226" y1="171" x2="226" y2="180"/>
+          <circle class="f-onp" cx="226" cy="185.5" r="1.8"/>
+          <text x="258" y="183" font-size="20">어디서 넘어졌나</text>
+          <path class="o f-none" d="M212 232 H240 m-8 -8 l8 8 l-8 8"/>
+          <text x="258" y="239" font-size="20">다음에 할 일</text>
+          <g transform="translate(176 214) rotate(-40)">
+            <rect class="o f-pencil" x="-5" y="-30" width="10" height="44"/>
+            <polygon class="o f-panel" points="-5,14 5,14 0,26"/>
+          </g>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>오늘 알아낸 걸 적어요</h2>
+        <p class="say">“어느 숲이지? 왜 이 다리를 건넜지?” 지도에는 숲 이름, 길을 고른 까닭, 조심할 곳을 적어요.</p>
+        <p class="grown"><b>어른 말로</b><code>agent-context/session-notes.md</code>에 결정 이유와 위험, 첫 확인 사항을 남겨요. 공유해도 되는 <code>task_key</code> 또는 프로젝트와 작업 번호, 확인한 커밋과 근거 위치를 연결해요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="큰 종이 세 장이 화살표를 지나 작게 접힌 지도가 돼요. 지도에는 1, 2, 3 번호가 있고 차례표 꼬리표가 달렸어요. 자잘한 건 빠져요라고 적혀 있어요.">
+          <rect class="o f-panel" x="36" y="86" width="130" height="160" rx="6"/>
+          <rect class="o f-panel" x="48" y="76" width="130" height="160" rx="6"/>
+          <rect class="o f-panel" x="60" y="66" width="130" height="160" rx="6"/>
+          <line class="s-line" x1="76" y1="92" x2="174" y2="92"/>
+          <line class="s-line" x1="76" y1="112" x2="174" y2="112"/>
+          <line class="s-line" x1="76" y1="132" x2="174" y2="132"/>
+          <line class="s-line" x1="76" y1="152" x2="174" y2="152"/>
+          <line class="s-line" x1="76" y1="172" x2="174" y2="172"/>
+          <line class="s-line" x1="76" y1="192" x2="140" y2="192"/>
+          <path class="o w5 f-none" d="M208 140 H264 m-11 -11 l11 11 l-11 11"/>
+          <circle class="o w2 f-panel" cx="222" cy="178" r="3.5"/>
+          <circle class="o w2 f-panel" cx="238" cy="198" r="3.5"/>
+          <circle class="o w2 f-panel" cx="252" cy="180" r="3.5"/>
+          <circle class="o w2 f-panel" cx="230" cy="218" r="3.5"/>
+          <text class="t-muted" x="248" y="264" text-anchor="middle" font-size="17">자잘한 건 빠져요</text>
+          <line class="o" x1="360" y1="98" x2="360" y2="116"/>
+          <rect class="o f-pencil" x="318" y="64" width="84" height="34" rx="8"/>
+          <text class="t-onp" x="360" y="88" text-anchor="middle" font-size="20">차례표</text>
+          <polygon class="o f-panel" points="300,122 340,110 380,122 420,110 420,202 380,214 340,202 300,214"/>
+          <line class="o w2" x1="340" y1="110" x2="340" y2="202"/>
+          <line class="o w2" x1="380" y1="122" x2="380" y2="214"/>
+          <text x="320" y="172" text-anchor="middle" font-size="24">1</text>
+          <text x="360" y="172" text-anchor="middle" font-size="24">2</text>
+          <text x="400" y="172" text-anchor="middle" font-size="24">3</text>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>작게 접고 차례표를 달아요</h2>
+        <p class="say">큰 종이를 작은 지도로 접어요. 맨 위에는 “이것부터 읽어” 차례표를 달아요. 접으면 자잘한 건 빠져요.</p>
+        <p class="grown"><b>어른 말로</b><code>context_handoff.py build</code>로 메모를 짧게 묶어요. <code>verify</code>로 원문과 맞는지 확인하고 <code>status=match</code>일 때만 최신이라고 말해요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이가 차례표가 달린 지도를 건네며 차례표부터 읽어 하고 말해요. 꼼꼼이는 고마워 하고 말해요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M33 36 H175 a25 25 0 0 1 0 50 H94 L80 108 L68 86 H33 a25 25 0 0 1 0 -50 Z"/>
+          <text x="104" y="68" text-anchor="middle" font-size="21">차례표부터 읽어!</text>
+          <path class="o f-panel" d="M375 40 H435 a25 25 0 0 1 0 50 H414 L400 110 L388 90 H375 a25 25 0 0 1 0 -50 Z"/>
+          <text x="405" y="72" text-anchor="middle" font-size="21">고마워!</text>
+          <use href="#robo" x="20" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <use href="#robo-b" x="340" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+          <line class="o" x1="241" y1="162" x2="241" y2="174"/>
+          <rect class="o f-pencil" x="206" y="134" width="70" height="28" rx="7"/>
+          <text class="t-onp" x="241" y="154" text-anchor="middle" font-size="18">차례표</text>
+          <polygon class="o f-panel" points="196,178 226,168 256,178 286,168 286,238 256,248 226,238 196,248"/>
+          <line class="o w2" x1="226" y1="168" x2="226" y2="238"/>
+          <line class="o w2" x1="256" y1="178" x2="256" y2="248"/>
+          <path class="route" d="M206 234 Q222 206 240 216 T274 190"/>
+          <path class="xmark" d="M269 183 l10 10 m0 -10 l-10 10"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>“차례표부터 읽어” 하고 건네줘요</h2>
+        <p class="say">지도를 주면서, 어디부터 읽을지 꼭 말해 줘요.</p>
+        <p class="grown"><b>어른 말로</b><code>status</code>로 원문 상태를 살펴요. 원문이 바뀌었다면 <code>diff</code>로 달라진 파일을 확인해요. 신뢰할 수 있는 자료에서 <code>context-index.md</code>의 <code>read_order</code>를 따라가요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="통째로 찍기 기계 위에 빨간 단추가 있고 어른이 꾹이라고 적혀 있어요. 기계 옆으로 전부라고 적힌 긴 종이가 나와요. 뚝딱이는 여기 눌러 주세요 하고 말해요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M33 36 H167 a25 25 0 0 1 0 50 H104 L90 108 L78 86 H33 a25 25 0 0 1 0 -50 Z"/>
+          <text x="100" y="68" text-anchor="middle" font-size="20">여기 눌러 주세요</text>
+          <use href="#robo" x="30" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <text x="305" y="56" text-anchor="middle" font-size="20">어른이 꾹!</text>
+          <path class="o f-none" d="M305 64 V88 m-7 -8 l7 8 l7 -8"/>
+          <rect class="o f-stamp" x="275" y="96" width="60" height="30" rx="10"/>
+          <rect class="o f-panel" x="378" y="128" width="24" height="10"/>
+          <rect class="o f-sky" x="230" y="118" width="150" height="112" rx="12"/>
+          <rect class="o f-panel" x="246" y="150" width="118" height="36" rx="6"/>
+          <text x="305" y="175" text-anchor="middle" font-size="19">통째로 찍기</text>
+          <rect class="o f-line" x="236" y="242" width="10" height="39"/>
+          <rect class="o f-line" x="364" y="242" width="10" height="39"/>
+          <rect class="o f-line" x="220" y="230" width="170" height="12"/>
+          <rect class="o f-panel" x="398" y="40" width="70" height="241" rx="4"/>
+          <text x="433" y="68" text-anchor="middle" font-size="20">전부</text>
+          <line class="s-line" x1="408" y1="86" x2="458" y2="86"/>
+          <line class="s-line" x1="408" y1="104" x2="458" y2="104"/>
+          <line class="s-line" x1="408" y1="122" x2="458" y2="122"/>
+          <line class="s-line" x1="408" y1="140" x2="458" y2="140"/>
+          <line class="s-line" x1="408" y1="158" x2="458" y2="158"/>
+          <line class="s-line" x1="408" y1="176" x2="458" y2="176"/>
+          <line class="s-line" x1="408" y1="194" x2="458" y2="194"/>
+          <line class="s-line" x1="408" y1="212" x2="458" y2="212"/>
+          <line class="s-line" x1="408" y1="230" x2="458" y2="230"/>
+          <line class="s-line" x1="408" y1="248" x2="458" y2="248"/>
+          <line class="s-line" x1="408" y1="266" x2="440" y2="266"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>통째로 남기는 단추는 어른이 눌러요</h2>
+        <p class="say">오늘 한 말을 전부 남기는 단추는 어른만 누를 수 있어요. 뚝딱이는 “여기 눌러 주세요” 하고 알려 줄 뿐이에요.</p>
+        <p class="grown"><b>어른 말로</b>대화 전체 기록은 실제 Claude Code 세션을 끝낼 때 사용자가 <code>/export</code>로 남겨요. 지원하지 않는 환경에서는 미완료라고 말해요. 압축 메모로 원문을 만들어 내지 않아요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="꼼꼼이가 든 지도에는 다리가 멀쩡하게 그려져 있지만 진짜 다리는 끊어져 있어요. 꼼꼼이가 가서 직접 볼게 하고 말해요.">
+          <rect class="f-line" x="0" y="281" width="330" height="19"/>
+          <rect class="f-sky" x="330" y="288" width="84" height="12"/>
+          <rect class="f-line" x="414" y="281" width="66" height="19"/>
+          <path class="o f-panel" d="M33 36 H159 a25 25 0 0 1 0 50 H90 L76 108 L64 86 H33 a25 25 0 0 1 0 -50 Z"/>
+          <text x="96" y="68" text-anchor="middle" font-size="21">가서 직접 볼게!</text>
+          <use href="#robo-b" x="16" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+          <text x="198" y="158" text-anchor="middle" font-size="18">지도</text>
+          <rect class="o f-panel" x="150" y="168" width="96" height="72" rx="4"/>
+          <line class="river" x1="198" y1="170" x2="198" y2="238"/>
+          <line class="o w5" x1="174" y1="204" x2="222" y2="204"/>
+          <text x="372" y="214" text-anchor="middle" font-size="18">진짜 다리</text>
+          <path class="o f-none" d="M372 222 V248 m-7 -8 l7 8 l7 -8"/>
+          <rect class="o f-pencil" x="306" y="270" width="36" height="11"/>
+          <rect class="o f-pencil" x="402" y="270" width="36" height="11"/>
+          <rect class="o f-pencil" x="360" y="284" width="26" height="9" transform="rotate(20 373 288)"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">5</span>
+        <h2>지도를 읽고, 땅은 직접 봐요</h2>
+        <p class="say">지도에는 다리가 있어도 진짜 다리는 끊어졌을 수 있어요. 꼼꼼이는 차례대로 읽고 나서 직접 가서 봐요.</p>
+        <p class="grown"><b>어른 말로</b>원장과 실제 코드를 확인해요. 내보낸 일지가 있다면 그 원장에서 <code>resume-view ID --worklog FILE</code>로 대조해요. 기록이 어긋나면 차이를 알리고 다음 작업을 보류해요.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <section class="more">
+    <h2>지도에서 찾는 세 가지 방법</h2>
+    <div class="trio">
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <line class="o w5" x1="26" y1="16" x2="56" y2="16"/>
+          <line class="o w5" x1="26" y1="32" x2="56" y2="32"/>
+          <line class="o w5" x1="26" y1="48" x2="56" y2="48"/>
+          <circle class="o f-pencil" cx="12" cy="16" r="5"/>
+          <circle class="o f-pencil" cx="12" cy="32" r="5"/>
+          <circle class="o f-pencil" cx="12" cy="48" r="5"/>
+        </svg>
+        <h3>뭐가 들었나 보기</h3>
+        <p>지도에 든 걸 한 줄씩 보여 줘요.</p>
+        <p class="cmd"><code>reader.py list</code></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <line class="o w9" x1="40" y1="40" x2="55" y2="55"/>
+          <circle class="o w5 f-panel" cx="27" cy="27" r="17"/>
+        </svg>
+        <h3>낱말로 찾기</h3>
+        <p>찾는 낱말을 말하면 그 부분을 짚어 줘요.</p>
+        <p class="cmd"><code>reader.py search</code></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon class="o f-panel" points="6,20 23,12 41,20 58,12 58,46 41,54 23,46 6,54"/>
+          <line class="o w2" x1="23" y1="12" x2="23" y2="46"/>
+          <line class="o w2" x1="41" y1="20" x2="41" y2="54"/>
+        </svg>
+        <h3>다시 펴 보기</h3>
+        <p>요약을 읽기 쉽게 펴 줘요. 생략된 원문은 되살릴 수 없어요.</p>
+        <p class="cmd"><code>reader.py restore</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>두 가지만 더</h2>
+    <div class="duo">
+      <div>
+        <h3>비밀은 지도에 안 적어요</h3>
+        <p>집 비밀번호 같은 건 빼요. 접는다고 가려지지 않아요.</p>
+        <p class="grown"><b>어른 말로</b><code>agent-context/</code>에 비밀 값을 넣지 않아요. 압축은 가림 처리가 아니에요.</p>
+      </div>
+      <div>
+        <h3>접기 전에 먼저 적어요</h3>
+        <p>어제 종이를 접으면 오늘 일은 안 들어 있어요.</p>
+        <p class="grown"><b>어른 말로</b>오래된 파일로 만든 팩은 쓸모가 없어요. 캡처가 항상 빌드보다 먼저예요.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+
+</main>
+</body>
+</html>

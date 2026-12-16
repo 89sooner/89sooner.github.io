@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>누구에게 부탁해야 할까? · skill-routing-eval 그림책</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--blue);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">skill-routing-eval 스킬 · 다섯 살 버전</p>
+    <h1>누구에게 부탁해야 할까?</h1>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="이름표가 다른 두 로봇 앞으로 봉투 두 통이 날아와요." viewBox="0 0 480 248">
+        <path d="M0 204Q80 151 180 198T360 188Q425 156 480 180V270H0Z" fill="var(--line)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 226Q180 188 280 220T480 209V260H0Z" fill="var(--panel)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(48 44) rotate(0) scale(0.75)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(410 50) rotate(0) scale(1)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g><ellipse cx="81" cy="216" rx="52" ry="6" opacity=".14" fill="var(--ink)"/><ellipse cx="398" cy="219" rx="47" ry="6" opacity=".14" fill="var(--ink)"/><ellipse cx="240" cy="213" rx="90" ry="6" opacity=".14" fill="var(--ink)"/><g transform="translate(79 137) rotate(-5) scale(1)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q56 35 50 5" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q56 35 50 5" fill="none" stroke="var(--peach)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="5" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(398 143) rotate(5) scale(0.96)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--mint)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="8" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(201 91) rotate(-13) scale(0.95)"><rect x="-51" y="-35" width="102" height="70" rx="8" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-48 31l38 -32 M48 31L10 -1 M-50 -30L0 8L50 -30" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="6" r="9" fill="var(--pink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(273 161) rotate(8) scale(1.06)"><rect x="-51" y="-35" width="102" height="70" rx="8" fill="var(--blue)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-48 31l38 -32 M48 31L10 -1 M-50 -30L0 8L50 -30" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="6" r="9" fill="var(--pink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(297 68) rotate(0) scale(0.66)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </figure>
+    <p class="lead">우체국에 편지가 두 통 왔어요. “기차를 고쳐 줘.” “선생님이 쓴 이 편지를 읽어 줘.” 같은 친구에게 보내도 될까요?</p>
+    <p class="grown"><b>어른 말로</b><code>skill-routing-eval</code>은 요청마다 필요한 스킬을 미리 정하고 실제로 선택한 기록과 대조해요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="뚝딱이 이름표가 붙은 봉투가 주황색 로봇에게 가요." viewBox="0 0 400 230">
+        <g transform="translate(94 120) rotate(0) scale(1.1)"><rect x="-51" y="-35" width="102" height="70" rx="8" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-48 31l38 -32 M48 31L10 -1 M-50 -30L0 8L50 -30" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="6" r="9" fill="var(--pink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="41.0" y="101" width="106" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="94" y="125" font-size="19" fill="var(--ink)" text-anchor="middle">뚝딱이</text><g transform="translate(204 120) rotate(0) scale(1)"><path d="M-24 0h45m-11 -11l11 11 -11 11" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(307 110) rotate(0) scale(0.92)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--peach)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>이름을 불러 봐요</h2>
+        <p class="say">“뚝딱아, 멈춘 기차를 살펴봐 줘.” 이번 편지엔 누구에게 보낼지 이름이 쓰여 있어요.</p>
+        <p class="grown"><b>어른 말로</b><code>$like-fable5 멈춘 원인을 찾아 줘</code>처럼 직접 부르는 요청은 <code>explicit</code>으로 기록해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="물음표가 있는 봉투 옆에서 두 로봇이 기다려요." viewBox="0 0 400 230">
+        <g transform="translate(96 117) rotate(0) scale(1.1)"><rect x="-51" y="-35" width="102" height="70" rx="8" fill="var(--blue)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-48 31l38 -32 M48 31L10 -1 M-50 -30L0 8L50 -30" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="6" r="9" fill="var(--pink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="66.5" y="98" width="59" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="96" y="122" font-size="19" fill="var(--ink)" text-anchor="middle">?</text><g transform="translate(255 112) rotate(0) scale(0.74)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--peach)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="8" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--peach)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(341 112) rotate(0) scale(0.74)"><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 32 Q-46 35 -46 52 M30 32 Q46 35 46 52" fill="none" stroke="var(--mint)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-46" cy="52" r="8" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="8" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-24" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="62" width="18" height="15" rx="4" fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="20" width="60" height="45" rx="12" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-18" y="30" width="36" height="22" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-7" cy="41" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 41h8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -27v-13" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-44" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-46" y="-10" width="92" height="23" rx="7" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-39" y="-30" width="78" height="54" rx="16" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-30" y="-19" width="60" height="35" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="-3" r="4" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 7 Q0 13 5 7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 5 h6 M16 5h6" fill="none" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>이름을 가려 봐요</h2>
+        <p class="say">“기차가 왜 멈췄는지 찾아 줘.” 이름만 뺐어요. 그래도 편지가 잘 찾아갈까요?</p>
+        <p class="grown"><b>어른 말로</b>일만 설명한 요청은 <code>implicit</code>이에요. 같은 환경에서 새 대화로 각각 시도하고 두 유형의 선택 결과를 따로 집계해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="따옴표로 둘러싸인 부탁을 한 줄의 번역으로 옮겼어요." viewBox="0 0 400 230">
+        <g transform="translate(156 57) rotate(0) scale(1)"><rect x="-123.0" y="-24" width="246" height="48" rx="19" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-20 24l-6 15 22 -15" fill="var(--panel)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="0" y="7" font-size="20" fill="var(--ink)" text-anchor="middle">“기차를 고쳐 줘.”</text></g><g transform="translate(243 156) rotate(0) scale(1)"><rect x="-118.0" y="-24" width="236" height="48" rx="19" fill="var(--panel)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-20 24l-6 15 22 -15" fill="var(--panel)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="0" y="7" font-size="20" fill="var(--ink)" text-anchor="middle">“Fix the train.”</text></g><g transform="translate(62 158) rotate(0) scale(1)"><path d="M0 -19 Q2 -3 15 0 Q2 3 0 19 Q-2 3 -15 0 Q-2 -3 0 -19Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="-16" r="3" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-13" cy="17" r="2" fill="var(--ink)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>읽기만 하는 편지도 있어요</h2>
+        <p class="say">“‘뚝딱아, 고쳐 줘’를 영어로 읽어 줘.” 이번엔 기차를 고치러 출동할 필요가 없어요.</p>
+        <p class="grown"><b>어른 말로</b>이름 인용과 호출을 구별해요. 필수 스킬 누락과 허용 목록 밖의 선택을 따로 확인해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="아무도 가지 않은 칸과 관측하지 못한 칸을 나란히 놓았어요." viewBox="0 0 400 230">
+        <rect x="35.0" y="21" width="138" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="104" y="45" font-size="19" fill="var(--ink)" text-anchor="middle">아무도 안 감</text><rect x="227.0" y="21" width="138" height="36" rx="18" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="296" y="45" font-size="19" fill="var(--ink)" text-anchor="middle">못 봤어요</text><rect x="36.5" y="96" width="135" height="76" rx="14" fill="var(--mint)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="104" y="142" font-size="24" fill="#1F2A44" text-anchor="middle">[ ]</text><rect x="228.5" y="96" width="135" height="76" rx="14" fill="var(--gold)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="296" y="142" font-size="24" fill="#1F2A44" text-anchor="middle">null</text>
+      </svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>빈칸과 0은 달라요</h2>
+        <p class="say">하나는 아무도 안 갔다고 봤어요. 다른 하나는 누가 갔는지 못 봤어요. 둘을 같은 칸에 적으면 안 돼요.</p>
+        <p class="grown"><b>어른 말로</b>선택을 관측했지만 비었으면 <code>[]</code>, 미관측은 <code>null</code>이에요. <code>audit</code>은 목록 점검, <code>score</code>는 수집한 선택 기록 채점에 써요.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section class="ask">
+    <h2>이번엔 내가 말해 볼래요</h2>
+    <p>이름을 써 줬을 때만 편지가 잘 도착했어요. 이름 없이도 잘 찾아갔다고 할 수 있을까요?</p>
+    <details>
+      <summary>친구의 대답 보기</summary>
+      <p>아직 몰라요. 이름을 뺀 편지도 보내고 실제로 누구에게 갔는지 확인해야 해요.</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>함께 읽기 · <a href="model-bench-eli5.html">똑같은 시험을 본 로봇 친구들</a></p>
+  </footer>
+</main>
+</body>
+</html>

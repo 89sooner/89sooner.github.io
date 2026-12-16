@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>bio-research 그림책</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+.wiggle{transform-box:fill-box; transform-origin:50% 100%; transform:rotate(-3deg)}
+@media (prefers-reduced-motion:no-preference){
+  .wiggle{animation:wiggle 1.1s ease-in-out infinite alternate}
+}
+@keyframes wiggle{from{transform:rotate(-3deg)} to{transform:rotate(3deg)}}
+
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+/* extras */
+.more,.notes{display:flex; flex-direction:column; gap:1.75rem}
+.more > h2,.notes > h2{font-size:clamp(1.5rem,3.6vw,2rem); line-height:1.2}
+.trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.5rem,4vw,2.5rem)}
+.trio > div{display:flex; flex-direction:column; gap:.5rem; min-width:0}
+.trio svg{width:72px; height:72px; display:block}
+.trio h3{font-size:1.35rem; line-height:1.25}
+.trio p{font-size:1.05rem; line-height:1.55}
+.trio .cmd{display:flex; flex-wrap:wrap; gap:.4rem}
+.duo{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.5rem,4vw,3rem)}
+.duo > div{display:flex; flex-direction:column; gap:.6rem; min-width:0; border-top:3px solid var(--ink); padding-top:1rem}
+.duo h3{font-size:1.4rem; line-height:1.3}
+.duo .grown{border-top:0; padding-top:0}
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+@media print{.page, .trio>div, .duo>div{break-inside:avoid}}
+
+@media (max-width:720px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  .page:nth-child(even) .pic{order:0}
+  .trio,.duo{grid-template-columns:minmax(0,1fr)}
+  .pic{border-radius:20px}
+}
+/* additions for this book */
+.w7{stroke-width:7}
+.peek{transform-box:fill-box; transform-origin:0% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .peek{animation:peek 1.4s ease-in-out infinite alternate}
+}
+@keyframes peek{from{transform:rotate(-8deg)} to{transform:rotate(8deg)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robo-core" viewBox="0 0 120 160">
+      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
+      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
+      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
+      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
+      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
+      <circle class="f-ink" cx="48" cy="58" r="5"/>
+      <circle class="f-ink" cx="72" cy="58" r="5"/>
+      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
+      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
+      <circle class="o f-panel" cx="60" cy="120" r="9"/>
+    </symbol>
+    <symbol id="robo" viewBox="0 0 120 160">
+      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
+      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
+      <use href="#robo-core" width="120" height="160"/>
+    </symbol>
+    <symbol id="robo-b" viewBox="0 0 120 160">
+      <use href="#robo" width="120" height="160"/>
+      <circle class="o f-none" cx="48" cy="58" r="10"/>
+      <circle class="o f-none" cx="72" cy="58" r="10"/>
+      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="book">
+
+  <header class="cover">
+    <p class="eyebrow">bio-research 스킬 · 다섯 살 버전</p>
+    <h1>탐험대의 큰 질문</h1>
+    <figure class="pic">
+      <svg viewBox="0 0 600 290" role="img" aria-label="우리 소풍 어디로 갈까라고 적힌 팻말 양옆에 돋보기를 든 뚝딱이와 지도를 든 꼼꼼이가 서 있어요. 뚝딱이는 알아보러 가자, 꼼꼼이는 나눠서 찾자 하고 말해요.">
+        <rect class="f-line" x="0" y="249" width="600" height="41"/>
+        <path class="o f-panel" d="M31 14 H161 a25 25 0 0 1 0 50 H102 L88 84 L76 64 H31 a25 25 0 0 1 0 -50 Z"/>
+        <text x="96" y="47" text-anchor="middle" font-size="21">알아보러 가자!</text>
+        <path class="o f-panel" d="M443 14 H569 a25 25 0 0 1 0 50 H526 L512 84 L500 64 H443 a25 25 0 0 1 0 -50 Z"/>
+        <text x="506" y="47" text-anchor="middle" font-size="21">나눠서 찾자!</text>
+        <text class="t-stamp" x="258" y="62" text-anchor="middle" font-size="34" transform="rotate(-14 258 50)">?</text>
+        <text class="t-stamp" x="300" y="56" text-anchor="middle" font-size="42">?</text>
+        <text class="t-stamp" x="342" y="62" text-anchor="middle" font-size="34" transform="rotate(14 342 50)">?</text>
+        <rect class="o f-ink" x="292" y="186" width="16" height="64"/>
+        <rect class="o f-pencil" x="196" y="78" width="208" height="110" rx="12"/>
+        <text class="t-onp" x="300" y="124" text-anchor="middle" font-size="26">우리 소풍</text>
+        <text class="t-onp" x="300" y="160" text-anchor="middle" font-size="26">어디로 갈까?</text>
+        <use href="#robo" x="28" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
+        <g class="peek">
+          <line class="o w7" x1="150" y1="212" x2="138" y2="228"/>
+          <circle class="o w5 f-panel" cx="160" cy="198" r="17" fill-opacity=".55"/>
+        </g>
+        <use href="#robo-b" x="452" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
+        <rect class="o f-panel" x="414" y="196" width="46" height="36" rx="3"/>
+        <path class="o w2 dash f-none" d="M420 224 q8 -18 16 -8 t16 -10"/>
+        <text x="88" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
+        <text x="512" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
+      </svg>
+    </figure>
+    <p class="lead">뚝딱이와 꼼꼼이는 탐험대예요. “우리 소풍 어디로 갈까?” 같은 큰 질문이 생기면, 아무렇게나 찍지 않고 차근차근 알아봐요.</p>
+    <p class="grown"><b>어른 말로</b>사람 셋이 말해도 같은 안내문을 읽었다면 근거는 하나일 수 있어요. 중요한 주장마다 누가 언제 처음 확인했는지 따라가 봐요.</p>
+  </header>
+
+  <ol class="pages">
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="소풍 어디로 갈까라는 큰 질문이 얼마나 멀까, 뭐 하고 놀까 두 작은 질문으로 나뉘고, 아래에 아직 모르는 것은 날씨라고 적혀 있어요.">
+          <rect class="o f-pencil" x="110" y="22" width="260" height="68" rx="14"/>
+          <text class="t-onp" x="240" y="65" text-anchor="middle" font-size="24">소풍 어디로 갈까?</text>
+          <path class="o f-none" d="M240 90 V112 M128 148 V126 a14 14 0 0 1 14 -14 H338 a14 14 0 0 1 14 14 V148"/>
+          <rect class="o f-panel" x="40" y="148" width="176" height="66" rx="12"/>
+          <text x="128" y="189" text-anchor="middle" font-size="21">얼마나 멀까?</text>
+          <rect class="o f-panel" x="264" y="148" width="176" height="66" rx="12"/>
+          <text x="352" y="189" text-anchor="middle" font-size="21">뭐 하고 놀까?</text>
+          <rect class="o dash f-none" x="130" y="240" width="220" height="42" rx="21"/>
+          <text class="t-muted" x="240" y="267" text-anchor="middle" font-size="18">아직 모르는 것: 날씨</text>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>큰 질문을 또박또박 다시 말해요</h2>
+        <p class="say">무엇을 알고 싶은지 작은 질문으로 쪼개요. 아직 모르는 것도 적어 둬요.</p>
+        <p class="grown"><b>어른 말로</b>주제를 정확한 말로 다시 쓰고, 무엇을 결정하려는지 확인해요. 꼭 답해야 할 하위 질문과 가정, 아직 모르는 것을 밝혀 둬요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="갈림길 팻말이 왼쪽은 얼마나 멀까, 오른쪽은 뭐 하고 놀까를 가리켜요. 뚝딱이는 왼쪽으로, 꼼꼼이는 오른쪽으로 가요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <rect class="o f-ink" x="232" y="28" width="16" height="252"/>
+          <path class="o f-pencil" d="M232 40 H112 L88 62 L112 84 H232 Z"/>
+          <text class="t-onp" x="170" y="69" text-anchor="middle" font-size="18">얼마나 멀까?</text>
+          <path class="o f-pencil" d="M248 92 H368 L392 114 L368 136 H248 Z"/>
+          <text class="t-onp" x="310" y="121" text-anchor="middle" font-size="18">뭐 하고 놀까?</text>
+          <use href="#robo" x="8" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <use href="#robo-b" x="352" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+          <path class="o w5 f-none" d="M206 250 H152 m11 -10 l-11 10 l11 10"/>
+          <path class="o w5 f-none" d="M274 250 H328 m-11 -10 l11 10 l-11 10"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>나눠서 따로따로 알아봐요</h2>
+        <p class="say">작은 질문마다 한 친구씩 맡아요. 무엇을 알아 올지 딱 정하고 떠나요.</p>
+        <p class="grown"><b>어른 말로</b>시간, 장소, 대상이 같은 자료를 모아요. 받은 자료만 쓰기로 했으면 그 안에서 확인할 수 있는 데까지 조사해요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이가 한 곳만 보면 안 돼 하고 말해요. 옆에 책, 지도, 직접 보기용 쌍안경이 놓여 있어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M33 36 H183 a25 25 0 0 1 0 50 H94 L80 110 L68 86 H33 a25 25 0 0 1 0 -50 Z"/>
+          <text x="108" y="68" text-anchor="middle" font-size="19">한 곳만 보면 안 돼!</text>
+          <use href="#robo" x="20" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <rect class="o f-sky" x="186" y="130" width="72" height="88" rx="6"/>
+          <line class="o f-none" x1="200" y1="130" x2="200" y2="218"/>
+          <rect class="o w2 f-panel" x="210" y="146" width="38" height="22" rx="3"/>
+          <text x="222" y="252" text-anchor="middle" font-size="21">책</text>
+          <rect class="o f-panel" x="284" y="142" width="84" height="66" rx="4"/>
+          <path class="o w2 dash f-none" d="M296 194 q14 -30 28 -14 t28 -18"/>
+          <path class="s-stamp w5" stroke-linecap="round" d="M346 152 l10 10 m0 -10 l-10 10"/>
+          <text x="326" y="252" text-anchor="middle" font-size="21">지도</text>
+          <rect class="o f-ink" x="422" y="162" width="18" height="14" rx="3"/>
+          <circle class="o w5 f-panel" cx="412" cy="178" r="19"/>
+          <circle class="o w5 f-panel" cx="450" cy="178" r="19"/>
+          <circle class="f-sky" cx="412" cy="178" r="8"/>
+          <circle class="f-sky" cx="450" cy="178" r="8"/>
+          <text x="431" y="252" text-anchor="middle" font-size="20">직접 보기</text>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>여러 곳에서 알아봐요</h2>
+        <p class="say">친구 둘이 모두 “열었대!”라고 해요. 알고 보니 둘 다 어제 붙인 종이 한 장을 읽었어요. 오늘 연다는 말도 맞는지 확인해 볼까요?</p>
+        <p class="grown"><b>어른 말로</b>신문 두 곳이 같은 공원 공지 한 장을 인용했다면 원자료는 한 개예요. 별도로 문 앞에서 운영 시간을 확인한 기록은 따로 살펴봐요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="꼼꼼이가 이것만 봐도 알아 하고 말해요. 얼마나 멀까라는 제목의 종이에 알아낸 것은 버스로 10분, 어디서 봤나는 버스 시간표, 그래서는 가까워요라고 적혀 있어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M29 30 H171 a25 25 0 0 1 0 50 H104 L90 108 L78 80 H29 a25 25 0 0 1 0 -50 Z"/>
+          <text x="100" y="62" text-anchor="middle" font-size="19">이것만 봐도 알아!</text>
+          <use href="#robo-b" x="30" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+          <rect class="o f-panel" x="206" y="20" width="264" height="252" rx="12"/>
+          <text x="338" y="62" text-anchor="middle" font-size="24">얼마나 멀까?</text>
+          <line class="s-line" x1="208" y1="80" x2="468" y2="80"/>
+          <rect class="o w2 f-pencil" x="218" y="100" width="110" height="34" rx="17"/>
+          <text class="t-onp" x="273" y="123" text-anchor="middle" font-size="17">알아낸 것</text>
+          <text x="340" y="124" font-size="19">버스로 10분</text>
+          <rect class="o w2 f-pencil" x="218" y="156" width="110" height="34" rx="17"/>
+          <text class="t-onp" x="273" y="179" text-anchor="middle" font-size="17">어디서 봤나</text>
+          <text x="340" y="180" font-size="19">버스 시간표</text>
+          <rect class="o w2 f-pencil" x="218" y="212" width="110" height="34" rx="17"/>
+          <text class="t-onp" x="273" y="235" text-anchor="middle" font-size="17">그래서</text>
+          <text x="340" y="236" font-size="19">가까워요!</text>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>혼자 읽어도 알 수 있게 써요</h2>
+        <p class="say">“아까 말한 그거”라고 쓰면 다른 친구는 몰라요. 물음, 알아낸 것, 어디서 봤는지를 한 장에 다 적어요.</p>
+        <p class="grown"><b>어른 말로</b>출처 이름과 날짜, 정확히 어느 쪽에서 봤는지 남겨요. 확인한 사실과 그 사실로 말할 수 없는 부분을 함께 적어요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="소풍 보고서에서 선이 세 바구니로 이어져요. 바구니에는 확인한 것, 내 생각, 모르는 것이라고 적혀 있어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <rect class="o f-panel" x="150" y="14" width="180" height="62" rx="8"/>
+          <text x="240" y="46" text-anchor="middle" font-size="22">소풍 보고서</text>
+          <line class="s-line" x1="176" y1="60" x2="304" y2="60"/>
+          <path class="o f-none" d="M240 76 V124 M90 124 V110 a14 14 0 0 1 14 -14 H376 a14 14 0 0 1 14 14 V124"/>
+          <g transform="rotate(-8 74 154)">
+            <rect class="o f-panel" x="56" y="132" width="36" height="46" rx="3"/>
+            <path class="o f-none" d="M64 154 l6 7 l12 -14"/>
+          </g>
+          <g transform="rotate(10 110 156)">
+            <rect class="o f-panel" x="94" y="136" width="34" height="44" rx="3"/>
+            <path class="o f-none" d="M101 158 l6 7 l12 -14"/>
+          </g>
+          <circle class="o f-panel" cx="220" cy="160" r="16"/>
+          <circle class="o f-panel" cx="262" cy="162" r="14"/>
+          <circle class="o f-panel" cx="242" cy="150" r="20"/>
+          <text class="t-stamp" x="374" y="172" text-anchor="middle" font-size="38" transform="rotate(-10 374 160)">?</text>
+          <text class="t-stamp" x="408" y="174" text-anchor="middle" font-size="30" transform="rotate(12 408 164)">?</text>
+          <polygon class="o f-panel" points="32,192 148,192 136,280 44,280"/>
+          <rect class="o f-sky" x="26" y="176" width="128" height="16" rx="8"/>
+          <text x="90" y="244" text-anchor="middle" font-size="19">확인한 것</text>
+          <polygon class="o f-panel" points="182,192 298,192 286,280 194,280"/>
+          <rect class="o f-pencil" x="176" y="176" width="128" height="16" rx="8"/>
+          <text x="240" y="244" text-anchor="middle" font-size="19">내 생각</text>
+          <polygon class="o f-panel" points="332,192 448,192 436,280 344,280"/>
+          <rect class="o f-stamp" x="326" y="176" width="128" height="16" rx="8"/>
+          <text x="390" y="244" text-anchor="middle" font-size="19">모르는 것</text>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">5</span>
+        <h2>하나로 모아 세 바구니에 담아요</h2>
+        <p class="say">확인한 것, 내 생각, 아직 모르는 것을 섞지 않아요.</p>
+        <p class="grown"><b>어른 말로</b>숫자가 다르면 조사한 날짜, 대상과 단위를 먼저 맞춰요. 그래도 다르면 두 결과와 확인이 더 필요한 점을 함께 밝혀요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="확인한 것 바구니에 카드가 하나뿐이에요. 꼼꼼이가 아직 모자라 하고 말하자 돋보기를 든 뚝딱이가 다시 다녀올게 하고 말해요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M31 34 H161 a25 25 0 0 1 0 50 H94 L80 108 L68 84 H31 a25 25 0 0 1 0 -50 Z"/>
+          <text x="96" y="67" text-anchor="middle" font-size="21">아직 모자라!</text>
+          <path class="o f-panel" d="M305 34 H449 a25 25 0 0 1 0 50 H414 L400 108 L388 84 H305 a25 25 0 0 1 0 -50 Z"/>
+          <text x="377" y="67" text-anchor="middle" font-size="21">다시 다녀올게!</text>
+          <use href="#robo-b" x="20" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+          <use href="#robo" x="340" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <line class="o w7" x1="446" y1="232" x2="456" y2="218"/>
+          <circle class="o w5 f-panel" cx="462" cy="204" r="13" fill-opacity=".55"/>
+          <g transform="rotate(-8 240 186)">
+            <rect class="o f-panel" x="222" y="162" width="36" height="46" rx="3"/>
+            <path class="o f-none" d="M230 184 l6 7 l12 -14"/>
+          </g>
+          <polygon class="o f-panel" points="182,212 298,212 286,280 194,280"/>
+          <rect class="o f-sky" x="176" y="196" width="128" height="16" rx="8"/>
+          <text x="240" y="256" text-anchor="middle" font-size="19">확인한 것</text>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">6</span>
+        <h2>모자라면 다시 찾으러 가요</h2>
+        <p class="say">바구니가 텅텅 비었으면 그렇다고 말해요. 지어내서 채우지 않고 한 번 더 다녀와요.</p>
+        <p class="grown"><b>어른 말로</b>반대 사례와 정정 공지도 찾아봐요. 보지 못한 자료는 확인했다고 쓰지 않아요.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <section class="more">
+    <h2>찾는 말을 고르는 세 가지</h2>
+    <div class="trio">
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="o f-panel" cx="32" cy="32" r="25"/>
+          <circle class="o f-pencil" cx="32" cy="32" r="15"/>
+          <circle class="f-stamp" cx="32" cy="32" r="6"/>
+        </svg>
+        <h3>딱 맞는 말 먼저</h3>
+        <p>물어본 말과 꼭 닮은 말로 먼저 찾아요.</p>
+        <p class="cmd"><code>precision query</code></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="o f-sky" cx="23" cy="24" r="16"/>
+          <circle class="o f-pencil" cx="42" cy="26" r="16" fill-opacity=".85"/>
+          <circle class="o f-panel" cx="32" cy="43" r="16" fill-opacity=".85"/>
+        </svg>
+        <h3>비슷한 말로도</h3>
+        <p>다른 이름, 줄임말, 다른 말투로도 찾아봐요.</p>
+        <p class="cmd"><code>synonyms</code><code>abbreviations</code></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="o f-panel" cx="32" cy="32" r="25"/>
+          <path class="o w5 f-none" d="M32 17 V32 L43 39"/>
+        </svg>
+        <h3>새 소식은 새것부터</h3>
+        <p>오래된 이야기는 처음 나온 책부터 봐요.</p>
+        <p class="cmd"><code>recency</code><code>canonical references</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>두 가지만 더</h2>
+    <div class="duo">
+      <div>
+        <h3>어떻게 찾았는지도 알려 줘요</h3>
+        <p>어디를 어떤 말로 찾았는지 적어 두면 다른 친구도 따라갈 수 있어요.</p>
+        <p class="grown"><b>어른 말로</b>조사가 클 때는 범위, 찾아본 출처 묶음, 대표 검색 방향, 걸러 낸 기준(날짜, 언어, 출처 품질 등)을 적어요.</p>
+      </div>
+      <div>
+        <h3>쉬운 질문엔 탐험대가 안 나가요</h3>
+        <p>“지금 몇 시야?”는 시계만 보면 돼요.</p>
+        <p class="grown"><b>어른 말로</b>단순한 사실 질문에는 절차를 줄여서 간단히 써요. 추측을 사실처럼 말하지 않는 건 언제나 같아요.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>chat-loop 그림책</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+.wiggle{transform-box:fill-box; transform-origin:50% 100%; transform:rotate(-3deg)}
+@media (prefers-reduced-motion:no-preference){
+  .wiggle{animation:wiggle 1.1s ease-in-out infinite alternate}
+}
+@keyframes wiggle{from{transform:rotate(-3deg)} to{transform:rotate(3deg)}}
+
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+/* extras */
+.more,.notes{display:flex; flex-direction:column; gap:1.75rem}
+.more > h2,.notes > h2{font-size:clamp(1.5rem,3.6vw,2rem); line-height:1.2}
+.trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.5rem,4vw,2.5rem)}
+.trio > div{display:flex; flex-direction:column; gap:.5rem; min-width:0}
+.trio svg{width:72px; height:72px; display:block}
+.trio h3{font-size:1.35rem; line-height:1.25}
+.trio p{font-size:1.05rem; line-height:1.55}
+.trio .cmd{display:flex; flex-wrap:wrap; gap:.4rem}
+.duo{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.5rem,4vw,3rem)}
+.duo > div{display:flex; flex-direction:column; gap:.6rem; min-width:0; border-top:3px solid var(--ink); padding-top:1rem}
+.duo h3{font-size:1.4rem; line-height:1.3}
+.duo .grown{border-top:0; padding-top:0}
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+@media print{.page, .trio>div, .duo>div{break-inside:avoid}}
+
+@media (max-width:720px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  .page:nth-child(even) .pic{order:0}
+  .trio,.duo{grid-template-columns:minmax(0,1fr)}
+  .pic{border-radius:20px}
+}
+
+/* additions for this book */
+.f-ra{fill:var(--robo-a)} .f-rb{fill:var(--robo-b)}
+.hot{stroke:var(--stamp); stroke-width:4}
+.rc{stroke-linecap:round; stroke-linejoin:round}
+.float{transform:translateY(0)}
+@media (prefers-reduced-motion:no-preference){
+  .float{animation:float 1.6s ease-in-out infinite alternate}
+}
+@keyframes float{from{transform:translateY(-5px)} to{transform:translateY(5px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robo-core" viewBox="0 0 120 160">
+      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
+      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
+      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
+      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
+      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
+      <circle class="f-ink" cx="48" cy="58" r="5"/>
+      <circle class="f-ink" cx="72" cy="58" r="5"/>
+      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
+      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
+      <circle class="o f-panel" cx="60" cy="120" r="9"/>
+    </symbol>
+    <symbol id="robo" viewBox="0 0 120 160">
+      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
+      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
+      <use href="#robo-core" width="120" height="160"/>
+    </symbol>
+    <symbol id="robo-b" viewBox="0 0 120 160">
+      <use href="#robo" width="120" height="160"/>
+      <circle class="o f-none" cx="48" cy="58" r="10"/>
+      <circle class="o f-none" cx="72" cy="58" r="10"/>
+      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
+    </symbol>
+    <symbol id="castle" viewBox="0 0 200 190">
+      <rect class="o f-pencil" x="20" y="52" width="52" height="60"/>
+      <rect class="o f-pencil" x="128" y="52" width="52" height="60"/>
+      <polygon class="o f-stamp" points="12,52 46,10 80,52"/>
+      <polygon class="o f-stamp" points="120,52 154,10 188,52"/>
+      <rect class="o f-panel" x="38" y="68" width="16" height="22" rx="8"/>
+      <rect class="o f-panel" x="146" y="68" width="16" height="22" rx="8"/>
+      <rect class="o f-sky" x="20" y="112" width="160" height="70" rx="4"/>
+      <path class="o f-panel" d="M86 182 V148 a14 14 0 0 1 28 0 V182 Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mini" viewBox="0 0 100 104">
+      <line class="o f-none" x1="50" y1="14" x2="50" y2="28"/>
+      <circle class="o f-panel" cx="50" cy="9" r="6"/>
+      <rect class="o f-sky" x="6" y="50" width="14" height="24" rx="7"/>
+      <rect class="o f-sky" x="80" y="50" width="14" height="24" rx="7"/>
+      <rect class="o f-ink" x="28" y="86" width="16" height="12" rx="4"/>
+      <rect class="o f-ink" x="56" y="86" width="16" height="12" rx="4"/>
+      <rect class="o f-sky" x="14" y="26" width="72" height="64" rx="28"/>
+      <rect class="o f-panel" x="26" y="40" width="48" height="28" rx="12"/>
+      <circle class="f-ink" cx="40" cy="53" r="4.5"/>
+      <circle class="f-ink" cx="60" cy="53" r="4.5"/>
+      <path class="o f-none" d="M46 61 h8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="book">
+
+  <header class="cover">
+    <p class="eyebrow">chat-loop 스킬 · 다섯 살 버전</p>
+    <h1>깜빡이에게 보내는 편지</h1>
+    <figure class="pic">
+      <svg viewBox="0 0 600 290" role="img" aria-label="뚝딱이가 편지에 다 적었어 하고 말하고, 편지가 작은 로봇 깜빡이에게 날아가요. 깜빡이는 방금 뭐였지 하고 말해요.">
+        <rect class="f-line" x="0" y="249" width="600" height="41"/>
+        <path class="o f-panel" d="M45 14 H215 a25 25 0 0 1 0 50 H142 L128 84 L116 64 H45 a25 25 0 0 1 0 -50 Z"/>
+        <text x="130" y="47" text-anchor="middle" font-size="22">편지에 다 적었어!</text>
+        <path class="o f-panel" d="M401 70 H559 a25 25 0 0 1 0 50 H514 L500 140 L488 120 H401 a25 25 0 0 1 0 -50 Z"/>
+        <text x="480" y="103" text-anchor="middle" font-size="23">방금 뭐였지?</text>
+        <use href="#robo" x="70" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
+        <use href="#mini" x="450" y="151" width="100" height="104"/>
+        <path class="o f-none dash" d="M200 196 Q310 96 438 190"/>
+        <g class="float">
+          <rect class="o f-panel" x="262" y="118" width="84" height="56" rx="6"/>
+          <polyline class="o f-none" points="262,120 304,152 346,120"/>
+          <circle class="o f-stamp" cx="304" cy="152" r="7"/>
+        </g>
+        <text x="130" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
+        <text x="500" y="277" text-anchor="middle" font-size="21">깜빡이</text>
+      </svg>
+    </figure>
+    <p class="lead">뚝딱이의 장난감 기차가 고장 났어요. 작은 로봇 깜빡이가 고치는 법을 알려 줄 수 있는데, 깜빡이는 편지를 읽고 나면 앞의 일을 다 까먹어요. 그래서 편지 한 장에 전부 적어서 보내요.</p>
+    <p class="grown"><b>어른 말로</b>깜빡이는 사내의 작은 모델(7B~30B, 채팅만 되는 경우가 많아요)이에요. 모델에게는 기억이 없어서 진행 상태는 <code>.agent/loop/</code>에 두고, 프롬프트는 그것만 봐도 되게 매번 처음부터 다시 만들어요.</p>
+  </header>
+
+  <ol class="pages">
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="바퀴 하나가 빠져 굴러간 장난감 기차 옆에 뚝딱이가 서 있고, 쪽지에 고칠 것은 바퀴, 확인은 한 바퀴 돌기라고 적혀 있어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <rect class="o f-panel" x="236" y="26" width="226" height="88" rx="12"/>
+          <text x="254" y="62" font-size="20">고칠 것: 바퀴</text>
+          <text x="254" y="94" font-size="20">확인: 한 바퀴 돌기</text>
+          <use href="#robo" x="14" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <rect class="o f-sky" x="176" y="182" width="60" height="72" rx="6"/>
+          <rect class="o f-panel" x="188" y="194" width="36" height="26" rx="4"/>
+          <rect class="o f-pencil" x="286" y="176" width="18" height="34"/>
+          <rect class="o f-stamp" x="232" y="206" width="96" height="48" rx="8"/>
+          <polygon class="o f-pencil" points="328,254 348,254 328,228"/>
+          <circle class="o f-panel" cx="200" cy="262" r="16"/>
+          <circle class="f-ink" cx="200" cy="262" r="4"/>
+          <circle class="o f-panel" cx="250" cy="262" r="16"/>
+          <circle class="f-ink" cx="250" cy="262" r="4"/>
+          <circle class="o f-none dash" cx="304" cy="262" r="16"/>
+          <circle class="o f-panel" cx="410" cy="264" r="16"/>
+          <circle class="f-ink" cx="410" cy="264" r="4"/>
+          <path class="o f-none" d="M370 254 h14"/>
+          <path class="o f-none" d="M364 268 h18"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>고칠 것과 확인하는 법을 정해요</h2>
+        <p class="say">무엇을 고칠지, 어떻게 되면 다 고친 건지 먼저 정해요. 지금 어디가 안 되는지도 한 번 돌려 봐요.</p>
+        <p class="grown"><b>어른 말로</b><code>init --task</code>로 할 일을, <code>--checks</code>로 검사 명령을 정해요. 이때 검사를 한 번 돌려서 첫 프롬프트부터 실패한 테스트가 보여요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이가 딱 세 개만 하고 말하며 여덟 칸 선반에서 조각 세 개만 골라 작은 봉투에 넣어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M33 40 H125 a25 25 0 0 1 0 50 H86 L72 110 L60 90 H33 a25 25 0 0 1 0 -50 Z"/>
+          <text x="79" y="73" text-anchor="middle" font-size="21">딱 세 개만!</text>
+          <use href="#robo" x="10" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+
+          <rect class="o w5 f-pencil" x="176" y="24" width="60" height="60" rx="10"/>
+          <circle class="o f-panel" cx="206" cy="54" r="17"/>
+          <circle class="f-ink" cx="206" cy="54" r="4"/>
+
+          <rect class="o f-panel" x="248" y="24" width="60" height="60" rx="10"/>
+          <rect class="o f-sky" x="262" y="38" width="32" height="32" rx="3"/>
+
+          <rect class="o f-panel" x="320" y="24" width="60" height="60" rx="10"/>
+          <polygon class="o f-stamp" points="350,36 368,54 350,72 332,54"/>
+
+          <rect class="o w5 f-pencil" x="392" y="24" width="60" height="60" rx="10"/>
+          <rect class="o f-line" x="417" y="33" width="10" height="42" rx="2"/>
+          <rect class="o f-line" x="401" y="49" width="42" height="10" rx="2"/>
+          <circle class="o f-line" cx="422" cy="54" r="15"/>
+          <circle class="o f-panel" cx="422" cy="54" r="5"/>
+
+          <rect class="o f-panel" x="176" y="96" width="60" height="60" rx="10"/>
+          <polygon class="o f-rb" points="206,108 224,142 188,142"/>
+
+          <rect class="o w5 f-pencil" x="248" y="96" width="60" height="60" rx="10"/>
+          <rect class="o f-line" x="256" y="121" width="44" height="10" rx="5"/>
+          <circle class="o f-panel" cx="259" cy="126" r="7"/>
+          <circle class="o f-panel" cx="297" cy="126" r="7"/>
+
+          <rect class="o f-panel" x="320" y="96" width="60" height="60" rx="10"/>
+          <circle class="o f-ra" cx="350" cy="126" r="17"/>
+
+          <rect class="o f-panel" x="392" y="96" width="60" height="60" rx="10"/>
+          <rect class="o f-line" x="406" y="110" width="32" height="32" rx="3"/>
+          <path class="o f-none" d="M422 110 v32 M406 126 h32"/>
+
+          <path class="o f-none" d="M236 168 Q244 226 290 238"/>
+          <polyline class="o f-none" points="283.5,230.4 290,238 280.6,241.5"/>
+
+          <circle class="o f-panel" cx="334" cy="198" r="15"/>
+          <circle class="f-ink" cx="334" cy="198" r="4"/>
+          <rect class="o f-line" x="365" y="174" width="10" height="40" rx="2"/>
+          <rect class="o f-line" x="350" y="189" width="40" height="10" rx="2"/>
+          <circle class="o f-line" cx="370" cy="194" r="14"/>
+          <circle class="o f-panel" cx="370" cy="194" r="4.5"/>
+          <rect class="o f-line" x="398" y="178" width="10" height="40" rx="5"/>
+          <circle class="o f-panel" cx="403" cy="180" r="7"/>
+          <rect class="o f-panel" x="300" y="200" width="140" height="76" rx="6"/>
+          <polyline class="o f-none" points="300,202 370,244 440,202"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>필요한 조각만 골라요</h2>
+        <p class="say">깜빡이는 한 번에 조금만 읽을 수 있어요. 그래서 고장 난 곳과 관계있는 조각만 몇 개 골라 넣어요.</p>
+        <p class="grown"><b>어른 말로</b><code>select --from-map 3</code>이나 <code>select --add</code>로 파일과 심볼을 2~6개 골라요. 없는 경로는 지어내지 않아요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이가 매번 처음부터 하고 말하며 편지 한 장에 약속, 할 일, 조각 그림, 답장 쓰는 법을 모두 적어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M33 40 H125 a25 25 0 0 1 0 50 H86 L72 110 L60 90 H33 a25 25 0 0 1 0 -50 Z"/>
+          <text x="79" y="72" text-anchor="middle" font-size="19">매번 처음부터!</text>
+          <use href="#robo" x="10" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <rect class="o f-panel" x="172" y="20" width="226" height="256" rx="10"/>
+          <rect class="o f-pencil" x="188" y="36" width="194" height="48" rx="8"/>
+          <text class="t-onp" x="285" y="67" text-anchor="middle" font-size="21">약속</text>
+          <rect class="o f-scene" x="188" y="94" width="194" height="48" rx="8"/>
+          <text x="285" y="125" text-anchor="middle" font-size="21">할 일</text>
+          <rect class="o f-sky" x="188" y="152" width="194" height="48" rx="8"/>
+          <text class="t-onp" x="285" y="183" text-anchor="middle" font-size="21">조각 그림</text>
+          <rect class="o f-pencil" x="188" y="210" width="194" height="48" rx="8"/>
+          <text class="t-onp" x="285" y="241" text-anchor="middle" font-size="21">답장 쓰는 법</text>
+          <g transform="translate(420 168) rotate(20)">
+            <rect class="o f-stamp" x="-10" y="-100" width="20" height="18" rx="4"/>
+            <rect class="o f-line" x="-10" y="-84" width="20" height="10"/>
+            <rect class="o f-pencil" x="-10" y="-74" width="20" height="110"/>
+            <polygon class="o f-panel" points="-10,36 10,36 0,62"/>
+            <polygon class="f-ink" points="-4,52 4,52 0,62"/>
+          </g>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>편지는 매번 처음부터 다 써요</h2>
+        <p class="say">깜빡이는 앞 편지를 기억 못 해요. 그래서 약속, 할 일, 조각 그림, 답장 쓰는 법을 한 장에 다 적어요.</p>
+        <p class="grown"><b>어른 말로</b><code>next &gt; prompt.md</code>가 예산 안에서 프롬프트를 통째로 다시 만들어요. 전부 새 채팅 메시지에 붙여 넣어요. Rules와 Answer format은 잘리지 않아요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="꼼꼼이가 답장을 모양 검사, 끼워 보기, 돌려 보기 세 칸으로 차례로 보내고, 다음 할 일은 이거 하고 알려 줘요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M31 14 H177 a23 23 0 0 1 0 46 H88 L74 102 L62 60 H31 a23 23 0 0 1 0 -46 Z"/>
+          <text x="104" y="44" text-anchor="middle" font-size="18">다음 할 일은 이거!</text>
+          <use href="#robo-b" x="10" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+
+          <rect class="o f-panel" x="150" y="96" width="88" height="96" rx="12"/>
+          <rect class="o f-scene" x="174" y="112" width="40" height="54" rx="4"/>
+          <path class="o w2 f-none" d="M182 126 h24 M182 137 h18"/>
+          <path class="o w5 f-none" d="M181 151 l8 9 l16 -19"/>
+          <text x="194" y="222" text-anchor="middle" font-size="18">모양 검사</text>
+
+          <path class="o f-none" d="M243 136 l9 8 l-9 8"/>
+
+          <rect class="o f-panel" x="260" y="96" width="88" height="96" rx="12"/>
+          <path class="o f-none" d="M304 106 v16 m-7 -7 l7 7 l7 -7"/>
+          <rect class="o f-line" x="280" y="164" width="48" height="8" rx="4"/>
+          <circle class="o f-scene" cx="304" cy="152" r="18"/>
+          <circle class="f-ink" cx="304" cy="152" r="4"/>
+          <text x="304" y="222" text-anchor="middle" font-size="18">끼워 보기</text>
+
+          <path class="o f-none" d="M353 136 l9 8 l-9 8"/>
+
+          <rect class="o f-panel" x="370" y="96" width="88" height="96" rx="12"/>
+          <path class="o w5 f-none" d="M434 144 A20 20 0 1 1 424 126.7"/>
+          <polyline class="o w5 f-none" points="420.6,117.3 424,126.7 414.2,128.4"/>
+          <text x="414" y="222" text-anchor="middle" font-size="18">돌려 보기</text>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>답장은 꼼꼼이가 세 번 봐요</h2>
+        <p class="say">깜빡이의 답장은 한 글자도 안 고치고 그대로 넘겨요. 꼼꼼이가 약속한 모양인지 보고, 끼워 보고, 기차를 돌려 봐요.</p>
+        <p class="grown"><b>어른 말로</b><code>ingest reply.md</code>가 output-contract, edit-apply, verify-digest를 차례로 돌려요. 마지막 두 줄 <code>result:</code>와 <code>next:</code>가 다음에 할 일을 알려 줘요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="꼼꼼이가 아직 안 돼 하고 말하자, 새 편지에 이것부터 고쳐요와 돌려 본 결과 칸이 빨갛게 더해져요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M33 40 H125 a25 25 0 0 1 0 50 H86 L72 110 L60 90 H33 a25 25 0 0 1 0 -50 Z"/>
+          <text x="79" y="73" text-anchor="middle" font-size="21">아직 안 돼!</text>
+          <use href="#robo-b" x="10" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+          <path class="o w5 f-none" d="M150 200 H226 m-10 -9 l10 9 l-10 9"/>
+          <text class="t-muted" x="188" y="236" text-anchor="middle" font-size="18">새 편지로</text>
+          <rect class="o f-panel" x="246" y="14" width="218" height="262" rx="10"/>
+          <rect class="o f-pencil" x="260" y="24" width="190" height="36" rx="8"/>
+          <text class="t-onp" x="355" y="49" text-anchor="middle" font-size="18">약속</text>
+          <rect class="o f-scene" x="260" y="66" width="190" height="36" rx="8"/>
+          <text x="355" y="91" text-anchor="middle" font-size="18">할 일</text>
+          <rect class="o hot f-panel" x="260" y="108" width="190" height="36" rx="8"/>
+          <text class="t-stamp" x="355" y="133" text-anchor="middle" font-size="18">이것부터 고쳐요</text>
+          <rect class="o hot f-panel" x="260" y="150" width="190" height="36" rx="8"/>
+          <text class="t-stamp" x="355" y="175" text-anchor="middle" font-size="18">돌려 본 결과</text>
+          <rect class="o f-sky" x="260" y="192" width="190" height="36" rx="8"/>
+          <text class="t-onp" x="355" y="217" text-anchor="middle" font-size="18">조각 그림</text>
+          <rect class="o f-pencil" x="260" y="234" width="190" height="36" rx="8"/>
+          <text class="t-onp" x="355" y="259" text-anchor="middle" font-size="18">답장 쓰는 법</text>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">5</span>
+        <h2>안 되면 틀린 곳을 적어 다시 보내요</h2>
+        <p class="say">기차가 아직 안 돌면, 어디가 틀렸는지와 방금 돌려 본 결과를 새 편지에 적어서 다시 보내요. 될 때까지 빙글빙글 돌아요.</p>
+        <p class="grown"><b>어른 말로</b><code>ingest</code>가 종료 코드 2로 끝나면 <code>next</code>로 실패 이유를 넣은 새 편지를 만들어요. 0이면 검사를 통과한 거예요.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <section class="more">
+    <h2>알아 두면 좋은 세 가지</h2>
+    <div class="trio">
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path class="o f-panel" d="M14 8 H50 a8 8 0 0 1 8 8 V36 a8 8 0 0 1 -8 8 H30 L18 56 L20 44 H14 a8 8 0 0 1 -8 -8 V16 a8 8 0 0 1 8 -8 Z"/>
+          <text x="32" y="36" text-anchor="middle" font-size="26">?</text>
+        </svg>
+        <h3>물어보면 대답해 줘요</h3>
+        <p>깜빡이가 모르는 걸 물으면 쪽지로 답하고, 다음 편지에 같이 넣어요.</p>
+        <p class="cmd"><code>note</code></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path class="o w5 f-none" d="M14 32 A18 18 0 1 0 23 16.4"/>
+          <polyline class="o w5 f-none" points="26.1,7.9 23,16.4 31.9,18"/>
+        </svg>
+        <h3>잘못 끼웠으면 되돌려요</h3>
+        <p>방금 고친 것을 원래대로 돌려놓고 다시 해요.</p>
+        <p class="cmd"><code>undo</code></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect class="o f-panel" x="8" y="18" width="48" height="32" rx="4"/>
+          <polyline class="o f-none" points="8,20 32,38 56,20"/>
+          <circle class="o f-stamp" cx="32" cy="38" r="5"/>
+        </svg>
+        <h3>편지가 저절로 오가요</h3>
+        <p>자동으로 보낼 때도 비밀은 가려요. 가린 값을 다시 찾을 수 없으면 고치기 전에 멈춰요.</p>
+        <p class="cmd"><code>run --redact</code><code>--max-turns 5</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>두 가지만 더</h2>
+    <div class="duo">
+      <div>
+        <h3>세 번 해도 그대로면 어른을 불러요</h3>
+        <p>같은 곳에서 계속 틀리면 편지를 더 보내지 않아요.</p>
+        <p class="grown"><b>어른 말로</b>직접 주고받을 때 같은 실패가 세 번 이어지면 멈춰요. 자동 실행은 답변 형식 오류가 연속 두 번 나거나 설정한 횟수에 도달하면 멈춰요.</p>
+      </div>
+      <div>
+        <h3>“다 했어!”만으로는 끝이 아니에요</h3>
+        <p>기차가 진짜로 한 바퀴 돌아야 끝이에요.</p>
+        <p class="grown"><b>어른 말로</b>모델이 보낸 <code>DONE</code>만으로는 완료가 아니에요. <code>ingest</code>가 exit 0이거나, 검사가 통과한 상태의 DONE이어야 해요.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+
+</main>
+</body>
+</html>

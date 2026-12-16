@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>build-srs-prd-env 그림책</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+svg text{font-family:var(--display); fill:var(--ink)}
+.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
+.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
+.dash{stroke-dasharray:7 7}
+.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
+.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
+.f-c{fill:var(--c,var(--robo-a))}
+.s-line{fill:none; stroke:var(--line); stroke-width:2}
+.s-stamp{fill:none; stroke:var(--stamp)}
+.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
+.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
+.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
+.wiggle{transform-box:fill-box; transform-origin:50% 100%; transform:rotate(-3deg)}
+@media (prefers-reduced-motion:no-preference){
+  .wiggle{animation:wiggle 1.1s ease-in-out infinite alternate}
+}
+@keyframes wiggle{from{transform:rotate(-3deg)} to{transform:rotate(3deg)}}
+
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+/* extras */
+.more,.notes{display:flex; flex-direction:column; gap:1.75rem}
+.more > h2,.notes > h2{font-size:clamp(1.5rem,3.6vw,2rem); line-height:1.2}
+.trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.5rem,4vw,2.5rem)}
+.trio > div{display:flex; flex-direction:column; gap:.5rem; min-width:0}
+.trio svg{width:72px; height:72px; display:block}
+.trio h3{font-size:1.35rem; line-height:1.25}
+.trio p{font-size:1.05rem; line-height:1.55}
+.trio .cmd{display:flex; flex-wrap:wrap; gap:.4rem}
+.duo{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.5rem,4vw,3rem)}
+.duo > div{display:flex; flex-direction:column; gap:.6rem; min-width:0; border-top:3px solid var(--ink); padding-top:1rem}
+.duo h3{font-size:1.4rem; line-height:1.3}
+.duo .grown{border-top:0; padding-top:0}
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+@media print{.page, .trio>div, .duo>div{break-inside:avoid}}
+
+@media (max-width:720px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  .page:nth-child(even) .pic{order:0}
+  .trio,.duo{grid-template-columns:minmax(0,1fr)}
+  .pic{border-radius:20px}
+}
+/* added for this book */
+.f-a{fill:var(--robo-a)} .f-b{fill:var(--robo-b)}
+.bob{transform-box:fill-box}
+@media (prefers-reduced-motion:no-preference){
+  .bob{animation:bob .8s ease-in-out infinite alternate}
+}
+@keyframes bob{from{transform:translateY(0)} to{transform:translateY(5px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robo-core" viewBox="0 0 120 160">
+      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
+      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
+      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
+      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
+      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
+      <circle class="f-ink" cx="48" cy="58" r="5"/>
+      <circle class="f-ink" cx="72" cy="58" r="5"/>
+      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
+      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
+      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
+      <circle class="o f-panel" cx="60" cy="120" r="9"/>
+    </symbol>
+    <symbol id="robo" viewBox="0 0 120 160">
+      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
+      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
+      <use href="#robo-core" width="120" height="160"/>
+    </symbol>
+    <symbol id="robo-b" viewBox="0 0 120 160">
+      <use href="#robo" width="120" height="160"/>
+      <circle class="o f-none" cx="48" cy="58" r="10"/>
+      <circle class="o f-none" cx="72" cy="58" r="10"/>
+      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
+    </symbol>
+    <symbol id="ok" viewBox="0 0 36 36">
+      <circle class="o f-pencil" cx="18" cy="18" r="15"/>
+      <path class="s-onp" d="M10 18 l6 7 l11 -13"/>
+    </symbol>
+    <symbol id="berry" viewBox="0 0 36 42">
+      <path class="o w2 f-stamp" d="M18 40 C4 28 2 12 18 12 C34 12 32 28 18 40 Z"/>
+      <path class="o w2 f-b" d="M8 13 L18 3 L28 13 Z"/>
+      <circle class="f-panel" cx="13" cy="21" r="1.6"/>
+      <circle class="f-panel" cx="23" cy="21" r="1.6"/>
+      <circle class="f-panel" cx="18" cy="29" r="1.6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="book">
+
+  <header class="cover">
+    <p class="eyebrow">build-srs-prd-env 스킬 · 다섯 살 버전</p>
+    <h1>케이크 약속 책</h1>
+    <figure class="pic">
+      <svg viewBox="0 0 600 290" role="img" aria-label="뚝딱이가 케이크 만들자 하고 말하자 꼼꼼이가 약속부터 적자 하고 말해요. 가운데에는 아직 점선뿐인 케이크와 약속 책이 있어요.">
+        <rect class="f-line" x="0" y="249" width="600" height="41"/>
+        <path class="o f-panel" d="M35 14 H181 a25 25 0 0 1 0 50 H112 L100 84 L88 64 H35 a25 25 0 0 1 0 -50 Z"/>
+        <text x="108" y="47" text-anchor="middle" font-size="23">케이크 만들자!</text>
+        <path class="o f-panel" d="M419 14 H565 a25 25 0 0 1 0 50 H512 L500 84 L488 64 H419 a25 25 0 0 1 0 -50 Z"/>
+        <text x="492" y="47" text-anchor="middle" font-size="23">약속부터 적자!</text>
+        <use href="#robo" x="40" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
+        <use href="#robo-b" x="440" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
+        <rect class="o f-none dash" x="196" y="198" width="136" height="50"/>
+        <rect class="o f-none dash" x="216" y="154" width="96" height="44"/>
+        <rect class="o f-none dash" x="236" y="118" width="56" height="36"/>
+        <path class="o f-none dash" d="M264 118 V98"/>
+        <text class="t-muted" x="264" y="231" text-anchor="middle" font-size="19">아직 없어요</text>
+        <rect class="o f-pencil" x="348" y="158" width="74" height="92" rx="8"/>
+        <rect class="o f-panel" x="357" y="176" width="56" height="32" rx="5"/>
+        <text x="385" y="200" text-anchor="middle" font-size="21">약속</text>
+        <line class="s-onp" x1="360" y1="222" x2="410" y2="222"/>
+        <line class="s-onp" x1="360" y1="236" x2="396" y2="236"/>
+        <text x="100" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
+        <text x="500" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
+      </svg>
+    </figure>
+    <p class="lead">뚝딱이와 꼼꼼이가 아주 큰 생일 케이크를 만들어요. 그런데 서로 생각이 다르면 엉뚱한 케이크가 나와요. 그래서 굽기 전에 약속 책부터 써요.</p>
+    <p class="grown"><b>어른 말로</b>함께 정한 약속이 제품 요구사항과 명세예요. 화면, 설계, 작업 하나하나가 어떤 약속을 지키는지 연결해요. 한 장만 검토해 달라고 하면 그 부분과 관련된 근거부터 봐요.</p>
+  </header>
+
+  <ol class="pages">
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="케이크 약속이라고 쓴 종이에 1번 빵은 세 층, 2번 딸기는 열 개, 3번 초는 다섯 개가 적혀 있어요. 꼼꼼이가 번호를 붙이자 하고 말해요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <rect class="o f-panel" x="30" y="28" width="280" height="244" rx="12"/>
+          <line class="s-stamp w2" x1="72" y1="30" x2="72" y2="270" opacity=".5"/>
+          <path class="s-line" d="M72 106 H309 M72 150 H309 M72 194 H309 M72 238 H309"/>
+          <circle class="o f-scene" cx="52" cy="58" r="6"/>
+          <circle class="o f-scene" cx="52" cy="96" r="6"/>
+          <circle class="o f-scene" cx="52" cy="134" r="6"/>
+          <circle class="o f-scene" cx="52" cy="172" r="6"/>
+          <circle class="o f-scene" cx="52" cy="210" r="6"/>
+          <circle class="o f-scene" cx="52" cy="248" r="6"/>
+          <text x="90" y="86" font-size="28">케이크 약속</text>
+          <circle class="o f-pencil" cx="104" cy="131" r="14"/>
+          <text class="t-onp" x="104" y="138" text-anchor="middle" font-size="19">1</text>
+          <text x="130" y="138" font-size="21">빵은 세 층</text>
+          <circle class="o f-pencil" cx="104" cy="175" r="14"/>
+          <text class="t-onp" x="104" y="182" text-anchor="middle" font-size="19">2</text>
+          <text x="130" y="182" font-size="21">딸기는 열 개</text>
+          <circle class="o f-pencil" cx="104" cy="219" r="14"/>
+          <text class="t-onp" x="104" y="226" text-anchor="middle" font-size="19">3</text>
+          <text x="130" y="226" font-size="21">초는 다섯 개</text>
+          <path class="o f-panel" d="M343 40 H449 a25 25 0 0 1 0 50 H412 L400 110 L388 90 H343 a25 25 0 0 1 0 -50 Z"/>
+          <text x="396" y="72" text-anchor="middle" font-size="20">번호를 붙이자!</text>
+          <use href="#robo-b" x="340" y="124" width="120" height="160" style="--c:var(--robo-b)"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>약속마다 번호를 붙여요</h2>
+        <p class="say">약속 1번, 2번, 3번. 번호가 있으면 나중에 찾기 쉬워요. 한번 붙인 번호는 바꾸지 않아요.</p>
+        <p class="grown"><b>어른 말로</b>요구사항(FR)마다 ID를 붙이고 EARS 문장, 수용 기준, 검증 방법까지 한 블록으로 써요. ID는 번호를 다시 매기지 않고 상태만 바꿔요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이의 딸기 많이라는 말에는 빨간 줄이 그어졌어요. 옆 쟁반에는 딸기가 딱 열 개 놓여 있고 딸기 열 개라고 적혀 있어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M33 40 H125 a25 25 0 0 1 0 50 H82 L70 110 L58 90 H33 a25 25 0 0 1 0 -50 Z"/>
+          <text x="79" y="73" text-anchor="middle" font-size="21">딸기 많이!</text>
+          <path class="s-stamp w5" stroke-linecap="round" d="M24 86 L134 44"/>
+          <use href="#robo" x="10" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <text x="290" y="140" text-anchor="middle" font-size="26">딸기 열 개</text>
+          <use href="#ok" x="362" y="112" width="36" height="36"/>
+          <rect class="o f-panel" x="160" y="160" width="300" height="120" rx="14"/>
+          <use href="#berry" x="178" y="170" width="36" height="42"/>
+          <use href="#berry" x="232" y="170" width="36" height="42"/>
+          <use href="#berry" x="286" y="170" width="36" height="42"/>
+          <use href="#berry" x="340" y="170" width="36" height="42"/>
+          <use href="#berry" x="394" y="170" width="36" height="42"/>
+          <use href="#berry" x="178" y="224" width="36" height="42"/>
+          <use href="#berry" x="232" y="224" width="36" height="42"/>
+          <use href="#berry" x="286" y="224" width="36" height="42"/>
+          <use href="#berry" x="340" y="224" width="36" height="42"/>
+          <use href="#berry" x="394" y="224" width="36" height="42"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>‘많이’ 말고 ‘열 개’</h2>
+        <p class="say">‘많이’, ‘빨리’는 사람마다 달라요. 세어 볼 수 있게 숫자로 적어요.</p>
+        <p class="grown"><b>어른 말로</b>‘빠르게’, ‘쉽게’, ‘적절히’ 같은 모호한 말은 검사기가 경고해요. ‘3초 이내’처럼 누가 봐도 통과인지 아닌지 알 수 있게 써요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="케이크 그림에 몰래 그려 넣은 초콜릿 분수에 빨간 가위표가 쳐졌어요. 화살표가 약속 책을 가리키고 먼저, 여기부터 고쳐요 라고 적혀 있어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o w5 f-none" d="M70 250 L54 281 M208 250 L224 281"/>
+          <rect class="o f-panel" x="24" y="46" width="230" height="204" rx="8"/>
+          <text x="139" y="80" text-anchor="middle" font-size="20">케이크 그림</text>
+          <rect class="o f-pencil" x="52" y="184" width="92" height="36"/>
+          <rect class="o f-panel" x="64" y="154" width="68" height="30"/>
+          <rect class="o f-pencil" x="78" y="128" width="40" height="26"/>
+          <path class="o f-none" d="M98 128 V113"/>
+          <circle class="o w2 f-stamp" cx="98" cy="108" r="5"/>
+          <rect class="o f-a" x="172" y="200" width="50" height="20" rx="4"/>
+          <rect class="o f-a" x="192" y="150" width="10" height="50"/>
+          <ellipse class="o f-a" cx="197" cy="148" rx="26" ry="9"/>
+          <path class="o f-none" d="M175 154 q-6 20 2 42 M219 154 q6 20 -2 42"/>
+          <path class="s-stamp w5" stroke-linecap="round" d="M164 124 L230 226 M230 124 L164 226"/>
+          <text class="t-muted" x="197" y="243" text-anchor="middle" font-size="17">초콜릿 분수</text>
+          <text x="292" y="150" text-anchor="middle" font-size="20">먼저!</text>
+          <path class="o w5 f-none" d="M264 170 H316 M304 158 L318 170 L304 182"/>
+          <text x="390" y="74" text-anchor="middle" font-size="19">여기부터 고쳐요</text>
+          <rect class="o f-sky" x="334" y="252" width="10" height="29"/>
+          <rect class="o f-sky" x="436" y="252" width="10" height="29"/>
+          <rect class="o f-sky" x="318" y="240" width="144" height="12" rx="4"/>
+          <rect class="o f-pencil" x="330" y="90" width="120" height="150" rx="10"/>
+          <rect class="o f-panel" x="344" y="110" width="92" height="40" rx="6"/>
+          <text x="390" y="138" text-anchor="middle" font-size="22">약속 책</text>
+          <path class="s-onp" d="M348 174 H432 M348 194 H432 M348 214 H404"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>약속에 없는 건 몰래 못 넣어요</h2>
+        <p class="say">케이크 그림을 그리다가 초콜릿 분수를 넣고 싶어졌어요. 그럼 그림에 슬쩍 그리지 않고, 약속 책부터 고쳐요.</p>
+        <p class="grown"><b>어른 말로</b>UI 스펙, 아키텍처, 딜리버리 문서는 범위를 옮겨 적을 뿐 늘리지 못해요. 더 필요하면 <code>CR-###</code>를 열고 SRS부터 고쳐요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="약속, 그림, 부엌, 할 일이라고 적힌 문 네 개가 나란히 있어요. 앞의 두 문은 통과했고 지금은 부엌 문이에요. 할 일 문은 아직 닫혀 있고 맨 끝에 어른이 찍는 좋아 도장이 있어요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <text x="50" y="100" text-anchor="middle" font-size="20">약속</text>
+          <text x="148" y="100" text-anchor="middle" font-size="20">그림</text>
+          <text x="246" y="100" text-anchor="middle" font-size="20">부엌</text>
+          <text x="344" y="100" text-anchor="middle" font-size="20">할 일</text>
+          <text class="t-stamp" x="246" y="46" text-anchor="middle" font-size="18">지금 여기</text>
+          <polygon class="f-stamp bob" points="238,54 254,54 246,66"/>
+          <path class="o f-sky" d="M10 280 V150 a40 40 0 0 1 80 0 V280 H78 V150 a28 28 0 0 0 -56 0 V280 Z"/>
+          <path class="o f-sky" d="M108 280 V150 a40 40 0 0 1 80 0 V280 H176 V150 a28 28 0 0 0 -56 0 V280 Z"/>
+          <path class="o f-sky" d="M206 280 V150 a40 40 0 0 1 80 0 V280 H274 V150 a28 28 0 0 0 -56 0 V280 Z"/>
+          <path class="o f-line" d="M316 280 V150 a28 28 0 0 1 56 0 V280 Z"/>
+          <circle class="f-ink" cx="362" cy="222" r="4"/>
+          <path class="o f-sky" d="M304 280 V150 a40 40 0 0 1 80 0 V280 H372 V150 a28 28 0 0 0 -56 0 V280 Z"/>
+          <use href="#ok" x="32" y="180" width="36" height="36"/>
+          <use href="#ok" x="130" y="180" width="36" height="36"/>
+          <text x="432" y="138" text-anchor="middle" font-size="18">어른 도장</text>
+          <g transform="rotate(-10 432 198)">
+            <circle class="s-stamp w5" cx="432" cy="198" r="38"/>
+            <circle class="s-stamp w2" cx="432" cy="198" r="30"/>
+            <text class="t-stamp" x="432" y="206" text-anchor="middle" font-size="22">좋아!</text>
+          </g>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>문을 하나씩 통과해요</h2>
+        <p class="say">약속, 그림, 부엌 준비, 할 일 나누기. 앞의 문을 통과해야 다음 문으로 가요. 마지막 ‘좋아!’ 도장은 어른이 찍어요.</p>
+        <p class="grown"><b>어른 말로</b>단계(Phase)마다 게이트가 있어요. <code>validate_srs_prd_env.py --report</code>가 지금 단계와 다음 할 일을 알려 줘요. <code>baseline</code>은 사용자 승인 없이 찍지 못해요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="할 일 쪽지 세 장이 있어요. 빵 굽기는 약속 1번, 딸기 올리기는 약속 2번, 초 꽂기는 약속 3번이에요. 빵 굽기는 끝났고 뚝딱이는 지금 딸기 올리기를 해요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <rect class="o f-panel" x="20" y="14" width="130" height="90" rx="10"/>
+          <text x="85" y="48" text-anchor="middle" font-size="20">빵 굽기</text>
+          <rect class="o f-pencil" x="50" y="62" width="70" height="26" rx="13"/>
+          <text class="t-onp" x="85" y="81" text-anchor="middle" font-size="17">약속 1</text>
+          <use href="#ok" x="128" y="2" width="36" height="36"/>
+          <rect class="o w5 f-panel" x="175" y="14" width="130" height="90" rx="10"/>
+          <text x="240" y="48" text-anchor="middle" font-size="20">딸기 올리기</text>
+          <rect class="o f-pencil" x="205" y="62" width="70" height="26" rx="13"/>
+          <text class="t-onp" x="240" y="81" text-anchor="middle" font-size="17">약속 2</text>
+          <rect class="o dash f-panel" x="330" y="14" width="130" height="90" rx="10"/>
+          <text x="395" y="48" text-anchor="middle" font-size="20">초 꽂기</text>
+          <rect class="o f-pencil" x="360" y="62" width="70" height="26" rx="13"/>
+          <text class="t-onp" x="395" y="81" text-anchor="middle" font-size="17">약속 3</text>
+          <use href="#robo" x="180" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
+          <rect class="o f-pencil" x="26" y="236" width="124" height="44"/>
+          <rect class="o f-pencil" x="44" y="198" width="88" height="38"/>
+          <rect class="o f-pencil" x="62" y="166" width="52" height="32"/>
+          <use href="#berry" x="342" y="206" width="36" height="42"/>
+          <use href="#berry" x="372" y="200" width="36" height="42"/>
+          <use href="#berry" x="402" y="206" width="36" height="42"/>
+          <rect class="o f-sky" x="326" y="236" width="118" height="44" rx="10"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">5</span>
+        <h2>한 번에 한 조각씩 만들어요</h2>
+        <p class="say">큰 케이크를 한꺼번에 만들 수는 없어요. 빵 굽기, 딸기 올리기, 초 꽂기. 조각마다 어느 약속을 지키는 일인지 적어 둬요.</p>
+        <p class="grown"><b>어른 말로</b>작업 번호와 요구사항을 잇고, 설계 추적표에 검사한 커밋과 결과를 연결해요. 진행 상태는 한 장부에 남겨요. 일지에 새 생각을 적어도 약속이 저절로 바뀌진 않아요.</p>
+      </div>
+    </li>
+
+    <li class="page">
+      <figure class="pic">
+        <svg viewBox="0 0 480 300" role="img" aria-label="쟁반에 딸기가 여덟 개뿐이고 두 자리는 비어 있어요. 뚝딱이가 손을 들고 딸기가 모자라요 하고 말해요.">
+          <rect class="f-line" x="0" y="281" width="480" height="19"/>
+          <path class="o f-panel" d="M145 40 H295 a25 25 0 0 1 0 50 H186 L156 118 L162 90 H145 a25 25 0 0 1 0 -50 Z"/>
+          <text x="220" y="73" text-anchor="middle" font-size="21">딸기가 모자라요!</text>
+          <g style="--c:var(--robo-a)">
+            <rect class="o f-c" x="46" y="224" width="14" height="36" rx="7"/>
+            <line class="arm-out" x1="120" y1="232" x2="150" y2="176"/>
+            <line class="arm-in" x1="120" y1="232" x2="150" y2="176"/>
+            <use href="#robo-core" x="30" y="124" width="120" height="160"/>
+          </g>
+          <text class="t-muted" x="400" y="140" text-anchor="middle" font-size="19">여덟 개뿐</text>
+          <rect class="o f-panel" x="190" y="152" width="280" height="128" rx="14"/>
+          <use href="#berry" x="204" y="164" width="36" height="42"/>
+          <use href="#berry" x="257" y="164" width="36" height="42"/>
+          <use href="#berry" x="310" y="164" width="36" height="42"/>
+          <use href="#berry" x="363" y="164" width="36" height="42"/>
+          <use href="#berry" x="416" y="164" width="36" height="42"/>
+          <use href="#berry" x="204" y="222" width="36" height="42"/>
+          <use href="#berry" x="257" y="222" width="36" height="42"/>
+          <use href="#berry" x="310" y="222" width="36" height="42"/>
+          <circle class="o f-none dash" cx="381" cy="245" r="17"/>
+          <circle class="o f-none dash" cx="434" cy="245" r="17"/>
+        </svg>
+      </figure>
+      <div class="words">
+        <span class="no">6</span>
+        <h2>안 맞으면 몰래 바꾸지 않아요</h2>
+        <p class="say">딸기가 여덟 개밖에 없어요! 슬쩍 여덟 개만 올리지 않아요. 손을 들고 말한 다음, 약속 책부터 고쳐요.</p>
+        <p class="grown"><b>어른 말로</b>설계와 구현이 다르면 이유를 남겨요. 코드 결함인지 요구사항 변경인지 먼저 구분해요. 약속을 바꾸려면 변경 요청과 승인을 거쳐요.</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <section class="more">
+    <h2>더 큰 친구들이 쓰는 세 가지</h2>
+    <div class="trio">
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect class="o f-panel" x="10" y="8" width="44" height="50" rx="4"/>
+          <path class="o f-none" d="M10 25 H54 M10 42 H54"/>
+        </svg>
+        <h3>빈 책장 세우기</h3>
+        <p>약속, 그림, 부엌, 할 일 책을 꽂을 빈 책장부터 세워요.</p>
+        <p class="cmd"><code>scaffold_srs_prd_env.py</code></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <line class="o w5" x1="40" y1="40" x2="56" y2="56"/>
+          <circle class="o w5 f-panel" cx="27" cy="27" r="17"/>
+        </svg>
+        <h3>빠진 데 찾기</h3>
+        <p>빈 칸, 짝 없는 번호, 흐릿한 말을 찾아 줘요.</p>
+        <p class="cmd"><code>validate_srs_prd_env.py</code></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <use href="#ok" x="4" y="4" width="56" height="56"/>
+        </svg>
+        <h3>넘겨주기 전 마지막 검사</h3>
+        <p>하나라도 걸리면 아직 넘겨주지 않아요.</p>
+        <p class="cmd"><code>--strict</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>두 가지만 더</h2>
+    <div class="duo">
+      <div>
+        <h3>이름은 하나로 정해요</h3>
+        <p>‘숟가락’이라고 했다가 ‘스푼’이라고 하면 헷갈려요. 낱말 책에 이름을 하나만 적어요.</p>
+        <p class="grown"><b>어른 말로</b><code>glossary.md</code>에 용어를 하나로 정해요. UI 라벨, API 경로, 엔티티, 이벤트 이름이 모두 거기서 나와요.</p>
+      </div>
+      <div>
+        <h3>모르는 건 지어내지 않아요</h3>
+        <p>아직 못 정한 건 ‘아직 몰라요’ 하고 적어 둬요.</p>
+        <p class="grown"><b>어른 말로</b>입력이 부족하면 요구사항을 지어내지 않고 가정과 열린 결정(<code>OD-###</code>)으로 적어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+
+</main>
+</body>
+</html>

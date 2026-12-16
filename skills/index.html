@@ -561,7 +561,7 @@ iframe{width:100%;border:none;flex:1;min-height:0}
     <a href="#title">맨 위로 ↑</a>
   </footer>
 </div>
-<dialog id="reader" aria-labelledby="current">
+<dialog id="reader" aria-labelledby="current" data-editions="2">
   <div class="tools">
     <button type="button" id="back" autofocus>
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>목록
@@ -11004,7 +11004,14 @@ a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
   function edition(item, id) {
     const source = document.getElementById(id);
     if (!source) return null;
-    const html = source.textContent;
+    let html = source.textContent;
+    if (id.startsWith("junior-")) {
+      // Only exact copies of the original drawings and shared CSS are folded.
+      const original = document.getElementById("story-" + item.dataset.book).textContent;
+      const drawings = Array.from(original.matchAll(/<svg\b.*?<\/svg>/gs), m => m[0]);
+      html = html.replace(/<!--book-svg:(\d+)-->/g, (_, i) => drawings[i])
+                 .replace("<!--book-style-->", () => one("#edition-css").textContent);
+    }
     const doc = new DOMParser().parseFromString(html, "text/html");
     if (id.startsWith("story-")) cover(doc, item);
     doc.querySelectorAll("style,svg,footer").forEach(el => el.remove());

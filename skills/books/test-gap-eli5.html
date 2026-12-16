@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>빈 바구니 차례도 있어요 · test-gap</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--gold);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">test-gap 스킬 · 다섯 살 버전</p>
+    <h1>빈 바구니 차례도 있어요</h1>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="빈 바구니 차례도 있어요" viewBox="0 0 420 245"><rect x="0" y="0" width="420" height="245" rx="0" fill="#fff3d4"/><circle cx="374" cy="42" r="23" fill="#fffaf0"/><circle cx="355" cy="48" r="12" fill="#fffaf0"/><circle cx="396" cy="51" r="11" fill="#fffaf0"/><rect x="0" y="189" width="420" height="57" rx="0" fill="#aacfc5"/><g transform="translate(62 163)"><circle cx="-25" cy="-24" r="16" fill="#fffbf3"/><circle cx="25" cy="-24" r="16" fill="#fffbf3"/><circle cx="-25" cy="-24" r="8" fill="#ffab75"/><circle cx="25" cy="-24" r="8" fill="#ffab75"/><circle cx="0" cy="0" r="39" fill="#fffbf3"/><circle cx="-14" cy="-3" r="4" fill="#15344b"/><circle cx="14" cy="-3" r="4" fill="#15344b"/><circle cx="0" cy="12" r="14" fill="#fffdf6"/><circle cx="0" cy="7" r="5" fill="#15344b"/><path d="M-6 15Q0 23 6 15" stroke="#15344b" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M146 154C148 0 327 0 337 154" stroke="#15344b" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="197" cy="122" r="39" fill="#ec665a"/><path d="M197 96l8-32" stroke="#15344b" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="188" cy="77" r="11" fill="#106654"/><circle cx="182" cy="114" r="7" fill="#fffdf6"/><circle cx="285" cy="122" r="39" fill="#cbed78"/><path d="M285 96l8-32" stroke="#15344b" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="276" cy="77" r="11" fill="#106654"/><circle cx="270" cy="114" r="7" fill="#fffdf6"/><path d="M126 140H355L324 213H158Z" fill="#e68e42"/><rect x="119" y="136" width="242" height="17" rx="8" fill="#15344b"/><path d="M153 168H328 M164 191H317" stroke="#ffd273" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M197 159L207 202M277 159L267 202" stroke="#ffd273" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </figure>
+    <p class="lead">토끼가 사과를 담아 와요. 여우는 하나, 둘, 셋까지 셀 줄 알아요. 사과가 하나도 없을 때도 잘 셀까요?</p>
+    <p class="grown"><b>어른 말로</b><code>test-gap</code> 약속한 동작마다 그걸 실제로 확인하는 검사가 있는지 살펴봐요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="“사과 두 개!” 여우의 말이 맞는지 토끼가 하나씩 꺼내 세어 봤어요." viewBox="0 0 420 245"><rect x="0" y="0" width="420" height="245" rx="0" fill="#fff3d4"/><circle cx="374" cy="42" r="23" fill="#fffaf0"/><circle cx="355" cy="48" r="12" fill="#fffaf0"/><circle cx="396" cy="51" r="11" fill="#fffaf0"/><rect x="0" y="189" width="420" height="57" rx="0" fill="#aacfc5"/><g transform="translate(62 163)"><circle cx="-25" cy="-24" r="16" fill="#fffbf3"/><circle cx="25" cy="-24" r="16" fill="#fffbf3"/><circle cx="-25" cy="-24" r="8" fill="#ffab75"/><circle cx="25" cy="-24" r="8" fill="#ffab75"/><circle cx="0" cy="0" r="39" fill="#fffbf3"/><circle cx="-14" cy="-3" r="4" fill="#15344b"/><circle cx="14" cy="-3" r="4" fill="#15344b"/><circle cx="0" cy="12" r="14" fill="#fffdf6"/><circle cx="0" cy="7" r="5" fill="#15344b"/><path d="M-6 15Q0 23 6 15" stroke="#15344b" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M146 154C148 0 327 0 337 154" stroke="#15344b" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="197" cy="122" r="39" fill="#ec665a"/><path d="M197 96l8-32" stroke="#15344b" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="188" cy="77" r="11" fill="#106654"/><circle cx="182" cy="114" r="7" fill="#fffdf6"/><circle cx="285" cy="122" r="39" fill="#cbed78"/><path d="M285 96l8-32" stroke="#15344b" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="276" cy="77" r="11" fill="#106654"/><circle cx="270" cy="114" r="7" fill="#fffdf6"/><path d="M126 140H355L324 213H158Z" fill="#e68e42"/><rect x="119" y="136" width="242" height="17" rx="8" fill="#15344b"/><path d="M153 168H328 M164 191H317" stroke="#ffd273" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M197 159L207 202M277 159L267 202" stroke="#ffd273" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>두 개를 넣으면</h2>
+        <p class="say">“사과 두 개!” 여우의 말이 맞는지 토끼가 하나씩 꺼내 세어 봤어요.</p>
+        <p class="grown"><b>어른 말로</b>보통의 입력에서 기대한 답과 실제 답을 비교해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="동글동글해도 돌은 돌이에요. “이건 사과가 아니야.” 여우가 고개를 저었어요." viewBox="0 0 420 245"><rect x="0" y="0" width="420" height="245" rx="0" fill="#fff3d4"/><circle cx="374" cy="42" r="23" fill="#fffaf0"/><circle cx="355" cy="48" r="12" fill="#fffaf0"/><circle cx="396" cy="51" r="11" fill="#fffaf0"/><rect x="0" y="189" width="420" height="57" rx="0" fill="#aacfc5"/><g transform="translate(62 163)"><circle cx="-25" cy="-24" r="16" fill="#fffbf3"/><circle cx="25" cy="-24" r="16" fill="#fffbf3"/><circle cx="-25" cy="-24" r="8" fill="#ffab75"/><circle cx="25" cy="-24" r="8" fill="#ffab75"/><circle cx="0" cy="0" r="39" fill="#fffbf3"/><circle cx="-14" cy="-3" r="4" fill="#15344b"/><circle cx="14" cy="-3" r="4" fill="#15344b"/><circle cx="0" cy="12" r="14" fill="#fffdf6"/><circle cx="0" cy="7" r="5" fill="#15344b"/><path d="M-6 15Q0 23 6 15" stroke="#15344b" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M146 154C148 0 327 0 337 154" stroke="#15344b" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M175 141L192 97L236 77L282 97L303 143Z" fill="#7c8d9a"/><path d="M206 103l27-10" stroke="#fffdf6" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 140H355L324 213H158Z" fill="#e68e42"/><rect x="119" y="136" width="242" height="17" rx="8" fill="#15344b"/><path d="M153 168H328 M164 191H317" stroke="#ffd273" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M197 159L207 202M277 159L267 202" stroke="#ffd273" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>사과 대신 돌멩이</h2>
+        <p class="say">동글동글해도 돌은 돌이에요. “이건 사과가 아니야.” 여우가 고개를 저었어요.</p>
+        <p class="grown"><b>어른 말로</b>받을 수 없는 입력을 거절하는지도 확인해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="사과 둘, 돌 하나는 해 봤는데 빈 바구니는요? 토끼가 조그만 물음표를 그렸어요." viewBox="0 0 420 245"><rect x="0" y="0" width="420" height="245" rx="0" fill="#fff3d4"/><circle cx="374" cy="42" r="23" fill="#fffaf0"/><circle cx="355" cy="48" r="12" fill="#fffaf0"/><circle cx="396" cy="51" r="11" fill="#fffaf0"/><rect x="0" y="189" width="420" height="57" rx="0" fill="#aacfc5"/><g transform="translate(62 163)"><circle cx="-25" cy="-24" r="16" fill="#fffbf3"/><circle cx="25" cy="-24" r="16" fill="#fffbf3"/><circle cx="-25" cy="-24" r="8" fill="#ffab75"/><circle cx="25" cy="-24" r="8" fill="#ffab75"/><circle cx="0" cy="0" r="39" fill="#fffbf3"/><circle cx="-14" cy="-3" r="4" fill="#15344b"/><circle cx="14" cy="-3" r="4" fill="#15344b"/><circle cx="0" cy="12" r="14" fill="#fffdf6"/><circle cx="0" cy="7" r="5" fill="#15344b"/><path d="M-6 15Q0 23 6 15" stroke="#15344b" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M146 154C148 0 327 0 337 154" stroke="#15344b" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><text x="242" y="126" fill="#15344b" font-size="64" text-anchor="middle">?</text><path d="M126 140H355L324 213H158Z" fill="#e68e42"/><rect x="119" y="136" width="242" height="17" rx="8" fill="#15344b"/><path d="M153 168H328 M164 191H317" stroke="#ffd273" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M197 159L207 202M277 159L267 202" stroke="#ffd273" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>남은 한 칸</h2>
+        <p class="say">사과 둘, 돌 하나는 해 봤는데 빈 바구니는요? 토끼가 조그만 물음표를 그렸어요.</p>
+        <p class="grown"><b>어른 말로</b>허용되는 가장 작은 값처럼 빠뜨리기 쉬운 조건을 찾아요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="“영 개야!” 토끼가 바구니를 뒤집어 봤어요. 정말 아무것도 안 떨어져요." viewBox="0 0 420 245"><rect x="0" y="0" width="420" height="245" rx="0" fill="#fff3d4"/><circle cx="374" cy="42" r="23" fill="#fffaf0"/><circle cx="355" cy="48" r="12" fill="#fffaf0"/><circle cx="396" cy="51" r="11" fill="#fffaf0"/><rect x="0" y="189" width="420" height="57" rx="0" fill="#aacfc5"/><g transform="translate(62 163)"><circle cx="-25" cy="-24" r="16" fill="#fffbf3"/><circle cx="25" cy="-24" r="16" fill="#fffbf3"/><circle cx="-25" cy="-24" r="8" fill="#ffab75"/><circle cx="25" cy="-24" r="8" fill="#ffab75"/><circle cx="0" cy="0" r="39" fill="#fffbf3"/><circle cx="-14" cy="-3" r="4" fill="#15344b"/><circle cx="14" cy="-3" r="4" fill="#15344b"/><circle cx="0" cy="12" r="14" fill="#fffdf6"/><circle cx="0" cy="7" r="5" fill="#15344b"/><path d="M-6 15Q0 23 6 15" stroke="#15344b" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M146 154C148 0 327 0 337 154" stroke="#15344b" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><text x="242" y="126" fill="#15344b" font-size="64" text-anchor="middle">0</text><path d="M126 140H355L324 213H158Z" fill="#e68e42"/><rect x="119" y="136" width="242" height="17" rx="8" fill="#15344b"/><path d="M153 168H328 M164 191H317" stroke="#ffd273" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M197 159L207 202M277 159L267 202" stroke="#ffd273" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>하나도 없으면 영!</h2>
+        <p class="say">“영 개야!” 토끼가 바구니를 뒤집어 봤어요. 정말 아무것도 안 떨어져요.</p>
+        <p class="grown"><b>어른 말로</b>빈 바구니를 건네기만 하면 답을 확인할 수 없어요. 결과가 0인지 비교하는 검사를 붙여요.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section class="ask">
+    <h2>이번엔 내가 말해 볼래요</h2>
+    <p>돌멩이와 사과만 다시 세면 빈 바구니 차례도 끝날까요?</p>
+    <details>
+      <summary>친구의 대답 보기</summary>
+      <p>빈 바구니를 직접 건네고 영이라고 대답하는지 확인해요.</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

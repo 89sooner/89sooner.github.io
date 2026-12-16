@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>무료 주문이 막힌 이유 · test-gap</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>test-gap</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>무료 주문이 막힌 이유</h1>
+      <p>한정 쿠폰으로 결제액이 정확히 0원이 됐습니다. 테스트는 모두 통과했는데 주문 버튼이 비활성화됐습니다.</p>
+    </div>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="전액 쿠폰을 썼더니 결제 금액이 0원이고 버튼이 잠긴 화면" viewBox="0 0 420 245"><rect x="0" y="0" width="420" height="245" rx="0" fill="#ffdebd"/><rect x="0" y="194" width="420" height="51" rx="0" fill="#f0c194"/><rect x="41" y="24" width="288" height="164" rx="14" fill="#15344b"/><rect x="51" y="34" width="268" height="143" rx="6" fill="#fffdf6"/><rect x="157" y="183" width="55" height="17" rx="5" fill="#15344b"/><rect x="138" y="198" width="92" height="6" rx="3" fill="#15344b"/><circle cx="69" cy="49" r="4" fill="#9e360c"/><circle cx="82" cy="49" r="4" fill="#ffd273"/><circle cx="95" cy="49" r="4" fill="#106654"/><text x="182" y="85" fill="#15344b" font-size="20" text-anchor="middle">쿠폰 적용</text><text x="181" y="123" fill="#106654" font-size="33" text-anchor="middle">0 원</text><rect x="115" y="135" width="133" height="33" rx="5" fill="#cbd8dd"/><text x="180" y="158" fill="#15344b" font-size="18" text-anchor="middle">주문 불가</text><rect x="300" y="118" width="101" height="94" rx="7" fill="#ffd273"/><circle cx="300" cy="165" r="11" fill="#ffdebd"/><circle cx="401" cy="165" r="11" fill="#ffdebd"/><text x="350" y="173" fill="#15344b" font-size="24" text-anchor="middle">100%</text></svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>0원의 자리가 비었습니다</h2>
+      <p>요구사항은 0원 이상 주문 허용입니다. 1원과 음수만 확인한 테스트로는 0원을 거절하는 버그를 잡지 못합니다.</p>
+    </div>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="diagram" role="img" aria-label="음수와 양수만 시험해 영에 대한 검사가 빠진 수직선" viewBox="0 0 420 230"><rect x="0" y="0" width="420" height="230" rx="0" fill="#edf5f3"/><path d="M35 117H385 M370 104L385 117L370 130" stroke="#15344b" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="117" r="33" fill="#54d4b7"/><text x="80" y="125" fill="#15344b" font-size="24" text-anchor="middle">−1</text><text x="80" y="191" fill="#15344b" font-size="21" text-anchor="middle">거절</text><circle cx="206" cy="117" r="33" fill="#ffab75"/><text x="206" y="125" fill="#15344b" font-size="24" text-anchor="middle">0</text><text x="206" y="191" fill="#15344b" font-size="21" text-anchor="middle">누락</text><circle cx="332" cy="117" r="33" fill="#54d4b7"/><text x="332" y="125" fill="#15344b" font-size="24" text-anchor="middle">1</text><text x="332" y="191" fill="#15344b" font-size="21" text-anchor="middle">허용</text><text x="205" y="49" fill="#9e360c" font-size="19" text-anchor="middle">이 값은 확인했나요?</text><path d="M205 56V74" stroke="#9e360c" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p class="takeaway">숫자가 하나만 바뀌어도 결과가 달라지는 자리를 찾으세요.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>정상 1원</span><b>허용 확인</b></li>
+    <li><span>오류 −1원</span><b>거절 확인</b></li>
+    <li><span>경계 0원</span><b>검사 누락</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>값을 넣고 결과까지 비교합니다</h2>
+      <p>0원 결제 함수를 호출만 하면 조용히 실패해도 모릅니다. 무료 주문이 생성됐는지 비교하고, 코드를 고치기 전에 새 검사가 실패하는지도 보세요.</p>
+    </div>
+    <figure class="screen"><b>예시 기록</b><code>1원    test_ok
+−1원   test_negative
+<span>0원    연결된 검사 없음</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$test-gap 0원 이상을 허용하는 조건을 테스트의 실제 검증문에 연결하고 빠진 경계값의 입력과 기대 결과를 제안해 줘.</p>
+  </section>
+  <details>
+    <summary>이름이 test_zero인 함수가 있으면 끝인가요?</summary>
+    <p>실제로 0원을 넣었는지, 반환값이나 생성된 주문을 비교했는지 살펴보세요. 정적 분석은 검증문 위치를 찾는 데 도움을 줍니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="test-gap-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

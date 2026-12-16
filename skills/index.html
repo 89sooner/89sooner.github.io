@@ -70,10 +70,14 @@ kbd{border:1px solid var(--line);border-radius:.45rem;padding:.15rem .55rem;colo
 .filters [aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--active)}
 .filters [aria-pressed="true"] span{color:inherit}
 .shelfbar{gap:.5rem 1rem;flex-wrap:wrap;min-height:2.8rem;margin:0 0 .9rem}
-#dev-shelf{display:inline-flex;align-items:center;gap:.52rem;min-height:44px;padding:.55rem .95rem;color:var(--brand);border:1px solid var(--brand);border-radius:.9rem;font-size:.93rem;font-weight:750}
-#dev-shelf[aria-pressed="true"]{color:var(--active);background:var(--brand)}
-#dev-shelf:hover{box-shadow:0 0 0 2px var(--brand)}
-@media(max-width:480px){#dev-shelf{width:100%;justify-content:center}}
+.views{display:flex;align-items:center;gap:.28rem;padding:.22rem;border-radius:1rem;background:var(--shy)}
+.views button{border-radius:.8rem;padding:.4rem .9rem;color:var(--muted);font-size:.92rem;font-weight:700;letter-spacing:-.035em}
+.views button[aria-pressed="true"]{background:var(--brand);color:var(--active)}
+.views button:hover{box-shadow:inset 0 0 0 1px var(--brand)}
+@media(max-width:620px){
+  .views{width:100%}
+  .views button{padding:.3rem .1rem;font-size:.85rem;flex:auto}
+}
 h2{font-size:1.4rem}
 #result{margin-left:.33rem;color:var(--brand);font-weight:750;font-size:1.1rem}
 #reset{color:var(--brand);text-decoration:underline;text-underline-offset:.24em;font-weight:650}
@@ -81,7 +85,7 @@ h2{font-size:1.4rem}
 .card{display:flex;flex-direction:column;height:100%;border-radius:1.25rem;text-decoration:none;border:1px solid var(--line);background:var(--surface);overflow:hidden;box-shadow:0 3px 0 #132f2920}
 .jacket{display:none;background:var(--wash,#f8e9c9);aspect-ratio:1.85;position:relative;overflow:hidden}
 .jacket:has(img){display:block}
-.card[href$="-junior.html"] .jacket{aspect-ratio:400 / 244}
+.card[href$="-advanced.html"] .jacket,.card[href$="-junior.html"] .jacket{aspect-ratio:400 / 244}
 .jacket img{position:absolute;width:100%;height:100%;object-fit:contain}
 li:nth-child(6n+2){--wash:#f7dfd5}
 li:nth-child(6n+3){--wash:#dbece7}
@@ -100,16 +104,21 @@ li:nth-child(6n){--wash:#f1e7d7}
 .editions,.modes{display:flex;gap:.4rem;align-items:center}
 .editions{padding:0 1rem 1rem;border:1px solid var(--line);border-top:none;border-radius:0 0 1.25rem 1.25rem;background:var(--surface)}
 .editions a,.modes button{flex:1;display:flex;justify-content:center;align-items:center;min-height:44px;padding:.4rem .3rem;border-radius:.76rem;background:var(--shy);font-size:.91rem;font-weight:750;letter-spacing:-.04em;text-decoration:none}
-.editions a:last-child{flex:1.45;background:var(--hero);color:var(--brand)}
+.editions{gap:.25rem;padding:0 .65rem .75rem}
+.editions a{flex:1.45;font-size:clamp(.78rem,1.1vw,.9rem);padding:.35rem .08rem;line-height:1.35}
+.editions a:first-child{flex:1}
+.editions a[data-edition="junior"]{background:var(--hero);color:var(--brand)}
+.editions a[data-edition="advanced"]{background:var(--ink);color:var(--surface)}
+.editions a:hover,.editions a:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .editions a:hover,.editions a:focus-visible{background:var(--brand);color:var(--active)}
-.editions [aria-current="true"]{box-shadow:inset 0 0 0 2px var(--brand)}
+.editions [aria-current="true"]{box-shadow:inset 0 0 0 2px var(--surface),inset 0 0 0 4px var(--brand)}
 .tools .modes{padding:3px;gap:.25rem;border-radius:1rem;background:var(--shy)}
 .tools .modes button{border:0;padding:.4rem .78rem;border-radius:.85rem;font-size:.91rem}
 .tools .modes button[aria-pressed="true"]{background:var(--brand);color:var(--active)}
-@media(max-width:800px){
+@media(max-width:960px){
   .tools:has(.modes:not([hidden])){flex-wrap:wrap;row-gap:.4rem;padding-block:.45rem}
   .tools .modes{order:4;flex:0 0 100%}
-  .tools .modes button{min-height:44px}
+  .tools .modes button{min-height:44px;padding:.38rem .15rem;font-size:.86rem}
 }
 .empty{padding:3.5rem 1.5rem;background:var(--shy);border-radius:1.5rem;text-align:center}
 .empty p{margin:.6rem 0 1.25rem;color:var(--muted)}
@@ -187,7 +196,7 @@ iframe{width:100%;border:none;flex:1;min-height:0}
   .filters button{padding:.35rem .6rem}
 }
 @media print{
-  .themes,.filters,.field,#reset,.skip,.art,footer{display:none}
+  .themes,.filters,.views,.field,#reset,.skip,.art,footer{display:none}
   .hero{padding:0}
   .hero-copy{width:100%}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -303,10 +312,12 @@ iframe{width:100%;border:none;flex:1;min-height:0}
     <div class="shelfbar">
       <h2 id="heading" aria-live="polite" aria-atomic="true"><span id="scope">전체 그림책</span><span id="result"></span></h2>
       <button id="reset" type="button" hidden>초기화</button>
-      <button id="dev-shelf" type="button" aria-controls="shelf" aria-pressed="false" hidden>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 2 12l6 7M16 5l6 7-6 7M14 3l-4 18"/></svg>
-        초급 개발자판 모아보기
-      </button>
+      <div class="views" role="group" aria-label="버전별 모아보기" hidden>
+        <button type="button" data-view="" aria-pressed="true" aria-controls="shelf">내 선택</button>
+        <button type="button" data-view="eli5" aria-pressed="false" aria-controls="shelf">다섯 살</button>
+        <button type="button" data-view="junior" id="dev-shelf" aria-pressed="false" aria-controls="shelf">초급 개발자</button>
+        <button type="button" data-view="advanced" id="pro-shelf" aria-pressed="false" aria-controls="shelf">고급 개발자</button>
+      </div>
     </div>
     <ul id="shelf" class="grid" aria-labelledby="heading" tabindex="-1">
 <!-- cards:start -->
@@ -678,7 +689,7 @@ iframe{width:100%;border:none;flex:1;min-height:0}
     <a href="#title">맨 위로 ↑</a>
   </footer>
 </div>
-<dialog id="reader" aria-labelledby="current" data-editions="2" data-book-parts="1">
+<dialog id="reader" aria-labelledby="current" data-editions="3" data-book-parts="1">
   <div class="tools">
     <button type="button" id="back" autofocus>
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>목록
@@ -687,6 +698,7 @@ iframe{width:100%;border:none;flex:1;min-height:0}
     <div class="modes" role="group" aria-label="그림책 버전 선택" hidden>
       <button type="button" data-edition="eli5" aria-pressed="true">다섯 살</button>
       <button type="button" data-edition="junior" aria-pressed="false">초급 개발자</button>
+      <button type="button" data-edition="advanced" aria-pressed="false">고급 개발자</button>
     </div>
     <div class="turns">
       <button type="button" id="prev" aria-label="이전 그림책">
@@ -15183,33 +15195,39 @@ details{margin-top:.65rem}
     }
     const doc = new DOMParser().parseFromString(html, "text/html");
     const jacket = cover(doc);
-    const subject = id.startsWith("junior-") ? doc.querySelector(".case h2")?.textContent : null;
+    const subject = !id.startsWith("story-") ? doc.querySelector(".case h2")?.textContent : null;
     doc.querySelectorAll("style,svg,footer").forEach(el => el.remove());
     return {html, jacket, subject, title:doc.querySelector("h1").textContent, text:normalize(doc.body.textContent)};
   }
+  const versions = ["eli5", "junior", "advanced"];
   const books = [...document.querySelectorAll("[data-book]")].map(item => {
     const key = item.dataset.book;
     const eli5 = edition(item, "story-" + key);
     const junior = edition(item, "junior-" + key);
+    const advanced = edition(item, "advanced-" + key);
     const storage = "skills.library.edition." + key;
     let preferred = "eli5";
     try {
-      if (junior && localStorage.getItem(storage) === "junior") preferred = "junior";
+      const saved = localStorage.getItem(storage);
+      if ((saved === "junior" && junior) || (saved === "advanced" && advanced)) preferred = saved;
     } catch { /* No storage needed to read. */ }
     const question = item.querySelector(".question").textContent;
-    const book = {item, key, eli5, junior, storage, preferred, text:normalize(key + question), question};
+    const book = {item, key, eli5, junior, advanced, storage, preferred, text:normalize(key + question), question};
     for (const link of item.querySelectorAll("[data-edition]")) {
       link.title = book[link.dataset.edition].title;
     }
     return book;
   });
-  const juniorView = one("#dev-shelf");
-  const hasJuniors = books.some(book => book.junior);
-  let juniorOnly = hasJuniors && location.hash === "#junior";
-  if (hasJuniors) {
-    juniorView.hidden = false;
+  const views = [...document.querySelectorAll("[data-view]")];
+  const available = versions.filter(v => books.some(book => book[v]));
+  for (const b of views) b.hidden = !!b.dataset.view && !available.includes(b.dataset.view);
+  one(".views").hidden = available.length < 2;
+  if (available.includes("advanced")) {
+    one(".lead").textContent = "이야기로 시작해 실무 사례를 거쳐, 아키텍처와 코드까지 읽어 보세요.";
+  } else if (available.includes("junior")) {
     one(".lead").textContent = "다섯 살의 눈높이로 읽거나 초급 개발자의 첫 실무로 만나 보세요.";
   }
+  let view = available.find(v => location.hash === "#" + v) || "";
   let selected = filters[0];
   let visible = books;
   function showCover(book, version) {
@@ -15233,23 +15251,23 @@ details{margin-top:.65rem}
     }
   }
   function update() {
-    juniorView.setAttribute("aria-pressed", juniorOnly);
+    views.forEach(b => b.setAttribute("aria-pressed", b.dataset.view === view));
     const terms = query.value.trim().split(/\s+/).map(normalize).filter(Boolean);
     const shelf = selected.dataset.shelf;
     visible = books.filter(book => {
-      const {item, text, eli5, junior} = book;
-      const matches = part => part && terms.every(t => text.includes(t) || part.text.includes(t));
-      const simple = !juniorOnly && matches(eli5), dev = matches(junior);
-      const match = (!shelf || item.dataset.shelf === shelf) && (simple || dev);
+      const {item, text} = book;
+      const hits = (view ? [view] : versions).filter(v =>
+        book[v] && terms.every(t => text.includes(t) || book[v].text.includes(t)));
+      const match = (!shelf || item.dataset.shelf === shelf) && hits.length > 0;
       item.hidden = !match;
-      showCover(book, simple && dev ? book.preferred : dev ? "junior" : "eli5");
+      showCover(book, hits.includes(book.preferred) ? book.preferred : hits[0] || book.preferred);
       return match;
     });
     filters.forEach(el => el.setAttribute("aria-pressed", el === selected));
-    one("#scope").textContent = terms.length ? "검색 결과" : shelf ? selected.firstChild.textContent.trim() : juniorOnly ? "초급 개발자판" : "전체 그림책";
+    one("#scope").textContent = terms.length ? "검색 결과" : shelf ? selected.firstChild.textContent.trim() : view ? {eli5:"다섯 살판", junior:"초급 개발자판", advanced:"고급 개발자판"}[view] : "전체 그림책";
     one("#result").textContent = visible.length + "권";
     one(".empty").hidden = visible.length > 0;
-    one("#reset").hidden = !shelf && !query.value && !juniorOnly;
+    one("#reset").hidden = !shelf && !query.value && !view;
     one("#clear").hidden = !query.value;
     one("kbd").hidden = !!query.value;
   }
@@ -15261,16 +15279,16 @@ details{margin-top:.65rem}
     query.focus();
   }
   one("#clear").onclick = clearText;
-  function setJuniorView(value) {
-    juniorOnly = value;
-    try { history.replaceState(null, "", value ? "#junior" : location.href.split("#")[0]); }
+  function setView(value) {
+    view = value;
+    try { history.replaceState(null, "", value ? "#" + value : location.href.split("#")[0]); }
     catch { /* Filtering also works in a downloaded copy. */ }
     update();
   }
-  juniorView.onclick = () => setJuniorView(!juniorOnly);
+  views.forEach(b => b.onclick = () => setView(view === b.dataset.view ? "" : b.dataset.view));
   one("#reset").onclick = one(".reset").onclick = () => {
     selected = filters[0];
-    if (juniorOnly) setJuniorView(false);
+    if (view) setView("");
     clearText();
   };
   document.addEventListener("keydown", e => {
@@ -15292,7 +15310,7 @@ details{margin-top:.65rem}
   function read(book, requested = active, remember = false) {
     sequence = visible.includes(book) ? visible : books;
     index = sequence.indexOf(book);
-    active = requested === "junior" && book.junior ? "junior" : "eli5";
+    active = versions.includes(requested) && book[requested] ? requested : "eli5";
     const {title, html} = book[active];
     if (remember) {
       book.preferred = active;
@@ -15301,6 +15319,7 @@ details{margin-top:.65rem}
     }
     picker.hidden = !book.junior;
     for (const button of picker.querySelectorAll("button")) {
+      button.hidden = !book[button.dataset.edition];
       button.setAttribute("aria-pressed", button.dataset.edition === active);
     }
     one("#current").textContent = title;
@@ -15331,9 +15350,26 @@ details{margin-top:.65rem}
     const doc = frame.contentDocument;
     if (!doc || !dialog.open) return;
     doc.addEventListener("keydown", e => { if (e.key === "Escape") dialog.close(); });
+    const code = doc.querySelector("pre > code.language-python");
+    if (code && active === "advanced") {
+      const copy = doc.createElement("button");
+      copy.type = "button";
+      copy.textContent = "코드 복사";
+      copy.setAttribute("aria-live", "polite");
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          copy.textContent = "복사 완료";
+        } catch {
+          doc.getSelection().selectAllChildren(code);
+          copy.textContent = "선택됨 · 직접 복사";
+        }
+      };
+      doc.querySelector(".source")?.append(copy);
+    }
     for (const anchor of doc.querySelectorAll("a[href]")) {
       const href = anchor.getAttribute("href");
-      const edition = href.endsWith("-junior.html") ? "junior" : "eli5";
+      const edition = versions.find(v => href.endsWith("-" + v + ".html"));
       const related = books.find(b => b.key + "-" + edition + ".html" === href && b[edition]);
       if (href.startsWith("#")) {
         anchor.onclick = e => {
@@ -15356,8 +15392,9 @@ details{margin-top:.65rem}
     frame.removeAttribute("srcdoc");
     opener?.focus({preventScroll:true});
   };
-  const direct = location.hash.startsWith("#junior-") ? "junior" : "eli5";
-  const linked = books.find(b => b[direct] && (direct === "junior" ? "#junior-" + b.key : "#" + b.item.id) === location.hash);
+  const direct = versions.find(v => location.hash.startsWith("#" + v + "-")) || "eli5";
+  const prefix = direct === "eli5" ? "#book-" : "#" + direct + "-";
+  const linked = books.find(b => b[direct] && prefix + b.key === location.hash);
   if (linked && dialog.showModal) {
     opener = linked.item.querySelector("a");
     opener.scrollIntoView({block:"center"});

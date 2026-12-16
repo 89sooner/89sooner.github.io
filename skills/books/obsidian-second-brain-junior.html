@@ -8,12 +8,11 @@
 *{box-sizing:border-box}
 :root{
  color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
- --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;--pencil:#f8c959;--on-pencil:#152d37;--stamp:#b7453e;--robo-a:#f48d52;--robo-b:#57c5b4;--sky:#84c0f4;
- --peach:#ffb888;--mint:#70ceb5;--gold:#ffcc58;--lilac:#bba4f4;--blue:#83b9f6;--pink:#ff9191;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
  --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
 }
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
 body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
 h1,h2,figure,p,ol{margin:0}
@@ -29,24 +28,18 @@ h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
 .tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
 .pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
 .pic svg{display:block;width:100%;height:auto}
-svg text{font-family:var(--display); fill:var(--ink)}
-.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
-.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
-.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
-.dash{stroke-dasharray:7 7}
-.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
-.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
-.f-c{fill:var(--c,var(--robo-a))}
-.s-line{fill:none; stroke:var(--line); stroke-width:2}
-.s-stamp{fill:none; stroke:var(--stamp)}
-.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
-.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
-.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
-
-.f-ra{fill:var(--robo-a)}.f-rb,.f-go,.f-b{fill:var(--robo-b)}.f-rim{fill:var(--rim,var(--sky))}.f-onp{fill:var(--on-pencil)}
-.s-panel{fill:none;stroke:var(--panel);stroke-width:3;stroke-linecap:round}.w7{stroke-width:7}
-.xmark,.route{fill:none;stroke:var(--stamp);stroke-width:4;stroke-linecap:round}.route{stroke-width:3;stroke-dasharray:5 6}
-.case>div{grid-column:2;grid-row:1}.case figure{grid-column:1;grid-row:1}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
 .flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
 .flow li:last-child{background:var(--soft);border-color:var(--brand)}
@@ -86,58 +79,6 @@ footer a{display:inline-block;padding:.55rem 0}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="robo-core" viewBox="0 0 120 160">
-      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
-      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
-      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
-      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
-      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
-      <circle class="f-ink" cx="48" cy="58" r="5"/>
-      <circle class="f-ink" cx="72" cy="58" r="5"/>
-      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
-      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
-      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
-      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
-      <circle class="o f-panel" cx="60" cy="120" r="9"/>
-    </symbol>
-    <symbol id="robo" viewBox="0 0 120 160">
-      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
-      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
-      <use href="#robo-core" width="120" height="160"/>
-    </symbol>
-    <symbol id="robo-b" viewBox="0 0 120 160">
-      <use href="#robo" width="120" height="160"/>
-      <circle class="o f-none" cx="48" cy="58" r="10"/>
-      <circle class="o f-none" cx="72" cy="58" r="10"/>
-      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
-    </symbol>
-    <symbol id="chest" viewBox="0 0 160 156">
-      <rect class="o f-ink" x="14" y="138" width="12" height="14" rx="3"/>
-      <rect class="o f-ink" x="134" y="138" width="12" height="14" rx="3"/>
-      <rect class="o f-sky" x="4" y="4" width="152" height="136" rx="8"/>
-      <rect class="o f-panel" x="12" y="12" width="66" height="36" rx="5"/>
-      <rect class="o f-panel" x="82" y="12" width="66" height="36" rx="5"/>
-      <rect class="o f-panel" x="12" y="54" width="66" height="36" rx="5"/>
-      <rect class="o f-panel" x="82" y="54" width="66" height="36" rx="5"/>
-      <rect class="o f-panel" x="12" y="96" width="66" height="36" rx="5"/>
-      <rect class="o f-panel" x="82" y="96" width="66" height="36" rx="5"/>
-      <rect class="f-pencil" x="27" y="18" width="36" height="9" rx="3"/>
-      <rect class="f-pencil" x="97" y="18" width="36" height="9" rx="3"/>
-      <rect class="f-pencil" x="27" y="60" width="36" height="9" rx="3"/>
-      <rect class="f-pencil" x="97" y="60" width="36" height="9" rx="3"/>
-      <rect class="f-pencil" x="27" y="102" width="36" height="9" rx="3"/>
-      <rect class="f-pencil" x="97" y="102" width="36" height="9" rx="3"/>
-      <circle class="f-ink" cx="45" cy="38" r="4"/>
-      <circle class="f-ink" cx="115" cy="38" r="4"/>
-      <circle class="f-ink" cx="45" cy="80" r="4"/>
-      <circle class="f-ink" cx="115" cy="80" r="4"/>
-      <circle class="f-ink" cx="45" cy="122" r="4"/>
-      <circle class="f-ink" cx="115" cy="122" r="4"/>
-    </symbol>
-  </defs>
-</svg>
 <main>
   <div class="shelf"><b>초급 개발자판 · 협업과 기억</b><code>obsidian-second-brain</code></div>
   <header class="cover">
@@ -146,60 +87,20 @@ footer a{display:inline-block;padding:.55rem 0}
       <h1>회의 노트 세 곳에서 결정 하나 찾기</h1>
       <p>예준은 출시 날짜를 확인하려고 노트 앱을 열었습니다. 두 메모에는 금요일, 한 메모에는 월요일이라고 적혀 있습니다. 어느 문장이 최종 결정일까요?</p>
     </div>
-    <figure class="pic"><svg viewBox="0 0 600 290" role="img" aria-label="뚝딱이가 뒤죽박죽인 큰 상자 옆에서 내 쪽지 어디 갔지 하고 묻고, 꼼꼼이가 가지런한 서랍장 옆에서 서랍 열면 있어 하고 말해요.">
-        <rect class="f-line" x="0" y="249" width="600" height="41"/>
-        <path class="o f-panel" d="M35 14 H205 a25 25 0 0 1 0 50 H88 L74 84 L62 64 H35 a25 25 0 0 1 0 -50 Z"/>
-        <text x="120" y="47" text-anchor="middle" font-size="21">내 쪽지 어디 갔지?</text>
-        <path class="o f-panel" d="M405 14 H565 a25 25 0 0 1 0 50 H542 L528 84 L516 64 H405 a25 25 0 0 1 0 -50 Z"/>
-        <text x="485" y="47" text-anchor="middle" font-size="22">서랍 열면 있어!</text>
-        <use href="#robo" x="14" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
-        <g transform="rotate(-12 180 160)">
-          <rect class="o f-panel" x="162" y="134" width="36" height="52" rx="3"/>
-          <line class="s-line" x1="169" y1="148" x2="191" y2="148"/>
-          <line class="s-line" x1="169" y1="158" x2="185" y2="158"/>
-        </g>
-        <circle class="o f-stamp" cx="212" cy="164" r="15"/>
-        <g transform="rotate(10 240 158)">
-          <rect class="o f-panel" x="224" y="130" width="32" height="54" rx="3"/>
-          <circle class="o f-pencil" cx="240" cy="148" r="7"/>
-        </g>
-        <polygon class="o f-line" points="148,180 126,164 136,152 158,168"/>
-        <polygon class="o f-line" points="258,180 280,164 270,152 248,168"/>
-        <rect class="o f-line" x="148" y="180" width="110" height="70"/>
-        <use href="#chest" x="296" y="98" width="160" height="156"/>
-        <use href="#robo-b" x="468" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
-        <text x="74" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
-        <text x="203" y="277" text-anchor="middle" font-size="21">큰 상자</text>
-        <text x="376" y="277" text-anchor="middle" font-size="21">서랍장</text>
-        <text x="528" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
-      </svg></figure>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="서로 다른 출시일이 적힌 제안 메모와 승인 메모가 연결되어 있습니다." viewBox="0 0 400 244"><g class="wash-rose"><rect x="0" y="0" width="400" height="244" rx="0" fill="var(--wash)"/><ellipse cx="201" cy="212" rx="154" ry="13" fill="var(--shade)"/><g transform="translate(29 69) scale(0.7)"><path d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14Z" fill="var(--y)" stroke="var(--i)" stroke-width="2"/></g><g transform="translate(368 182) scale(0.85)"><path d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14Z" fill="var(--p)" stroke="var(--i)" stroke-width="2"/></g><circle cx="349" cy="26" r="4" fill="var(--i)"/><circle cx="49" cy="193" r="4" fill="var(--i)"/><g transform="translate(42 54) rotate(-7)"><rect x="5" y="6" width="138" height="137" rx="5" fill="var(--i)"/><rect x="0" y="0" width="138" height="137" rx="5" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/><rect x="36" y="-8" width="59" height="18" rx="2" fill="var(--p)" stroke="var(--i)" stroke-width="1.5"/><text x="70" y="53" font-size="19" fill="var(--k)" text-anchor="middle">출시 제안</text><text x="70" y="100" font-size="26" fill="var(--k)" text-anchor="middle">금요일</text></g><g transform="translate(222 39) rotate(7)"><rect x="5" y="6" width="138" height="138" rx="5" fill="var(--i)"/><rect x="0" y="0" width="138" height="138" rx="5" fill="var(--m)" stroke="var(--i)" stroke-width="2.5"/><rect x="38" y="-8" width="62" height="18" rx="2" fill="var(--p)" stroke="var(--i)" stroke-width="1.5"/><text x="68" y="54" font-size="19" fill="var(--k)" text-anchor="middle">출시 승인</text><text x="69" y="100" font-size="26" fill="var(--k)" text-anchor="middle">월요일</text></g><path d="M158 176Q191 226 242 181M222 177l21 3 -4 20" fill="none" stroke="var(--i)" stroke-width="4"/><circle cx="339" cy="176" r="19" fill="var(--y)" stroke="var(--i)" stroke-width="2"/><g transform="translate(339 176) scale(1.27)"><path d="M-7 0l5 5 9-10" fill="none" stroke="var(--k)" stroke-width="3.5"/></g></g></svg>
+    </figure>
   </header>
   <section class="case">
     <div>
-      <span class="tag">02　개념을 그림으로</span>
-      <h2>한 상자에 모아도 출처는 따로</h2>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>제안과 승인의 출처를 따라가기</h2>
       <p>원본 회의록은 그대로 둡니다. 새 자료를 지식 노트에 반영하는 일과 이미 정리한 노트에 질문하는 일을 구분합니다. 결론 옆에는 출처와 결정된 날짜를 연결합니다.</p>
     </div>
-    <figure class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="뚝딱이 옆 큰 상자로 쪽지, 그림, 이야기가 떨어져 들어가요.">
-          <rect class="f-line" x="0" y="281" width="480" height="19"/>
-          <use href="#robo" x="24" y="124" width="120" height="160" style="--c:var(--robo-a)"/>
-          <path class="o f-none" d="M252 76 v-14 M238 80 v-10 M266 80 v-10"/>
-          <g transform="rotate(-10 252 118)">
-            <rect class="o f-panel" x="220" y="94" width="64" height="48" rx="4"/>
-            <text x="252" y="125" text-anchor="middle" font-size="19">쪽지</text>
-          </g>
-          <path class="o f-none" d="M337 44 v-14 M323 46 v-10 M351 46 v-10"/>
-          <rect class="o f-panel" x="304" y="58" width="66" height="54" rx="4"/>
-          <circle class="o w2 f-pencil" cx="322" cy="76" r="8"/>
-          <path class="o w2 f-sky" d="M306 110 L326 88 L342 102 L354 92 L368 108 V110 Z"/>
-          <path class="o f-none" d="M425 90 v-14 M411 92 v-10 M439 92 v-10"/>
-          <path class="o f-panel" d="M405 104 H445 a21 21 0 0 1 0 42 H424 L414 160 L408 146 H405 a21 21 0 0 1 0 -42 Z"/>
-          <text x="425" y="131" text-anchor="middle" font-size="18">이야기</text>
-          <polygon class="o f-line" points="216,196 190,176 202,162 228,182"/>
-          <polygon class="o f-line" points="424,196 450,176 438,162 412,182"/>
-          <rect class="o f-line" x="216" y="196" width="208" height="84"/>
-          <text x="320" y="248" text-anchor="middle" font-size="24">큰 상자</text>
-        </svg></figure>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="diagram" role="img" aria-label="월요일에 금요일 출시를 제안했고 수요일에 같은 제안을 다시 인용했습니다. 목요일에 다음 주 월요일 출시를 승인했습니다." viewBox="0 0 400 244"><rect x="1" y="1" width="398" height="242" rx="19" fill="var(--p)" stroke="var(--line)" stroke-width="2"/><text x="21" y="33" font-size="19" fill="var(--i)" text-anchor="start">세 개의 노트와 한 번의 승인</text><path d="M22 47H378" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M48 80V205" fill="none" stroke="var(--i)" stroke-width="2" stroke-dasharray="5 6"/><circle cx="48" cy="82" r="19" fill="var(--b)" stroke="var(--i)" stroke-width="2.5"/><text x="48" y="88" font-size="17" fill="var(--k)" text-anchor="middle">월</text><text x="86" y="88" font-size="18" fill="var(--i)" text-anchor="start">제안</text><path d="M157 82L193 82" fill="none" stroke="var(--i)" stroke-width="2.8"/><g transform="translate(193 82)"><path d="M-9 -5L0 0L-9 5" fill="none" stroke="var(--i)" stroke-width="2.8"/></g><rect x="203" y="63" width="169" height="38" rx="9" fill="var(--p)" stroke="var(--i)" stroke-width="2"/><text x="287.5" y="87.95" font-size="17" fill="var(--i)" text-anchor="middle">이번 주 금요일</text><circle cx="48" cy="140" r="19" fill="var(--l)" stroke="var(--i)" stroke-width="2.5"/><text x="48" y="146" font-size="17" fill="var(--k)" text-anchor="middle">수</text><text x="86" y="146" font-size="18" fill="var(--i)" text-anchor="start">재인용</text><path d="M157 140L193 140" fill="none" stroke="var(--i)" stroke-width="2.8"/><g transform="translate(193 140)"><path d="M-9 -5L0 0L-9 5" fill="none" stroke="var(--i)" stroke-width="2.8"/></g><rect x="203" y="121" width="169" height="38" rx="9" fill="var(--p)" stroke="var(--i)" stroke-width="2"/><text x="287.5" y="145.95" font-size="17" fill="var(--i)" text-anchor="middle">같은 제안</text><circle cx="48" cy="198" r="19" fill="var(--m)" stroke="var(--i)" stroke-width="2.5"/><text x="48" y="204" font-size="17" fill="var(--k)" text-anchor="middle">목</text><text x="86" y="204" font-size="18" fill="var(--i)" text-anchor="start">승인</text><path d="M157 198L193 198" fill="none" stroke="var(--i)" stroke-width="2.8"/><g transform="translate(193 198)"><path d="M-9 -5L0 0L-9 5" fill="none" stroke="var(--i)" stroke-width="2.8"/></g><rect x="203" y="179" width="169" height="38" rx="9" fill="var(--m)" stroke="var(--i)" stroke-width="2"/><text x="287.5" y="203.95" font-size="17" fill="var(--k)" text-anchor="middle">다음 주 월요일</text></svg>
+      <p class="takeaway">금요일을 적은 노트 두 개의 출처는 하나입니다. 확정된 날짜는 목요일의 승인 기록으로 확인합니다.</p>
+    </figure>
   </section>
   <ol class="flow" aria-label="세 장면으로 따라가기">
     <li><span>원본</span><b>회의록 3개</b></li>

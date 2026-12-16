@@ -8,12 +8,11 @@
 *{box-sizing:border-box}
 :root{
  color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
- --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;--pencil:#f8c959;--on-pencil:#152d37;--stamp:#b7453e;--robo-a:#f48d52;--robo-b:#57c5b4;--sky:#84c0f4;
- --peach:#ffb888;--mint:#70ceb5;--gold:#ffcc58;--lilac:#bba4f4;--blue:#83b9f6;--pink:#ff9191;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
  --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
 }
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
 body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
 h1,h2,figure,p,ol{margin:0}
@@ -29,24 +28,18 @@ h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
 .tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
 .pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
 .pic svg{display:block;width:100%;height:auto}
-svg text{font-family:var(--display); fill:var(--ink)}
-.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
-.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
-.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
-.dash{stroke-dasharray:7 7}
-.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
-.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
-.f-c{fill:var(--c,var(--robo-a))}
-.s-line{fill:none; stroke:var(--line); stroke-width:2}
-.s-stamp{fill:none; stroke:var(--stamp)}
-.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
-.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
-.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
-
-.f-ra{fill:var(--robo-a)}.f-rb,.f-go,.f-b{fill:var(--robo-b)}.f-rim{fill:var(--rim,var(--sky))}.f-onp{fill:var(--on-pencil)}
-.s-panel{fill:none;stroke:var(--panel);stroke-width:3;stroke-linecap:round}.w7{stroke-width:7}
-.xmark,.route{fill:none;stroke:var(--stamp);stroke-width:4;stroke-linecap:round}.route{stroke-width:3;stroke-dasharray:5 6}
-.case>div{grid-column:2;grid-row:1}.case figure{grid-column:1;grid-row:1}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
 .flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
 .flow li:last-child{background:var(--soft);border-color:var(--brand)}
@@ -86,29 +79,6 @@ footer a{display:inline-block;padding:.55rem 0}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="robo-core" viewBox="0 0 120 160">
-      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
-      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
-      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
-      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
-      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
-      <circle class="f-ink" cx="48" cy="58" r="5"/>
-      <circle class="f-ink" cx="72" cy="58" r="5"/>
-      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
-      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
-      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
-      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
-      <circle class="o f-panel" cx="60" cy="120" r="9"/>
-    </symbol>
-    <symbol id="robo" viewBox="0 0 120 160">
-      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
-      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
-      <use href="#robo-core" width="120" height="160"/>
-    </symbol>
-  </defs>
-</svg>
 <main>
   <div class="shelf"><b>초급 개발자판 · 입문과 문제 해결</b><code>like-astra6</code></div>
   <header class="cover">
@@ -117,69 +87,20 @@ footer a{display:inline-block;padding:.55rem 0}
       <h1>지금 인덱스를 만들까, 캐시를 둘까?</h1>
       <p>상품 목록이 느리다는 문의가 왔습니다. 재현은 검색을 돕는 데이터베이스 색인과 이전 결과를 잠시 재사용하는 캐시 사이에서 고민합니다.</p>
     </div>
-    <figure class="pic"><svg viewBox="0 0 600 290" role="img" aria-label="뚝딱이가 바구니를 들고 혼자 다녀올게 하고 말해요. 꼼꼼이는 집 옆에서 손을 흔들며 난 집에 있을게 하고 말해요.">
-        <rect class="f-line" x="0" y="249" width="600" height="41"/>
-        <path class="o f-panel" d="M45 14 H215 a25 25 0 0 1 0 50 H142 L128 84 L116 64 H45 a25 25 0 0 1 0 -50 Z"/>
-        <text x="130" y="47" text-anchor="middle" font-size="23">혼자 다녀올게!</text>
-        <path class="o f-panel" d="M385 14 H555 a25 25 0 0 1 0 50 H484 L472 84 L458 64 H385 a25 25 0 0 1 0 -50 Z"/>
-        <text x="470" y="47" text-anchor="middle" font-size="23">난 집에 있을게!</text>
-        <rect class="o f-panel" x="252" y="150" width="96" height="99"/>
-        <polygon class="o f-stamp" points="238,150 300,100 362,150"/>
-        <rect class="o f-sky" x="264" y="166" width="20" height="20" rx="4"/>
-        <rect class="o f-sky" x="316" y="166" width="20" height="20" rx="4"/>
-        <path class="o f-pencil" d="M286 249 V214 a14 14 0 0 1 28 0 V249 Z"/>
-        <g style="--c:var(--robo-a)">
-          <rect class="o f-c" x="86" y="192" width="14" height="36" rx="7"/>
-          <line class="arm-out" x1="160" y1="200" x2="198" y2="190"/>
-          <line class="arm-in" x1="160" y1="200" x2="198" y2="190"/>
-          <use href="#robo-core" x="70" y="92" width="120" height="160"/>
-        </g>
-        <path class="o f-none" d="M182 208 Q200 164 218 208"/>
-        <path class="o f-pencil" d="M178 208 H222 L216 240 H184 Z"/>
-        <line class="s-onp" x1="183" y1="224" x2="217" y2="224"/>
-        <g style="--c:var(--robo-b)">
-          <rect class="o f-c" x="500" y="192" width="14" height="36" rx="7"/>
-          <line class="arm-out" x1="440" y1="200" x2="410" y2="144"/>
-          <line class="arm-in" x1="440" y1="200" x2="410" y2="144"/>
-          <use href="#robo-core" x="410" y="92" width="120" height="160"/>
-          <circle class="o f-none" cx="458" cy="150" r="10"/>
-          <circle class="o f-none" cx="482" cy="150" r="10"/>
-          <line class="o f-none" x1="468" y1="150" x2="472" y2="150"/>
-        </g>
-        <text x="130" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
-        <text x="300" y="277" text-anchor="middle" font-size="21">집</text>
-        <text x="470" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
-      </svg></figure>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="데이터베이스 색인과 빠른 캐시를 나타낸 저울. 속도와 최신성이 함께 결정에 영향을 줍니다." viewBox="0 0 400 244"><g class="wash-sand"><rect x="0" y="0" width="400" height="244" rx="0" fill="var(--wash)"/><ellipse cx="201" cy="212" rx="154" ry="13" fill="var(--shade)"/><g transform="translate(29 69) scale(0.7)"><path d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14Z" fill="var(--y)" stroke="var(--i)" stroke-width="2"/></g><g transform="translate(368 182) scale(0.85)"><path d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14Z" fill="var(--p)" stroke="var(--i)" stroke-width="2"/></g><circle cx="349" cy="26" r="4" fill="var(--i)"/><circle cx="49" cy="193" r="4" fill="var(--i)"/><path d="M53 182H353M202 77V184" fill="none" stroke="var(--i)" stroke-width="7"/><path d="M154 202L199 102L247 202Z" fill="var(--b)" stroke="var(--i)" stroke-width="2.5"/><rect x="129" y="199" width="143" height="13" rx="7" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><path d="M76 82L320 46" fill="none" stroke="var(--i)" stroke-width="6"/><circle cx="200" cy="64" r="10" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/><path d="M85 81L42 158H129ZM313 47L269 135H357Z" fill="none" stroke="var(--i)" stroke-width="2"/><g transform="translate(58 110) scale(0.56)"><path d="M0 0v21a47 13 0 0 0 94 0v-21Z" fill="var(--m)" stroke="var(--i)" stroke-width="2.5"/><ellipse cx="47" cy="0" rx="47" ry="13" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><circle cx="76" cy="20" r="3" fill="var(--k)"/><path d="M0 21v21a47 13 0 0 0 94 0v-21Z" fill="var(--m)" stroke="var(--i)" stroke-width="2.5"/><ellipse cx="47" cy="21" rx="47" ry="13" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><circle cx="76" cy="41" r="3" fill="var(--k)"/><path d="M0 42v21a47 13 0 0 0 94 0v-21Z" fill="var(--m)" stroke="var(--i)" stroke-width="2.5"/><ellipse cx="47" cy="42" rx="47" ry="13" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><circle cx="76" cy="62" r="3" fill="var(--k)"/></g><g transform="translate(313 105) scale(0.67)"><rect x="-9" y="-50" width="18" height="16" rx="4" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/><circle cx="0" cy="0" r="39" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/><circle cx="0" cy="0" r="31" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><path d="M0 -24v4M24 0h-4M0 24v-4M-24 0h4" fill="none" stroke="var(--i)" stroke-width="2.5"/><path d="M0 -14V0L12 8" fill="none" stroke="var(--i)" stroke-width="4"/><circle cx="0" cy="0" r="3" fill="var(--i)"/></g><path d="M34 156Q85 220 137 156ZM261 133Q313 198 364 133Z" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><rect x="119" y="16" width="119" height="33" rx="16" fill="var(--p)"/><text x="178.5" y="38.1" font-size="16" fill="var(--i)" text-anchor="middle">속도와 최신성</text></g></svg>
+    </figure>
   </header>
   <section class="case">
     <div>
-      <span class="tag">02　개념을 그림으로</span>
-      <h2>갈림길에서 먼저 따질 조건</h2>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>두 기준으로 후보를 거르기</h2>
       <p>같은 상품 수와 같은 요청 묶음으로 비교합니다. 팀이 약속한 기준은 느린 쪽 5%의 경계인 p95가 200ms 이내이고, 바뀐 가격이 2초 안에 보여야 한다는 것입니다.</p>
     </div>
-    <figure class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="작은 지도예요. 집에서 갈림길까지는 진한 선, 가게까지는 점선으로 그려져 있고, 다른 쪽 길 끝에는 물음표가 있어요. 아래에 가 본 길, 짐작한 길, 모르는 곳이라고 적혀 있어요.">
-          <rect class="o f-panel" x="24" y="20" width="432" height="260" rx="12"/>
-          <rect class="o f-pencil" x="58" y="140" width="40" height="34"/>
-          <polygon class="o f-stamp" points="50,140 78,114 106,140"/>
-          <text x="78" y="200" text-anchor="middle" font-size="19">집</text>
-          <path class="o w5 f-none" d="M108 160 C150 160 176 138 226 138"/>
-          <path class="o w5 f-none dots" d="M226 138 C272 138 292 84 344 84"/>
-          <path class="o w5 f-none dots" d="M226 138 C272 138 296 186 344 190"/>
-          <rect class="o f-sky" x="356" y="72" width="64" height="40"/>
-          <path class="o f-stamp" d="M350 72 H426 L418 54 H358 Z"/>
-          <rect class="o f-panel" x="380" y="88" width="16" height="24"/>
-          <text x="388" y="44" text-anchor="middle" font-size="19">가게</text>
-          <circle class="o f-pencil" cx="372" cy="190" r="20"/>
-          <text class="t-onp" x="372" y="200" text-anchor="middle" font-size="28">?</text>
-          <line class="s-line" x1="40" y1="224" x2="440" y2="224"/>
-          <line class="o w5" x1="48" y1="252" x2="78" y2="252"/>
-          <text x="88" y="258" font-size="18">가 본 길</text>
-          <line class="o w5 dots" x1="178" y1="252" x2="212" y2="252"/>
-          <text x="222" y="258" font-size="18">짐작한 길</text>
-          <circle class="o f-pencil" cx="336" cy="252" r="12"/>
-          <text class="t-onp" x="336" y="258" text-anchor="middle" font-size="18">?</text>
-          <text x="356" y="258" font-size="18">모르는 곳</text>
-        </svg></figure>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="diagram" role="img" aria-label="색인은 180밀리초와 지연 0초로 모두 통과합니다. 캐시는 90밀리초지만 반영에 30초가 걸립니다." viewBox="0 0 400 244"><rect x="1" y="1" width="398" height="242" rx="19" fill="var(--p)" stroke="var(--line)" stroke-width="2"/><text x="21" y="33" font-size="19" fill="var(--i)" text-anchor="start">두 조건을 모두 통과하는 후보</text><path d="M22 47H378" fill="none" stroke="var(--line)" stroke-width="2"/><text x="182" y="78" font-size="16" fill="var(--i)" text-anchor="middle">p95 ≤ 200ms</text><text x="314" y="78" font-size="16" fill="var(--i)" text-anchor="middle">지연 ≤ 2초</text><text x="22" y="122" font-size="17" fill="var(--i)" text-anchor="start">색인</text><text x="22" y="175" font-size="17" fill="var(--i)" text-anchor="start">캐시</text><rect x="111" y="95" width="139" height="39" rx="9" fill="var(--m)" stroke="var(--i)" stroke-width="2"/><text x="180.5" y="120.8" font-size="18" fill="var(--k)" text-anchor="middle">✓ 180ms</text><rect x="260" y="95" width="116" height="39" rx="9" fill="var(--m)" stroke="var(--i)" stroke-width="2"/><text x="318.0" y="120.8" font-size="18" fill="var(--k)" text-anchor="middle">✓ 0초</text><rect x="111" y="148" width="139" height="39" rx="9" fill="var(--m)" stroke="var(--i)" stroke-width="2"/><text x="180.5" y="173.8" font-size="18" fill="var(--k)" text-anchor="middle">✓ 90ms</text><rect x="260" y="148" width="116" height="39" rx="9" fill="var(--r)" stroke="var(--i)" stroke-width="2"/><text x="318.0" y="173.8" font-size="18" fill="var(--k)" text-anchor="middle">× 30초</text><text x="22" y="218" font-size="17" fill="var(--accent)" text-anchor="start">캐시의 가격 반영이 28초 늦습니다.</text></svg>
+      <p class="takeaway">캐시가 90ms 빠르더라도 가격 반영 기준을 28초 넘깁니다.</p>
+    </figure>
   </section>
   <ol class="flow" aria-label="세 장면으로 따라가기">
     <li><span>기준</span><b>속도와 최신성</b></li>

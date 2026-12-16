@@ -8,12 +8,11 @@
 *{box-sizing:border-box}
 :root{
  color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
- --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;--pencil:#f8c959;--on-pencil:#152d37;--stamp:#b7453e;--robo-a:#f48d52;--robo-b:#57c5b4;--sky:#84c0f4;
- --peach:#ffb888;--mint:#70ceb5;--gold:#ffcc58;--lilac:#bba4f4;--blue:#83b9f6;--pink:#ff9191;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
  --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
 }
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
 body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
 h1,h2,figure,p,ol{margin:0}
@@ -29,24 +28,18 @@ h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
 .tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
 .pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
 .pic svg{display:block;width:100%;height:auto}
-svg text{font-family:var(--display); fill:var(--ink)}
-.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
-.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
-.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
-.dash{stroke-dasharray:7 7}
-.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
-.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
-.f-c{fill:var(--c,var(--robo-a))}
-.s-line{fill:none; stroke:var(--line); stroke-width:2}
-.s-stamp{fill:none; stroke:var(--stamp)}
-.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
-.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
-.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
-
-.f-ra{fill:var(--robo-a)}.f-rb,.f-go,.f-b{fill:var(--robo-b)}.f-rim{fill:var(--rim,var(--sky))}.f-onp{fill:var(--on-pencil)}
-.s-panel{fill:none;stroke:var(--panel);stroke-width:3;stroke-linecap:round}.w7{stroke-width:7}
-.xmark,.route{fill:none;stroke:var(--stamp);stroke-width:4;stroke-linecap:round}.route{stroke-width:3;stroke-dasharray:5 6}
-.case>div{grid-column:2;grid-row:1}.case figure{grid-column:1;grid-row:1}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
 .flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
 .flow li:last-child{background:var(--soft);border-color:var(--brand)}
@@ -86,45 +79,6 @@ footer a{display:inline-block;padding:.55rem 0}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="robo-core" viewBox="0 0 120 160">
-      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
-      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
-      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
-      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
-      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
-      <circle class="f-ink" cx="48" cy="58" r="5"/>
-      <circle class="f-ink" cx="72" cy="58" r="5"/>
-      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
-      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
-      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
-      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
-      <circle class="o f-panel" cx="60" cy="120" r="9"/>
-    </symbol>
-    <symbol id="robo" viewBox="0 0 120 160">
-      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
-      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
-      <use href="#robo-core" width="120" height="160"/>
-    </symbol>
-    <symbol id="robo-b" viewBox="0 0 120 160">
-      <use href="#robo" width="120" height="160"/>
-      <circle class="o f-none" cx="48" cy="58" r="10"/>
-      <circle class="o f-none" cx="72" cy="58" r="10"/>
-      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
-    </symbol>
-    <symbol id="castle" viewBox="0 0 200 190">
-      <rect class="o f-pencil" x="20" y="52" width="52" height="60"/>
-      <rect class="o f-pencil" x="128" y="52" width="52" height="60"/>
-      <polygon class="o f-stamp" points="12,52 46,10 80,52"/>
-      <polygon class="o f-stamp" points="120,52 154,10 188,52"/>
-      <rect class="o f-panel" x="38" y="68" width="16" height="22" rx="8"/>
-      <rect class="o f-panel" x="146" y="68" width="16" height="22" rx="8"/>
-      <rect class="o f-sky" x="20" y="112" width="160" height="70" rx="4"/>
-      <path class="o f-panel" d="M86 182 V148 a14 14 0 0 1 28 0 V182 Z"/>
-    </symbol>
-  </defs>
-</svg>
 <main>
   <div class="shelf"><b>초급 개발자판 · 협업과 기억</b><code>agent-workflow</code></div>
   <header class="cover">
@@ -133,62 +87,20 @@ footer a{display:inline-block;padding:.55rem 0}
       <h1>초록색 검사 결과가 어제 커밋이라면</h1>
       <p>서윤은 동료가 남긴 작업을 이어받았습니다. 검사는 초록색인데 그 뒤에 수정 커밋이 한 개 더 있습니다. 지금 병합해도 될까요?</p>
     </div>
-    <figure class="pic"><svg viewBox="0 0 600 290" role="img" aria-label="로봇 뚝딱이와 꼼꼼이가 알림장을 사이에 두고 서 있어요. 뚝딱이는 어제 뭐 했더라 하고, 꼼꼼이는 알림장 보면 돼 하고 말해요.">
-        <rect class="f-line" x="0" y="249" width="600" height="41"/>
-        <path class="o f-panel" d="M45 14 H215 a25 25 0 0 1 0 50 H142 L128 84 L116 64 H45 a25 25 0 0 1 0 -50 Z"/>
-        <text x="130" y="47" text-anchor="middle" font-size="23">어제 뭐 했더라?</text>
-        <path class="o f-panel" d="M385 14 H555 a25 25 0 0 1 0 50 H484 L472 84 L458 64 H385 a25 25 0 0 1 0 -50 Z"/>
-        <text x="470" y="47" text-anchor="middle" font-size="23">알림장 보면 돼!</text>
-        <use href="#robo" x="70" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
-        <use href="#robo-b" x="410" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
-        <rect class="o f-pencil" x="240" y="100" width="120" height="150" rx="10"/>
-        <rect class="o f-panel" x="254" y="130" width="92" height="46" rx="6"/>
-        <text x="300" y="162" text-anchor="middle" font-size="24">알림장</text>
-        <line class="s-onp" x1="262" y1="200" x2="338" y2="200"/>
-        <line class="s-onp" x1="262" y1="218" x2="316" y2="218"/>
-        <circle class="o f-panel" cx="258" cy="100" r="6"/>
-        <circle class="o f-panel" cx="279" cy="100" r="6"/>
-        <circle class="o f-panel" cx="300" cy="100" r="6"/>
-        <circle class="o f-panel" cx="321" cy="100" r="6"/>
-        <circle class="o f-panel" cx="342" cy="100" r="6"/>
-        <text x="130" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
-        <text x="470" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
-      </svg></figure>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="서로 다른 두 커밋과 검사 상태, 검토 대기가 표시된 변경 이력 화면." viewBox="0 0 400 244"><g class="wash-rose"><rect x="0" y="0" width="400" height="244" rx="0" fill="var(--wash)"/><ellipse cx="201" cy="212" rx="154" ry="13" fill="var(--shade)"/><g transform="translate(29 69) scale(0.7)"><path d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14Z" fill="var(--y)" stroke="var(--i)" stroke-width="2"/></g><g transform="translate(368 182) scale(0.85)"><path d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14Z" fill="var(--p)" stroke="var(--i)" stroke-width="2"/></g><circle cx="349" cy="26" r="4" fill="var(--i)"/><circle cx="49" cy="193" r="4" fill="var(--i)"/><g transform="translate(49 34)"><rect x="5" y="6" width="295" height="169" rx="12" fill="var(--i)"/><rect x="0" y="0" width="295" height="169" rx="12" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><path d="M0 32V12Q0 0 12 0H283Q295 0 295 12V32Z" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/><circle cx="16" cy="16" r="4" fill="var(--k)"/><circle cx="30" cy="16" r="4" fill="var(--k)"/><circle cx="44" cy="16" r="4" fill="var(--k)"/><text x="283" y="22" font-size="15" fill="var(--k)" text-anchor="end">REVIEW</text></g><path d="M93 95V174M93 135Q136 141 145 110H248" fill="none" stroke="var(--brand)" stroke-width="5"/><circle cx="93" cy="99" r="12" fill="var(--m)" stroke="var(--i)" stroke-width="2.5"/><circle cx="93" cy="169" r="12" fill="var(--b)" stroke="var(--i)" stroke-width="2.5"/><circle cx="247" cy="110" r="12" fill="var(--r)" stroke="var(--i)" stroke-width="2.5"/><text x="117" y="105" font-size="19" fill="var(--i)" text-anchor="start">A</text><text x="119" y="176" font-size="19" fill="var(--i)" text-anchor="start">B</text><circle cx="293" cy="109" r="17" fill="var(--m)" stroke="var(--i)" stroke-width="2"/><g transform="translate(293 109) scale(1.13)"><path d="M-7 0l5 5 9-10" fill="none" stroke="var(--k)" stroke-width="3.5"/></g><rect x="182" y="147" width="137" height="33" rx="16" fill="var(--l)"/><text x="250.5" y="169.8" font-size="18" fill="var(--k)" text-anchor="middle">검토 대기</text></g></svg>
+    </figure>
   </header>
   <section class="case">
     <div>
-      <span class="tag">02　개념을 그림으로</span>
-      <h2>성을 쌓은 뒤 따로 확인할 세 가지</h2>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>어느 커밋에서 돌린 검사일까?</h2>
       <p>기존 작업 번호와 작업 위치부터 찾습니다. 이어받은 기록의 브랜치, 커밋, 미커밋 변경을 현재 상태와 비교합니다. 어떤 코드에서 나온 검사 결과인지 연결돼야 재사용할 수 있습니다.</p>
     </div>
-    <figure class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="알림장에 성 만들기라고 쓰고, 문이 열려요, 흔들어도 튼튼해요, 친구가 봐 줬어요 세 칸을 적어 둔 그림">
-          <rect class="o f-panel" x="50" y="28" width="300" height="244" rx="12"/>
-          <line class="s-stamp w2" x1="96" y1="30" x2="96" y2="270" opacity=".5"/>
-          <line class="s-line" x1="96" y1="106" x2="349" y2="106"/>
-          <line class="s-line" x1="96" y1="150" x2="349" y2="150"/>
-          <line class="s-line" x1="96" y1="194" x2="349" y2="194"/>
-          <line class="s-line" x1="96" y1="238" x2="349" y2="238"/>
-          <circle class="o f-scene" cx="74" cy="58" r="6"/>
-          <circle class="o f-scene" cx="74" cy="96" r="6"/>
-          <circle class="o f-scene" cx="74" cy="134" r="6"/>
-          <circle class="o f-scene" cx="74" cy="172" r="6"/>
-          <circle class="o f-scene" cx="74" cy="210" r="6"/>
-          <circle class="o f-scene" cx="74" cy="248" r="6"/>
-          <text x="116" y="86" font-size="28">성 만들기</text>
-          <rect class="o f-panel" x="116" y="119" width="22" height="22" rx="5"/>
-          <text x="150" y="138" font-size="21">문이 열려요</text>
-          <rect class="o f-panel" x="116" y="163" width="22" height="22" rx="5"/>
-          <text x="150" y="182" font-size="21">흔들어도 튼튼해요</text>
-          <rect class="o f-panel" x="116" y="207" width="22" height="22" rx="5"/>
-          <text x="150" y="226" font-size="21">친구가 봐 줬어요</text>
-          <g transform="translate(378 150) rotate(28)">
-            <rect class="o f-stamp" x="-10" y="-100" width="20" height="18" rx="4"/>
-            <rect class="o f-line" x="-10" y="-84" width="20" height="10"/>
-            <rect class="o f-pencil" x="-10" y="-74" width="20" height="110"/>
-            <polygon class="o f-panel" points="-10,36 10,36 0,62"/>
-            <polygon class="f-ink" points="-4,52 4,52 0,62"/>
-          </g>
-        </svg></figure>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="diagram" role="img" aria-label="커밋 A에서 통과한 뒤 추가 수정 B가 생겼습니다. B에서 다시 실행한 근거로 검토를 요청합니다." viewBox="0 0 400 244"><rect x="1" y="1" width="398" height="242" rx="19" fill="var(--p)" stroke="var(--line)" stroke-width="2"/><text x="21" y="33" font-size="19" fill="var(--i)" text-anchor="start">검사 결과를 커밋에 연결하기</text><path d="M22 47H378" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="21" y="77" width="146" height="52" rx="9" fill="var(--m)" stroke="var(--i)" stroke-width="2"/><text x="94.0" y="110.0" font-size="20" fill="var(--k)" text-anchor="middle">커밋 A</text><path d="M173 103L224 103" fill="none" stroke="var(--i)" stroke-width="2.8"/><g transform="translate(224 103)"><path d="M-9 -5L0 0L-9 5" fill="none" stroke="var(--i)" stroke-width="2.8"/></g><rect x="232" y="77" width="146" height="52" rx="9" fill="var(--b)" stroke="var(--i)" stroke-width="2"/><text x="305.0" y="110.0" font-size="20" fill="var(--k)" text-anchor="middle">커밋 B</text><text x="199" y="84" font-size="15" fill="var(--i)" text-anchor="middle">수정</text><path d="M95 135L95 158" fill="none" stroke="var(--i)" stroke-width="2.8"/><g transform="translate(95 158) rotate(90.0)"><path d="M-9 -5L0 0L-9 5" fill="none" stroke="var(--i)" stroke-width="2.8"/></g><path d="M305 135L305 158" fill="none" stroke="var(--i)" stroke-width="2.8"/><g transform="translate(305 158) rotate(90.0)"><path d="M-9 -5L0 0L-9 5" fill="none" stroke="var(--i)" stroke-width="2.8"/></g><rect x="21" y="164" width="146" height="48" rx="9" fill="var(--p)" stroke="var(--i)" stroke-width="2"/><text x="94.0" y="194.3" font-size="18" fill="var(--i)" text-anchor="middle">검사 통과</text><rect x="232" y="164" width="146" height="48" rx="9" fill="var(--y)" stroke="var(--i)" stroke-width="2"/><text x="305.0" y="194.3" font-size="18" fill="var(--k)" text-anchor="middle">재검사 필요</text></svg>
+      <p class="takeaway">작업 번호가 같아도 코드가 달라졌다면 검증 근거가 어느 커밋을 가리키는지부터 확인합니다.</p>
+    </figure>
   </section>
   <ol class="flow" aria-label="세 장면으로 따라가기">
     <li><span>이전 검사</span><b>변경 A 통과</b></li>

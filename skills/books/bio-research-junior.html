@@ -8,12 +8,11 @@
 *{box-sizing:border-box}
 :root{
  color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
- --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;--pencil:#f8c959;--on-pencil:#152d37;--stamp:#b7453e;--robo-a:#f48d52;--robo-b:#57c5b4;--sky:#84c0f4;
- --peach:#ffb888;--mint:#70ceb5;--gold:#ffcc58;--lilac:#bba4f4;--blue:#83b9f6;--pink:#ff9191;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
  --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
 }
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;--stamp:#ff897b;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
 body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
 h1,h2,figure,p,ol{margin:0}
@@ -29,24 +28,18 @@ h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
 .tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
 .pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
 .pic svg{display:block;width:100%;height:auto}
-svg text{font-family:var(--display); fill:var(--ink)}
-.t-muted{fill:var(--muted)} .t-stamp{fill:var(--stamp)} .t-onp{fill:var(--on-pencil)}
-.o{stroke:var(--ink); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
-.w2{stroke-width:2} .w5{stroke-width:5} .w9{stroke-width:9}
-.dash{stroke-dasharray:7 7}
-.f-none{fill:none} .f-panel{fill:var(--panel)} .f-scene{fill:var(--scene)} .f-ink{fill:var(--ink)}
-.f-line{fill:var(--line)} .f-pencil{fill:var(--pencil)} .f-stamp{fill:var(--stamp)} .f-sky{fill:var(--sky)}
-.f-c{fill:var(--c,var(--robo-a))}
-.s-line{fill:none; stroke:var(--line); stroke-width:2}
-.s-stamp{fill:none; stroke:var(--stamp)}
-.s-onp{fill:none; stroke:var(--on-pencil); stroke-width:3; stroke-linecap:round}
-.arm-out{fill:none; stroke:var(--ink); stroke-width:18; stroke-linecap:round}
-.arm-in{fill:none; stroke:var(--c,var(--robo-a)); stroke-width:12; stroke-linecap:round}
-
-.f-ra{fill:var(--robo-a)}.f-rb,.f-go,.f-b{fill:var(--robo-b)}.f-rim{fill:var(--rim,var(--sky))}.f-onp{fill:var(--on-pencil)}
-.s-panel{fill:none;stroke:var(--panel);stroke-width:3;stroke-linecap:round}.w7{stroke-width:7}
-.xmark,.route{fill:none;stroke:var(--stamp);stroke-width:4;stroke-linecap:round}.route{stroke-width:3;stroke-dasharray:5 6}
-.case>div{grid-column:2;grid-row:1}.case figure{grid-column:1;grid-row:1}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
 .flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
 .flow li:last-child{background:var(--soft);border-color:var(--brand)}
@@ -86,35 +79,6 @@ footer a{display:inline-block;padding:.55rem 0}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="robo-core" viewBox="0 0 120 160">
-      <line class="o f-none" x1="60" y1="18" x2="60" y2="34"/>
-      <circle class="o f-pencil" cx="60" cy="12" r="7"/>
-      <rect class="o f-ink" x="52" y="86" width="16" height="12"/>
-      <rect class="o f-c" x="22" y="32" width="76" height="56" rx="16"/>
-      <rect class="o f-panel" x="32" y="44" width="56" height="32" rx="10"/>
-      <circle class="f-ink" cx="48" cy="58" r="5"/>
-      <circle class="f-ink" cx="72" cy="58" r="5"/>
-      <path class="o f-none" d="M53 69 Q60 74 67 69"/>
-      <rect class="o f-ink" x="36" y="142" width="18" height="14" rx="4"/>
-      <rect class="o f-ink" x="66" y="142" width="18" height="14" rx="4"/>
-      <rect class="o f-c" x="28" y="96" width="64" height="50" rx="12"/>
-      <circle class="o f-panel" cx="60" cy="120" r="9"/>
-    </symbol>
-    <symbol id="robo" viewBox="0 0 120 160">
-      <rect class="o f-c" x="16" y="100" width="14" height="36" rx="7"/>
-      <rect class="o f-c" x="90" y="100" width="14" height="36" rx="7"/>
-      <use href="#robo-core" width="120" height="160"/>
-    </symbol>
-    <symbol id="robo-b" viewBox="0 0 120 160">
-      <use href="#robo" width="120" height="160"/>
-      <circle class="o f-none" cx="48" cy="58" r="10"/>
-      <circle class="o f-none" cx="72" cy="58" r="10"/>
-      <line class="o f-none" x1="58" y1="58" x2="62" y2="58"/>
-    </symbol>
-  </defs>
-</svg>
 <main>
   <div class="shelf"><b>초급 개발자판 · 조사와 데이터</b><code>bio-research</code></div>
   <header class="cover">
@@ -123,48 +87,20 @@ footer a{display:inline-block;padding:.55rem 0}
       <h1>기사 세 편이 같은 실험을 말하고 있다면</h1>
       <p>은지는 새 검색 도구가 응답 시간을 절반으로 줄인다는 글 세 편을 봤습니다. 팀에 추천하기 전에 서로 독립적으로 확인한 결과인지 조사하기로 했습니다.</p>
     </div>
-    <figure class="pic"><svg viewBox="0 0 600 290" role="img" aria-label="우리 소풍 어디로 갈까라고 적힌 팻말 양옆에 돋보기를 든 뚝딱이와 지도를 든 꼼꼼이가 서 있어요. 뚝딱이는 알아보러 가자, 꼼꼼이는 나눠서 찾자 하고 말해요.">
-        <rect class="f-line" x="0" y="249" width="600" height="41"/>
-        <path class="o f-panel" d="M31 14 H161 a25 25 0 0 1 0 50 H102 L88 84 L76 64 H31 a25 25 0 0 1 0 -50 Z"/>
-        <text x="96" y="47" text-anchor="middle" font-size="21">알아보러 가자!</text>
-        <path class="o f-panel" d="M443 14 H569 a25 25 0 0 1 0 50 H526 L512 84 L500 64 H443 a25 25 0 0 1 0 -50 Z"/>
-        <text x="506" y="47" text-anchor="middle" font-size="21">나눠서 찾자!</text>
-        <text class="t-stamp" x="258" y="62" text-anchor="middle" font-size="34" transform="rotate(-14 258 50)">?</text>
-        <text class="t-stamp" x="300" y="56" text-anchor="middle" font-size="42">?</text>
-        <text class="t-stamp" x="342" y="62" text-anchor="middle" font-size="34" transform="rotate(14 342 50)">?</text>
-        <rect class="o f-ink" x="292" y="186" width="16" height="64"/>
-        <rect class="o f-pencil" x="196" y="78" width="208" height="110" rx="12"/>
-        <text class="t-onp" x="300" y="124" text-anchor="middle" font-size="26">우리 소풍</text>
-        <text class="t-onp" x="300" y="160" text-anchor="middle" font-size="26">어디로 갈까?</text>
-        <use href="#robo" x="28" y="92" width="120" height="160" style="--c:var(--robo-a)"/>
-        <g class="peek">
-          <line class="o w7" x1="150" y1="212" x2="138" y2="228"/>
-          <circle class="o w5 f-panel" cx="160" cy="198" r="17" fill-opacity=".55"/>
-        </g>
-        <use href="#robo-b" x="452" y="92" width="120" height="160" style="--c:var(--robo-b)"/>
-        <rect class="o f-panel" x="414" y="196" width="46" height="36" rx="3"/>
-        <path class="o w2 dash f-none" d="M420 224 q8 -18 16 -8 t16 -10"/>
-        <text x="88" y="277" text-anchor="middle" font-size="21">뚝딱이</text>
-        <text x="512" y="277" text-anchor="middle" font-size="21">꼼꼼이</text>
-      </svg></figure>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="여러 글을 겹쳐 놓고 원자료에 실린 두 측정 막대를 돋보기로 비교하는 장면." viewBox="0 0 400 244"><g class="wash-mint"><rect x="0" y="0" width="400" height="244" rx="0" fill="var(--wash)"/><ellipse cx="201" cy="212" rx="154" ry="13" fill="var(--shade)"/><g transform="translate(29 69) scale(0.7)"><path d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14Z" fill="var(--y)" stroke="var(--i)" stroke-width="2"/></g><g transform="translate(368 182) scale(0.85)"><path d="M0 -14 Q1 -1 12 0 Q1 1 0 14 Q-1 1 -12 0 Q-1 -1 0 -14Z" fill="var(--p)" stroke="var(--i)" stroke-width="2"/></g><circle cx="349" cy="26" r="4" fill="var(--i)"/><circle cx="49" cy="193" r="4" fill="var(--i)"/><g transform="translate(54 49) rotate(-9)"><g transform="translate(0 0)"><path d="M0 0H104L130 26V147H0Z" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><path d="M104 0V26H130" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/></g><rect x="18" y="37" width="90" height="5" rx="2.5" fill="var(--muted)"/><rect x="18" y="51" width="80" height="5" rx="2.5" fill="var(--muted)"/><rect x="18" y="65" width="97" height="5" rx="2.5" fill="var(--muted)"/><rect x="18" y="79" width="84" height="5" rx="2.5" fill="var(--muted)"/><rect x="18" y="93" width="45" height="5" rx="2.5" fill="var(--muted)"/></g><g transform="translate(214 32) rotate(10)"><g transform="translate(0 0)"><path d="M0 0H111L137 26V152H0Z" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><path d="M111 0V26H137" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/></g><rect x="17" y="38" width="91" height="5" rx="2.5" fill="var(--muted)"/><rect x="17" y="52" width="82" height="5" rx="2.5" fill="var(--muted)"/><rect x="17" y="66" width="107" height="5" rx="2.5" fill="var(--muted)"/></g><rect x="107" y="63" width="175" height="142" rx="8" fill="var(--i)"/><rect x="102" y="57" width="175" height="142" rx="8" fill="var(--p)" stroke="var(--i)" stroke-width="2.5"/><text x="120" y="91" font-size="21" fill="var(--i)" text-anchor="start">측정 원본</text><rect x="121" y="109" width="124" height="15" rx="7.5" fill="var(--b)"/><rect x="121" y="133" width="62" height="15" rx="7.5" fill="var(--m)"/><rect x="121" y="171" width="83" height="5" rx="2.5" fill="var(--line)"/><g transform="translate(263 143) scale(1.41)"><path d="M18 18L52 52" fill="none" stroke="var(--i)" stroke-width="18"/><path d="M18 18L52 52" fill="none" stroke="var(--y)" stroke-width="12"/><circle cx="0" cy="0" r="32" fill="var(--p)" stroke="var(--i)" stroke-width="4"/><circle cx="0" cy="0" r="25" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M-16 -6Q-14 -12 -7 -15" fill="none" stroke="var(--b)" stroke-width="4"/></g><text x="263" y="150" font-size="26" fill="var(--brand)" text-anchor="middle">½</text></g></svg>
+    </figure>
   </header>
   <section class="case">
     <div>
-      <span class="tag">02　개념을 그림으로</span>
-      <h2>큰 질문을 확인할 수 있게 나눠요</h2>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>세 글의 수치는 어디서 왔을까?</h2>
       <p>먼저 비교 대상을 한 문장으로 고정합니다. 각 글의 인용 링크를 따라 최초 측정 자료를 찾고 데이터 규모, 비교 기준, 실행 환경과 측정 지표를 적습니다.</p>
     </div>
-    <figure class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="소풍 어디로 갈까라는 큰 질문이 얼마나 멀까, 뭐 하고 놀까 두 작은 질문으로 나뉘고, 아래에 아직 모르는 것은 날씨라고 적혀 있어요.">
-          <rect class="o f-pencil" x="110" y="22" width="260" height="68" rx="14"/>
-          <text class="t-onp" x="240" y="65" text-anchor="middle" font-size="24">소풍 어디로 갈까?</text>
-          <path class="o f-none" d="M240 90 V112 M128 148 V126 a14 14 0 0 1 14 -14 H338 a14 14 0 0 1 14 14 V148"/>
-          <rect class="o f-panel" x="40" y="148" width="176" height="66" rx="12"/>
-          <text x="128" y="189" text-anchor="middle" font-size="21">얼마나 멀까?</text>
-          <rect class="o f-panel" x="264" y="148" width="176" height="66" rx="12"/>
-          <text x="352" y="189" text-anchor="middle" font-size="21">뭐 하고 놀까?</text>
-          <rect class="o dash f-none" x="130" y="240" width="220" height="42" rx="21"/>
-          <text class="t-muted" x="240" y="267" text-anchor="middle" font-size="18">아직 모르는 것: 날씨</text>
-        </svg></figure>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="diagram" role="img" aria-label="기사 B는 기사 A를, 기사 A는 최초 발표를 인용합니다. 200밀리초에서 100밀리초로 줄었다는 독립적인 측정은 한 건입니다." viewBox="0 0 400 244"><rect x="1" y="1" width="398" height="242" rx="19" fill="var(--p)" stroke="var(--line)" stroke-width="2"/><text x="21" y="33" font-size="19" fill="var(--i)" text-anchor="start">인용을 따라 원자료 찾기</text><path d="M22 47H378" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="19" y="69" width="95" height="46" rx="9" fill="var(--p)" stroke="var(--i)" stroke-width="2"/><text x="66.5" y="98.3" font-size="18" fill="var(--i)" text-anchor="middle">기사 B</text><path d="M120 92L149 92" fill="none" stroke="var(--i)" stroke-width="2.8"/><g transform="translate(149 92)"><path d="M-9 -5L0 0L-9 5" fill="none" stroke="var(--i)" stroke-width="2.8"/></g><rect x="156" y="69" width="91" height="46" rx="9" fill="var(--p)" stroke="var(--i)" stroke-width="2"/><text x="201.5" y="98.3" font-size="18" fill="var(--i)" text-anchor="middle">기사 A</text><path d="M253 92L280 92" fill="none" stroke="var(--i)" stroke-width="2.8"/><g transform="translate(280 92)"><path d="M-9 -5L0 0L-9 5" fill="none" stroke="var(--i)" stroke-width="2.8"/></g><rect x="286" y="69" width="95" height="46" rx="9" fill="var(--b)" stroke="var(--i)" stroke-width="2"/><text x="333.5" y="98.3" font-size="18" fill="var(--k)" text-anchor="middle">발표</text><path d="M333 116V146H99V163" fill="none" stroke="var(--i)" stroke-width="2"/><path d="M92 155l7 8 7 -8" fill="none" stroke="var(--i)" stroke-width="2.5"/><rect x="20" y="169" width="160" height="46" rx="9" fill="var(--m)" stroke="var(--i)" stroke-width="2"/><text x="100.0" y="198.3" font-size="18" fill="var(--k)" text-anchor="middle">독립 측정 1건</text><text x="201" y="198" font-size="18" fill="var(--i)" text-anchor="start">200ms → 100ms</text></svg>
+      <p class="takeaway">예제 데이터에서 응답 시간이 절반으로 줄었다는 결과입니다. 다른 환경에서도 같은지 추가 근거가 필요합니다.</p>
+    </figure>
   </section>
   <ol class="flow" aria-label="세 장면으로 따라가기">
     <li><span>글 3편</span><b>같은 수치</b></li>

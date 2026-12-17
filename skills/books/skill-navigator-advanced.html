@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>답을 바꾸는 질문만 남기기 · skill-navigator 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>skill-navigator</code></div>
+      <h1>답을 바꾸는 질문만 남기기</h1>
+      <p>추천 도구가 조건 네 개를 모두 물으면 사용자는 지치고, 아무것도 묻지 않으면 짐작한 경로를 권한다. 대답이 결과를 바꾸는 조건만 골라 묻는다. 어떤 조건은 앞선 답을 들은 뒤에야 중요해진다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="조건 네 개 중 처음에 물을 것은 두 개이고 하나는 첫 답을 들은 뒤에 필요해지는 모습">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#13344a"/>
+<text x="28" y="36" fill="#86def3" font-size="15" text-anchor="start">처음에 물을 조건</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  32</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">2 / 4</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(30 126)"><rect x="0" y="0" width="46" height="22" rx="11" fill="#ffbe7b"/><circle cx="35" cy="11" r="8" fill="#0b2134"/><text x="58" y="16" fill="#f3fbff" font-size="14" text-anchor="start">python</text><text x="158" y="16" fill="#ffbe7b" font-size="13" text-anchor="start">경로가 바뀜</text></g><g transform="translate(30 154)"><rect x="0" y="0" width="46" height="22" rx="11" fill="#36556b"/><circle cx="11" cy="11" r="8" fill="#0b2134"/><text x="58" y="16" fill="#f3fbff" font-size="14" text-anchor="start">criteria</text><text x="158" y="16" fill="#86a9bd" font-size="13" text-anchor="start">python 다음에</text></g><g transform="translate(30 182)"><rect x="0" y="0" width="46" height="22" rx="11" fill="#ffbe7b"/><circle cx="35" cy="11" r="8" fill="#0b2134"/><text x="58" y="16" fill="#f3fbff" font-size="14" text-anchor="start">run</text><text x="158" y="16" fill="#ffbe7b" font-size="13" text-anchor="start">경로가 바뀜</text></g><g transform="translate(30 210)"><rect x="0" y="0" width="46" height="22" rx="11" fill="#36556b"/><circle cx="11" cy="11" r="8" fill="#0b2134"/><text x="58" y="16" fill="#f3fbff" font-size="14" text-anchor="start">weekend</text><text x="158" y="16" fill="#86a9bd" font-size="13" text-anchor="start">늘 그대로</text></g>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>무엇을 물을지 어떻게 정할까?</h2>
+      <p>모르는 조건은 ‘아니요’로 두고 가장 짧은 경로를 구한다. 그런 다음 하나씩 켜서 경로가 달라지는지 본다. 같으면 묻지 않는다. 답을 하나 받을 때마다 처음부터 다시 계산한다. 조건 두 개가 함께 맞아야 쓰는 단계는 첫 계산에서 드러나지 않기 때문이다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="아는 조건으로 경로를 계산하고 모르는 조건을 하나씩 켜 다시 계산해, 경로가 달라지면 묻고 같으면 넘어간 뒤 답을 받아 처음으로 돌아가는 흐름">
+<g class="port" transform="translate(170 43)">
+<rect x="-118" y="-33" width="236" height="66" rx="15"/>
+<path d="M-106 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">아는 조건</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">예와 아니요만</text>
+</g>
+<path d="M170 76V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M164 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(170 149)">
+<rect x="-118" y="-33" width="236" height="66" rx="6"/>
+<path d="M-106 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">가장 짧은 경로</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">모르는 것은 아니요로</text>
+</g>
+<path d="M170 182V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M164 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(170 255)">
+<rect x="-118" y="-33" width="236" height="66" rx="6"/>
+<path d="M-106 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">하나씩 켜서 비교</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">경로가 달라지나</text>
+</g>
+<path d="M170 288V306H96V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M90 318l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M170 288V306H284V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M278 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(96 361)">
+<rect x="-80" y="-33" width="160" height="66" rx="15"/>
+<path d="M-68 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">같다</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">묻지 않음</text>
+</g>
+<g class="port" transform="translate(284 361)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">다르다</text>
+<text x="4" y="19" fill="var(--sub)" font-size="15" text-anchor="middle">이것만 묻기</text>
+</g>
+<path d="M372 361H386V43H300" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 8"/>
+<path d="M302 37l-10 6 10 6Z" fill="var(--wire)"/>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">RULES = [
+    ("impact", lambda facts: "python" in facts),
+    ("gap", lambda facts: {"python", "criteria"} &lt;= facts),
+    ("tests", lambda facts: "run" in facts),
+]
+CONDITIONS = ["python", "criteria", "run", "weekend"]
+
+
+def route(facts):
+    return [name for name, needed in RULES if needed(facts)]
+
+
+def questions(yes, no=frozenset()):
+    base = route(yes)
+    unknown = [c for c in CONDITIONS if c not in yes | no]
+    return [c for c in unknown if route(yes | {c}) != base]
+
+
+first = questions(set())
+second = questions({"python"}, {"run"})
+print("first", first)
+print("after python", second)
+print("route", route({"python", "criteria"}))
+
+assert "criteria" not in first and second == ["criteria"]
+assert "weekend" not in first + second</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">first ['python', 'run']
+after python ['criteria']
+route ['impact', 'gap']</code>
+    <p>요구사항 여부는 처음에 묻지 않는다. Python 코드라는 답을 들은 뒤에야 테스트 누락 점검이 필요한지 갈리기 때문이다. 요일은 어떤 경로도 바꾸지 않으므로 끝까지 묻지 않는다. 한 번에 하나씩 켜는 방식은 두 조건의 조합을 미리 알려 주지 못한다. 그래서 재계산이 빠지면 필요한 질문을 놓친다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$skill-navigator 공통 모듈을 바꿨어. 확인에 필요한 스킬과 순서를 골라 줘. 저장소를 읽어 알 수 있는 조건은 직접 확인하고, 경로가 바뀌는 조건만 하나씩 물어봐 줘.</p>
+    <details>
+      <summary>모르는 조건을 ‘예’로 두고 계산하면 더 안전할까?</summary>
+      <p>필요 없는 단계가 늘고, 권한이 필요한 작업까지 경로에 들어올 수 있다. 짧은 경로를 먼저 보여 주고 무엇이 맞으면 늘어나는지 밝히면 사용자가 범위를 정할 수 있다. 빠뜨리면 위험한 조건이라면 추천하기 전에 먼저 확인해야 한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="skill-navigator-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

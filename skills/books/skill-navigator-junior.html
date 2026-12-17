@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>화면 하나 보는데 도구가 네 개나? · skill-navigator</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important;--panel:#fff!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 스킬과 모델 평가</b><code>skill-navigator</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>화면 하나 보는데 도구가 네 개나?</h1>
+      <p>주문 화면을 고친 도윤은 관련 있어 보이는 스킬 네 개를 한꺼번에 불렀습니다. 보고서마다 같은 버튼을 다르게 설명해서 무엇부터 고칠지 더 헷갈렸습니다.</p>
+    </div>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="scene" role="img" aria-label="주문 화면 옆 공구함의 도구 네 개 중 하나만 가리키는 모습" viewBox="0 0 420 245"><rect x="0" y="0" width="420" height="245" rx="0" fill="#efe6f7"/><rect x="0" y="196" width="420" height="49" rx="0" fill="#cdb7e0"/><rect x="30" y="34" width="166" height="120" rx="12" fill="#15344b"/><rect x="39" y="43" width="148" height="102" rx="5" fill="#fffdf6"/><rect x="52" y="56" width="70" height="10" rx="4" fill="#c9d5da"/><rect x="52" y="74" width="122" height="8" rx="4" fill="#e1e7ea"/><rect x="52" y="88" width="104" height="8" rx="4" fill="#e1e7ea"/><rect x="112" y="112" width="62" height="24" rx="6" fill="#106654"/><text x="143" y="129" fill="#fffdf6" font-size="14" text-anchor="middle">주문</text><rect x="100" y="154" width="26" height="24" rx="0" fill="#15344b"/><rect x="74" y="176" width="78" height="8" rx="4" fill="#15344b"/><path d="M214 152H400L388 214H226Z" fill="#b5563f"/><rect x="206" y="140" width="202" height="18" rx="6" fill="#8f3f2d"/><g transform="translate(236 146)"><rect x="-17" y="-44" width="34" height="62" rx="7" fill="#3f86b8"/><path d="M-7 -26H7M-7 -14H7" stroke="#fffdf6" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(284 146)"><rect x="-17" y="-44" width="34" height="62" rx="7" fill="#3d9a6b"/><path d="M-8 -20L-2 -12L9 -28" stroke="#fffdf6" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(332 146)"><rect x="-17" y="-44" width="34" height="62" rx="7" fill="#a08bc0"/><path d="M-7 -28L7 -12M7 -28L-7 -12" stroke="#fffdf6" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(378 146)"><rect x="-17" y="-44" width="34" height="62" rx="7" fill="#a08bc0"/><path d="M-7 -28L7 -12M7 -28L-7 -12" stroke="#fffdf6" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="206" y="150" width="202" height="12" rx="4" fill="#8f3f2d"/><path d="M284 70V90M274 81L284 92L294 81" stroke="#d94b39" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="284" y="60" fill="#d94b39" font-size="18" text-anchor="middle">이것 하나</text></svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>두 가지만 물어보면 정해져요</h2>
+      <p>눌러야 보이는 화면인지, 비교할 이전 화면이 있는지에 따라 필요한 도구가 달라집니다. 네 칸 중 세 칸은 하나면 됩니다. 두 조건이 모두 맞을 때만 둘을 이어 씁니다.</p>
+    </div>
+    <figure class="pic">
+      <svg xmlns="http://www.w3.org/2000/svg" class="diagram" role="img" aria-label="바로 열리는지와 이전 화면이 있는지에 따라 쓸 스킬이 나뉘는 네 칸 표" viewBox="0 0 420 230"><rect x="0" y="0" width="420" height="230" rx="0" fill="#edf5f3"/><text x="181" y="34" fill="#15344b" font-size="16" text-anchor="middle">이전 화면 없음</text><text x="335" y="34" fill="#15344b" font-size="16" text-anchor="middle">이전 화면 있음</text><text x="54" y="88" fill="#15344b" font-size="16" text-anchor="middle">바로 열림</text><text x="54" y="172" fill="#15344b" font-size="16" text-anchor="middle">눌러야 보임</text><rect x="110" y="50" width="142" height="62" rx="10" fill="#92c9fc"/><text x="181" y="88" fill="#15344b" font-size="16" text-anchor="middle">화면 조작</text><rect x="264" y="50" width="142" height="62" rx="10" fill="#54d4b7"/><text x="335" y="88" fill="#15344b" font-size="16" text-anchor="middle">화면 비교</text><rect x="110" y="134" width="142" height="62" rx="10" fill="#92c9fc"/><text x="181" y="172" fill="#15344b" font-size="16" text-anchor="middle">화면 조작</text><rect x="264" y="134" width="142" height="62" rx="10" fill="#ffd273"/><text x="335" y="161" fill="#15344b" font-size="16" text-anchor="middle">화면 조작</text><text x="335" y="182" fill="#15344b" font-size="16" text-anchor="middle">→ 화면 비교</text><path d="M104 44V208M104 123H410M258 44V208" stroke="#9fb7b2" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 6"/></svg>
+      <p class="takeaway">화살표가 있는 칸에서는 같은 상태의 캡처 두 장을 다음 단계로 넘깁니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>원하는 결과</span><b>화면 검토</b></li>
+    <li><span>아는 조건</span><b>이전 화면 있음</b></li>
+    <li><span>추천</span><b>화면 비교 하나</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>모르는 조건은 모른다고 남겨요</h2>
+      <p>로그인이 필요한지 확실하지 않다면 짐작으로 켜지 마세요. 길잡이는 지금 아는 것만으로 가장 짧은 순서를 내고, 답이 달라질 조건을 따로 보여 줍니다.</p>
+    </div>
+    <figure class="screen"><b>예시 기록</b><code>화면 비교 하나면 충분해요
+
+아직 모르는 조건 중 하나
+<span>로그인하거나 눌러야 나오는 화면
+→ web-probe, visual-regression</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$skill-navigator 주문 화면을 이전 버전과 비교하려고 해. 쓸 스킬과 순서를 골라 줘. 하나로 충분하면 그렇게 말하고, 답이 바뀌는 조건만 물어봐 줘.</p>
+  </section>
+  <details>
+    <summary>추천을 받으면 바로 실행해도 된다는 뜻일까요?</summary>
+    <p>추천은 순서를 알려 줄 뿐입니다. 코드 수정이나 배포, 병합을 허락한 것은 아닙니다. 시작해도 되는 범위를 따로 말해 주세요.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="skill-navigator-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

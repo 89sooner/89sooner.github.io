@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>두 번의 요청과 한 번의 연장 · api-implementation 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>api-implementation</code></div>
+      <h1>두 번의 요청과 한 번의 연장</h1>
+      <p>대출 연장 요청을 처리하고 응답을 보내는 사이에 연결이 끊겼다. 앱은 같은 요청을 다시 보냈다. 반납일이 10일에서 17일로 바뀐 후 다시 24일로 밀리지 않으려면 어떤 기록을 남겨야 할까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="같은 요청 R7을 다시 보내도 반납일은 17일에 머물며 연장 기록은 한 건이다.">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#102e3a"/>
+<text x="28" y="36" fill="#79e5c1" font-size="15" text-anchor="start">REQUESTS / WRITES</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  36</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">2 → 1</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M56 178H131V143H339" stroke="#79e5c1" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="56" cy="178" r="6" fill="#e8f3ff"/>
+<circle cx="175" cy="143" r="6" fill="#e8f3ff"/>
+<circle cx="339" cy="143" r="6" fill="#e8f3ff"/>
+<text x="56" y="162" fill="#e8f3ff" font-size="17" text-anchor="middle">10일</text>
+<text x="175" y="173" fill="#79e5c1" font-size="17" text-anchor="middle">17일</text>
+<text x="339" y="173" fill="#79e5c1" font-size="17" text-anchor="middle">17일</text>
+<text x="56" y="216" fill="#e8f3ff" font-size="16" text-anchor="middle">처리 전</text>
+<text x="175" y="216" fill="#ffbe7b" font-size="16" text-anchor="middle">R7 최초</text>
+<text x="339" y="216" fill="#ffbe7b" font-size="16" text-anchor="middle">R7 반복</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>한 트랜잭션에 무엇을 묶을까?</h2>
+      <p>이 예제에서 회원은 3일 또는 7일 연장을 신청할 수 있다. 대출 소유자를 확인한 뒤 회원과 요청 번호를 키로 이전 결과를 찾는다. 첫 요청이면 반납일 변경과 결과 기록을 함께 커밋한다. 재시도에서 대출과 기간이 같으면 저장한 첫 결과를, 같은 키로 내용만 바꿨다면 충돌 응답을 돌려준다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 408" role="img" aria-label="권한과 입력을 검사한 뒤 사용자와 요청 번호로 처리 기록을 찾는다. 처음이면 연장과 기록을 함께 저장한다. 같은 요청이면 저장된 결과로 응답한다.">
+<g class="port" transform="translate(200 43)">
+<rect x="-113" y="-33" width="226" height="66" rx="15"/>
+<path d="M-101 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">대출 연장 요청</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">권한과 입력 확인</text>
+</g>
+<path d="M200 76V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 149)">
+<rect x="-112" y="-33" width="224" height="66" rx="6"/>
+<path d="M-100 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">요청 기록 조회</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">회원 · 요청 번호</text>
+</g>
+<path d="M200 182V202H104V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 212l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 182V202H296V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">첫 요청</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">연장과 기록 저장</text>
+</g>
+<g class="unit" transform="translate(296 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">같은 요청</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">저장된 날짜 조회</text>
+</g>
+<path d="M104 288V308H296V288M200 308V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">성공 응답</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">반납일 17일</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE loan (
+    id TEXT PRIMARY KEY, owner TEXT, due TEXT
+);
+INSERT INTO loan VALUES ('B', 'A', '2026-06-10');
+CREATE TABLE receipt (
+    owner TEXT, token TEXT, loan TEXT,
+    days INTEGER, due TEXT,
+    PRIMARY KEY (owner, token)
+);
+""")
+
+def extend(owner, token, loan, days):
+    # owner는 인증된 사용자다.
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute(
+            "SELECT due FROM loan WHERE owner=? AND id=?",
+            (owner, loan),
+        ).fetchone()
+        if not row:
+            return 404, None
+        if not token or days not in (3, 7):
+            return 400, None
+        prior = db.execute(
+            "SELECT loan, days, due FROM receipt "
+            "WHERE owner=? AND token=?",
+            (owner, token),
+        ).fetchone()
+        if prior:
+            if prior[:2] != (loan, days):
+                return 409, None
+            return 200, prior[2]
+        due, = db.execute(
+            "SELECT date(?, ?)", (row[0], f"+{days} days")
+        ).fetchone()
+        db.execute(
+            "UPDATE loan SET due=? WHERE id=? AND owner=?",
+            (due, loan, owner),
+        )
+        db.execute(
+            "INSERT INTO receipt VALUES (?,?,?,?,?)",
+            (owner, token, loan, days, due),
+        )
+        return 200, due
+
+first = extend("A", "R7", "B", 7)
+retry = extend("A", "R7", "B", 7)
+assert first == retry == (200, "2026-06-17")
+assert extend("A", "R7", "B", 3) == (409, None)
+assert extend("C", "R7", "B", 7) == (404, None)
+assert extend("A", "R8", "B", 0) == (400, None)
+
+due, = db.execute("SELECT due FROM loan").fetchone()
+count, = db.execute("SELECT count(*) FROM receipt").fetchone()
+assert (due, count) == ("2026-06-17", 1)
+print("첫 응답과 재시도", *retry)
+print("저장된 반납일", due, "연장 기록", count)
+db.close()</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">첫 응답과 재시도 200 2026-06-17
+저장된 반납일 2026-06-17 연장 기록 1</code>
+    <p>같은 요청을 반복해도 한 번 처리한 것과 효과가 같은 성질을 멱등성이라고 한다. 위 예제는 메모리 SQLite에서 순차 호출만 시험한다. 실제 API에서는 요청 본문을 검증하고 인증된 사용자로 권한을 확인한다. 서로 다른 연결에서 같은 요청이 동시에 올 때의 잠금과 재시도도 프로젝트의 DB에서 확인해야 한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$api-implementation 대출 연장 API를 구현해 줘. 권한을 먼저 검사하고 같은 사용자의 같은 요청을 다시 받으면 저장한 결과를 돌려줘. 요청 번호만 같고 기간이 다를 때와 동시 요청도 격리된 테스트 DB에서 검사해 줘. 응답과 실제 저장 횟수를 함께 알려 줘.</p>
+    <details>
+      <summary>반납일만 업데이트하고 응답을 따로 저장하면?</summary>
+      <p>첫 변경이 확정된 직후 서버가 멈추면 날짜는 바뀌어도 요청 기록은 비어 있다. 재시도에서 같은 기간을 또 더할 수 있다. 변경 직후 예외를 발생시키고 반납일과 요청 기록이 함께 이전 상태로 돌아오는지 검사한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="api-implementation-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

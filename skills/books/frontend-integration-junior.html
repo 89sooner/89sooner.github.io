@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오전을 골랐는데 오후 자리가 보여요 · frontend-integration</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 설계와 화면</b><code>frontend-integration</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>오전을 골랐는데 오후 자리가 보여요</h1>
+      <p>과학관 예약 화면에 남은 자리 조회를 연결했습니다. 오후를 골랐다가 곧바로 오전으로 바꾸니 오전 2석이 잠깐 보인 뒤 오후 5석으로 바뀝니다. 선택 단추는 여전히 오전에 있습니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 262" role="img" aria-label="예매 창에서 오전 단추가 선택됐는데 결과는 오후 5석을 표시합니다.">
+<rect x="0" y="0" width="420" height="262" rx="0" fill="#c4e1ef"/><rect x="0" y="209" width="420" height="53" rx="0" fill="#dcad83"/><path d="M0 223H420M110 243H295" fill="none" stroke="#c09068" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="137" y="189" width="53" height="36" rx="8" fill="#203144"/><rect x="106" y="222" width="115" height="9" rx="4" fill="#203144"/><rect x="16" y="14" width="294" height="187" rx="15" fill="#203144"/><rect x="26" y="24" width="274" height="162" rx="7" fill="#fffdf3"/><text x="43" y="53" fill="#203144" font-size="19" text-anchor="start">별빛 과학관</text><text x="279" y="53" fill="#195d58" font-size="16" text-anchor="end">예약</text><rect x="40" y="65" width="116" height="35" rx="11" fill="#116557"/><text x="98" y="89" fill="#fcfcfa" font-size="18" text-anchor="middle">✓ 오전</text><rect x="166" y="65" width="118" height="35" rx="11" fill="#e5e8e4"/><text x="225" y="89" fill="#203144" font-size="18" text-anchor="middle">오후</text><path d="M41 113H284" fill="none" stroke="#b4cad2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="152" fill="#9c3b27" font-size="18" text-anchor="start">오후 5석</text><g transform="translate(145 144) rotate(0) scale(1)"><rect x="-9" y="-14" width="18" height="17" rx="4" fill="#f37d5d"/><rect x="-13" y="4" width="26" height="7" rx="3" fill="#f37d5d"/><path d="M-10 10v4M10 10v4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(176 144) rotate(0) scale(1)"><rect x="-9" y="-14" width="18" height="17" rx="4" fill="#f37d5d"/><rect x="-13" y="4" width="26" height="7" rx="3" fill="#f37d5d"/><path d="M-10 10v4M10 10v4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(207 144) rotate(0) scale(1)"><rect x="-9" y="-14" width="18" height="17" rx="4" fill="#f37d5d"/><rect x="-13" y="4" width="26" height="7" rx="3" fill="#f37d5d"/><path d="M-10 10v4M10 10v4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(238 144) rotate(0) scale(1)"><rect x="-9" y="-14" width="18" height="17" rx="4" fill="#f37d5d"/><rect x="-13" y="4" width="26" height="7" rx="3" fill="#f37d5d"/><path d="M-10 10v4M10 10v4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(269 144) rotate(0) scale(1)"><rect x="-9" y="-14" width="18" height="17" rx="4" fill="#f37d5d"/><rect x="-13" y="4" width="26" height="7" rx="3" fill="#f37d5d"/><path d="M-10 10v4M10 10v4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M39 162H81" fill="none" stroke="#a8442f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M142 119l-24-27 3 36 8-8 9 11 5-5-9-10Z" fill="#203144" stroke="white" stroke-width="2"/><rect x="326" y="48" width="78" height="88" rx="4" fill="#ffdd86"/><rect x="342" y="39" width="48" height="19" rx="2" fill="#f8f5e5"/><text x="365" y="86" fill="#203144" font-size="18" text-anchor="middle">오전</text><text x="365" y="112" fill="#203144" font-size="18" text-anchor="middle">맞아?</text><path d="M381 180q36 -5 20 21q-6 7 -18 7" fill="none" stroke="#203144" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="325" y="168" width="65" height="61" rx="13" fill="#fdf6e4"/><ellipse cx="357.5" cy="172" rx="32.5" ry="9" fill="#643324"/><path d="M343 197l13 12 14 -12" fill="none" stroke="#267e77" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>어떤 요청의 답일까요?</h2>
+      <p>오후 조회는 먼저 시작했어도 더 늦게 끝날 수 있습니다. 두 요청 모두 정상적으로 끝났지만, 답이 올 때마다 화면을 갱신한 탓에 이전 선택이 최신 결과를 덮었습니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" role="img" aria-label="오후 조회는 1번, 오전 조회는 2번입니다. 2번의 결과 2석을 먼저 표시하고 뒤늦은 1번의 5석은 반영하지 않습니다.">
+<text x="22" y="34" fill="var(--i)" font-size="19" text-anchor="start">나중에 고른 시간이 우선</text><path d="M23 65H396" fill="none" stroke="var(--i)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M389 59l7 6-7 6" fill="none" stroke="var(--i)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="383" y="45" fill="var(--i)" font-size="15" text-anchor="end">시간</text><path d="M45 77v140M129 77v140M252 77v140M357 77v140" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 5"/><rect x="12" y="89" width="68" height="41" rx="12" fill="#ffbc91"/><text x="46" y="116" fill="#203144" font-size="17" text-anchor="middle">오후</text><circle cx="28" cy="86" r="12" fill="#203144"/><text x="28" y="91" fill="#fff8e6" font-size="14" text-anchor="middle">1</text><path d="M81 109H313" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M306 103l7 6-7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="320" y="89" width="73" height="41" rx="12" fill="#ffbc91"/><text x="356" y="116" fill="#203144" font-size="18" text-anchor="middle">5석</text><path d="M329 125L382 95" fill="none" stroke="#882c21" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="96" y="158" width="68" height="41" rx="12" fill="#93e9d9"/><text x="130" y="185" fill="#203144" font-size="17" text-anchor="middle">오전</text><circle cx="112" cy="156" r="12" fill="#203144"/><text x="112" y="161" fill="#fff8e6" font-size="14" text-anchor="middle">2</text><path d="M166 179H204" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M197 173l7 6-7 6" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="212" y="158" width="80" height="41" rx="12" fill="#93e9d9"/><text x="252" y="185" fill="#203144" font-size="17" text-anchor="middle">✓ 2석</text><text x="45" y="238" fill="var(--i)" font-size="16" text-anchor="middle">첫 선택</text><text x="129" y="238" fill="var(--i)" font-size="16" text-anchor="middle">다시 선택</text><text x="252" y="238" fill="var(--brand)" font-size="16" text-anchor="middle">표시</text><text x="357" y="238" fill="var(--accent)" font-size="16" text-anchor="middle">무시</text>
+</svg>
+      <p class="takeaway">조회할 때마다 번호를 하나씩 늘립니다. 답이 오면 현재 화면에서 기다리는 번호와 같은지부터 확인합니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>오후에서 오전으로</span><b>2번을 기다림</b></li>
+    <li><span>2번이 먼저 도착</span><b>오전 2석 표시</b></li>
+    <li><span>1번이 늦게 도착</span><b>오전 2석 유지</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>조작과 응답 순서를 따로 정합니다</h2>
+      <p>테스트에서 첫 응답을 잡아 둡니다. 오전으로 바꾼 뒤 두 번째 응답부터 돌려주고, 그다음 첫 응답을 풀어 줍니다. 이때 주소의 시간대, 선택 단추와 남은 자리 수를 함께 확인합니다.</p>
+    </div>
+    <figure class="screen"><b>예시 기록</b><code>요청 1   slot=pm   대기
+요청 2   slot=am   대기
+응답 2   오전 2석    반영
+응답 1   오후 5석    무시
+<span>최종     slot=am   오전 2석</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$frontend-integration 과학관 시간대 단추에 잔여 좌석 API를 연결해 줘. 오후에서 오전으로 바꾸면 주소와 좌석 수가 함께 바뀌어야 해. 오후 응답이 나중에 와도 오전 결과를 유지하고 뒤로 가면 다시 오후가 선택되는지 확인해 줘.</p>
+  </section>
+  <details>
+    <summary>먼저 보낸 오후 요청이 나중에 실패한다면?</summary>
+    <p>오전 조회가 성공했다면 그대로 오전 2석을 보여 줍니다. 이전 요청의 오류 메시지로 화면을 덮지 않습니다. 오전 조회 자체가 실패하면 오전 선택을 유지하고 다시 시도할 수 있게 합니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="frontend-integration-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

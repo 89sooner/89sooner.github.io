@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>늦게 온 달 사진 · frontend-integration</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--mint);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">frontend-integration 스킬 · 다섯 살 버전</p>
+    <h1>늦게 온 달 사진</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="고양이 단이가 책상에 놓인 달 사진과 해 사진을 살펴봅니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c6e9df"/><path d="M0 47H420M0 131H420M73 0v47M325 47v84M169 131v75" fill="none" stroke="#b1dcd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="202" width="420" height="43" rx="0" fill="#e8ab76"/><path d="M0 202H420" fill="none" stroke="#ba7a54" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(89 126) rotate(0) scale(0.94)"><path d="M-31 71Q-73 90 -62 48" fill="none" stroke="#f79b60" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 88Q-39 17 -4 12Q33 14 40 88Z" fill="#32877d"/><path d="M-33 52h66M-37 68h74" fill="none" stroke="#fff8e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 -19L-40 -59L-14 -38Q0 -42 16 -38L40 -59L44 -15C65 62 -72 57 -44 -19Z" fill="#f79b60"/><path d="M-36 -30l1 -16 11 11M25 -35l11 -11 1 16" fill="#bd5149"/><ellipse cx="3" cy="14" rx="25" ry="17" fill="#ffe6c8"/><circle cx="-13" cy="-5" r="4" fill="#203144"/><circle cx="20" cy="-5" r="4" fill="#203144"/><path d="M-5 10q4 9 9 0q5 9 9 0M4 9v-4" fill="none" stroke="#203144" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="5" r="3.5" fill="#203144"/><path d="M31 7l23 -6M32 13l23 4M-29 7l-23 -6M-29 13l-23 4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-34" cy="84" r="13" fill="#f79b60"/><circle cx="27" cy="84" r="13" fill="#f79b60"/></g><g transform="translate(224 126) rotate(-13) scale(0.79)"><rect x="-72" y="-70" width="144" height="152" rx="10" fill="#fff8e6"/><rect x="-63" y="-61" width="126" height="109" rx="6" fill="#364e80"/><g transform="translate(0 -7) rotate(0) scale(1)"><path d="M0 -36A36 36 0 1 0 33 12A34 34 0 0 1 0 -36Z" fill="#ffe795"/><circle cx="-19" cy="-3" r="3" fill="#203144"/><path d="M-21 9q5 6 10 0" fill="none" stroke="#203144" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 -33l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#ffedb0"/></g><circle cx="0" cy="58" r="17" fill="#203144"/><text x="0" y="65" fill="#fff8e6" font-size="20" text-anchor="middle">1</text></g><g transform="translate(342 128) rotate(11) scale(0.8)"><rect x="-72" y="-70" width="144" height="152" rx="10" fill="#fff8e6"/><rect x="-63" y="-61" width="126" height="109" rx="6" fill="#8bcdf5"/><g transform="translate(0 -7) rotate(0) scale(1)"><path d="M0 -33v-13M0 33v13M33 0h13M-33 0h-13M24 24l9 9M-24 24l-9 9M24 -24l9 -9M-24 -24l-9 -9" fill="none" stroke="#ee8137" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="26" fill="#ffca52"/><circle cx="-9" cy="-3" r="2.7" fill="#203144"/><circle cx="9" cy="-3" r="2.7" fill="#203144"/><path d="M-6 6q6 8 12 0" fill="none" stroke="#203144" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="0" cy="58" r="17" fill="#203144"/><text x="0" y="65" fill="#fff8e6" font-size="20" text-anchor="middle">2</text></g>
+</svg>
+    </figure>
+    <p class="lead">고양이 단이에게 사진 기계가 생겼어요. 단추를 누르면 사진이 쏙! 액자에는 딱 한 장만 들어가요.</p>
+    <p class="grown"><b>어른 말로</b><code>frontend-integration</code> 내가 고른 것과 화면에 보이는 것이 꼭 맞게 이어요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="단이가 달 사진을 고르자 기계에 1번이 떠요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c6e9df"/><path d="M0 47H420M0 131H420M73 0v47M325 47v84M169 131v75" fill="none" stroke="#b1dcd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="202" width="420" height="43" rx="0" fill="#e8ab76"/><path d="M0 202H420" fill="none" stroke="#ba7a54" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="23" y="16" width="162" height="50" rx="24" fill="#fff8e6"/><text x="104" y="49" fill="#203144" font-size="20" text-anchor="middle">달 사진 주세요</text><path d="M92 60l18 19 9-19" fill="#fff8e6"/><g transform="translate(102 134) rotate(0) scale(0.78)"><path d="M-31 71Q-73 90 -62 48" fill="none" stroke="#f79b60" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 88Q-39 17 -4 12Q33 14 40 88Z" fill="#32877d"/><path d="M-33 52h66M-37 68h74" fill="none" stroke="#fff8e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 -19L-40 -59L-14 -38Q0 -42 16 -38L40 -59L44 -15C65 62 -72 57 -44 -19Z" fill="#f79b60"/><path d="M-36 -30l1 -16 11 11M25 -35l11 -11 1 16" fill="#bd5149"/><ellipse cx="3" cy="14" rx="25" ry="17" fill="#ffe6c8"/><circle cx="-13" cy="-5" r="4" fill="#203144"/><circle cx="20" cy="-5" r="4" fill="#203144"/><path d="M-5 10q4 9 9 0q5 9 9 0M4 9v-4" fill="none" stroke="#203144" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="5" r="3.5" fill="#203144"/><path d="M31 7l23 -6M32 13l23 4M-29 7l-23 -6M-29 13l-23 4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-34" cy="84" r="13" fill="#f79b60"/><circle cx="27" cy="84" r="13" fill="#f79b60"/></g><g transform="translate(298 117) rotate(0) scale(1)"><rect x="-82" y="-87" width="164" height="170" rx="18" fill="#203144"/><rect x="-74" y="-79" width="148" height="122" rx="9" fill="#fff1d8"/><rect x="-46" y="1" width="92" height="27" rx="14" fill="#203144"/><text x="0" y="21" fill="#fff8e6" font-size="17" text-anchor="middle">1번</text><rect x="-63" y="55" width="126" height="13" rx="6" fill="#131c25"/><g transform="translate(0 -39) rotate(0) scale(0.66)"><path d="M0 -36A36 36 0 1 0 33 12A34 34 0 0 1 0 -36Z" fill="#ffe795"/><circle cx="-19" cy="-3" r="3" fill="#203144"/><path d="M-21 9q5 6 10 0" fill="none" stroke="#203144" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 -33l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#ffedb0"/></g></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>달을 보여 줘!</h2>
+        <p class="say">단이가 달 단추를 톡 눌렀어요. “달 사진 주세요!” 사진 기계가 1번 표를 줬어요.</p>
+        <p class="grown"><b>어른 말로</b>단추를 누르면 사진을 보내 달라고 부탁해요. 어떤 부탁인지 알아볼 번호도 붙여요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="해를 고른 단이와 이번 부탁 번호 2번">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c6e9df"/><path d="M0 47H420M0 131H420M73 0v47M325 47v84M169 131v75" fill="none" stroke="#b1dcd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="202" width="420" height="43" rx="0" fill="#e8ab76"/><path d="M0 202H420" fill="none" stroke="#ba7a54" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="23" y="16" width="162" height="50" rx="24" fill="#fff8e6"/><text x="104" y="49" fill="#203144" font-size="20" text-anchor="middle">해를 볼래!</text><path d="M92 60l18 19 9-19" fill="#fff8e6"/><g transform="translate(104 134) rotate(0) scale(0.78)"><path d="M-31 71Q-73 90 -62 48" fill="none" stroke="#f79b60" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 88Q-39 17 -4 12Q33 14 40 88Z" fill="#32877d"/><path d="M-33 52h66M-37 68h74" fill="none" stroke="#fff8e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 -19L-40 -59L-14 -38Q0 -42 16 -38L40 -59L44 -15C65 62 -72 57 -44 -19Z" fill="#f79b60"/><path d="M-36 -30l1 -16 11 11M25 -35l11 -11 1 16" fill="#bd5149"/><ellipse cx="3" cy="14" rx="25" ry="17" fill="#ffe6c8"/><path d="M-20 -3q6 -9 12 0M12 -3q6 -9 12 0" fill="none" stroke="#203144" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 10q4 9 9 0q5 9 9 0M4 9v-4" fill="none" stroke="#203144" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="5" r="3.5" fill="#203144"/><path d="M31 7l23 -6M32 13l23 4M-29 7l-23 -6M-29 13l-23 4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-34" cy="84" r="13" fill="#f79b60"/><circle cx="27" cy="84" r="13" fill="#f79b60"/></g><g transform="translate(298 117) rotate(0) scale(1)"><rect x="-82" y="-87" width="164" height="170" rx="18" fill="#203144"/><rect x="-74" y="-79" width="148" height="122" rx="9" fill="#fff1d8"/><rect x="-46" y="1" width="92" height="27" rx="14" fill="#203144"/><text x="0" y="21" fill="#fff8e6" font-size="17" text-anchor="middle">2번</text><rect x="-63" y="55" width="126" height="13" rx="6" fill="#131c25"/><g transform="translate(0 -39) rotate(0) scale(0.66)"><path d="M0 -33v-13M0 33v13M33 0h13M-33 0h-13M24 24l9 9M-24 24l-9 9M24 -24l9 -9M-24 -24l-9 -9" fill="none" stroke="#ee8137" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="26" fill="#ffca52"/><circle cx="-9" cy="-3" r="2.7" fill="#203144"/><circle cx="9" cy="-3" r="2.7" fill="#203144"/><path d="M-6 6q6 8 12 0" fill="none" stroke="#203144" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M190 60l-16 8M194 76l-13 12" fill="none" stroke="#b04938" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>아니, 해가 더 좋아!</h2>
+        <p class="say">달 사진을 기다리다가 마음이 바뀌었어요. “지금은 해를 볼래!” 이번에는 2번 표예요.</p>
+        <p class="grown"><b>어른 말로</b>다시 고르면 두 번째 부탁이 새 기준이 돼요. 첫 번째 답이 아직 안 왔어도 괜찮아요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="단이가 든 2번 표와 액자 속 해 사진의 2번이 같아요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c6e9df"/><path d="M0 47H420M0 131H420M73 0v47M325 47v84M169 131v75" fill="none" stroke="#b1dcd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="202" width="420" height="43" rx="0" fill="#e8ab76"/><path d="M0 202H420" fill="none" stroke="#ba7a54" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(88 127) rotate(0) scale(0.9)"><path d="M-31 71Q-73 90 -62 48" fill="none" stroke="#f79b60" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 88Q-39 17 -4 12Q33 14 40 88Z" fill="#32877d"/><path d="M-33 52h66M-37 68h74" fill="none" stroke="#fff8e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 -19L-40 -59L-14 -38Q0 -42 16 -38L40 -59L44 -15C65 62 -72 57 -44 -19Z" fill="#f79b60"/><path d="M-36 -30l1 -16 11 11M25 -35l11 -11 1 16" fill="#bd5149"/><ellipse cx="3" cy="14" rx="25" ry="17" fill="#ffe6c8"/><path d="M-20 -3q6 -9 12 0M12 -3q6 -9 12 0" fill="none" stroke="#203144" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 10q4 9 9 0q5 9 9 0M4 9v-4" fill="none" stroke="#203144" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="5" r="3.5" fill="#203144"/><path d="M31 7l23 -6M32 13l23 4M-29 7l-23 -6M-29 13l-23 4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-34" cy="84" r="13" fill="#f79b60"/><circle cx="27" cy="84" r="13" fill="#f79b60"/></g><g transform="translate(152 140) rotate(12) scale(1)"><rect x="-22" y="-28" width="44" height="56" rx="7" fill="#fff8e6"/><text x="0" y="10" fill="#203144" font-size="30" text-anchor="middle">2</text></g><rect x="201" y="15" width="187" height="187" rx="9" fill="#9f654a"/><g transform="translate(295 102) rotate(0) scale(1.08)"><rect x="-72" y="-70" width="144" height="152" rx="10" fill="#fff8e6"/><rect x="-63" y="-61" width="126" height="109" rx="6" fill="#8bcdf5"/><g transform="translate(0 -7) rotate(0) scale(1)"><path d="M0 -33v-13M0 33v13M33 0h13M-33 0h-13M24 24l9 9M-24 24l-9 9M24 -24l9 -9M-24 -24l-9 -9" fill="none" stroke="#ee8137" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="26" fill="#ffca52"/><circle cx="-9" cy="-3" r="2.7" fill="#203144"/><circle cx="9" cy="-3" r="2.7" fill="#203144"/><path d="M-6 6q6 8 12 0" fill="none" stroke="#203144" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="0" cy="58" r="17" fill="#203144"/><text x="0" y="65" fill="#fff8e6" font-size="20" text-anchor="middle">2</text></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>해가 먼저 짠!</h2>
+        <p class="say">2번 해 사진이 먼저 나왔어요. “내가 고른 표랑 번호가 같네!” 단이가 액자에 쏙 끼웠어요.</p>
+        <p class="grown"><b>어른 말로</b>답이 오면 마지막에 부탁한 번호와 맞춰 봐요. 둘이 같으면 그 결과를 화면에 보여 줘요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="액자에는 2번 해 사진이 있고 1번 달 사진은 책상에 있어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c6e9df"/><path d="M0 47H420M0 131H420M73 0v47M325 47v84M169 131v75" fill="none" stroke="#b1dcd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="202" width="420" height="43" rx="0" fill="#e8ab76"/><path d="M0 202H420" fill="none" stroke="#ba7a54" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="211" y="15" width="187" height="187" rx="9" fill="#9f654a"/><g transform="translate(304 102) rotate(0) scale(1.08)"><rect x="-72" y="-70" width="144" height="152" rx="10" fill="#fff8e6"/><rect x="-63" y="-61" width="126" height="109" rx="6" fill="#8bcdf5"/><g transform="translate(0 -7) rotate(0) scale(1)"><path d="M0 -33v-13M0 33v13M33 0h13M-33 0h-13M24 24l9 9M-24 24l-9 9M24 -24l9 -9M-24 -24l-9 -9" fill="none" stroke="#ee8137" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="26" fill="#ffca52"/><circle cx="-9" cy="-3" r="2.7" fill="#203144"/><circle cx="9" cy="-3" r="2.7" fill="#203144"/><path d="M-6 6q6 8 12 0" fill="none" stroke="#203144" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="0" cy="58" r="17" fill="#203144"/><text x="0" y="65" fill="#fff8e6" font-size="20" text-anchor="middle">2</text></g><g transform="translate(96 102) rotate(0) scale(0.85)"><path d="M-31 71Q-73 90 -62 48" fill="none" stroke="#f79b60" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 88Q-39 17 -4 12Q33 14 40 88Z" fill="#32877d"/><path d="M-33 52h66M-37 68h74" fill="none" stroke="#fff8e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 -19L-40 -59L-14 -38Q0 -42 16 -38L40 -59L44 -15C65 62 -72 57 -44 -19Z" fill="#f79b60"/><path d="M-36 -30l1 -16 11 11M25 -35l11 -11 1 16" fill="#bd5149"/><ellipse cx="3" cy="14" rx="25" ry="17" fill="#ffe6c8"/><path d="M-20 -3q6 -9 12 0M12 -3q6 -9 12 0" fill="none" stroke="#203144" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5 10q4 9 9 0q5 9 9 0M4 9v-4" fill="none" stroke="#203144" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="5" r="3.5" fill="#203144"/><path d="M31 7l23 -6M32 13l23 4M-29 7l-23 -6M-29 13l-23 4" fill="none" stroke="#203144" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-34" cy="84" r="13" fill="#f79b60"/><circle cx="27" cy="84" r="13" fill="#f79b60"/></g><g transform="translate(116 184) rotate(16) scale(0.59)"><rect x="-72" y="-70" width="144" height="152" rx="10" fill="#fff8e6"/><rect x="-63" y="-61" width="126" height="109" rx="6" fill="#364e80"/><g transform="translate(0 -7) rotate(0) scale(1)"><path d="M0 -36A36 36 0 1 0 33 12A34 34 0 0 1 0 -36Z" fill="#ffe795"/><circle cx="-19" cy="-3" r="3" fill="#203144"/><path d="M-21 9q5 6 10 0" fill="none" stroke="#203144" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 -33l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#ffedb0"/></g><circle cx="0" cy="58" r="17" fill="#203144"/><text x="0" y="65" fill="#fff8e6" font-size="20" text-anchor="middle">1</text></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>달은 어디로 갈까?</h2>
+        <p class="say">뒤늦게 1번 달 사진이 나왔어요. “이건 아까 고른 거야.” 달 사진은 옆에 놓고 액자에 해를 남겼어요.</p>
+        <p class="grown"><b>어른 말로</b>늦게 도착한 옛 답이 지금 고른 결과를 덮지 않게 해요.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section class="ask">
+    <h2>이번엔 내가 말해 볼래요</h2>
+    <p>단이가 달 단추를 또 눌렀어요. 3번 표를 받았다면 몇 번 달 사진을 기다려야 할까요?</p>
+    <details>
+      <summary>친구의 대답 보기</summary>
+      <p>3번이요! 달 모양은 같아도 1번은 아까 찍은 사진이에요. 지금 달 곁에는 별이 더 보일지도 몰라요.</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

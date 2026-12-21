@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>두 주문을 옮기고 멈췄어요 · database-migration</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>database-migration</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>두 주문을 옮기고 멈췄어요</h1>
+      <p>테스트 DB에서 주문 코드 P와 C를 새 상태 컬럼의 paid와 cancelled로 바꾸고 있습니다. 두 건을 저장한 후 세 번째 주문을 처리하다 작업이 멈췄습니다. 처음부터 다시 해야 할까요?</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="일시 정지된 테스트 화면에 주문 01과 02가 변환된 채 표시됩니다. 주문 03은 대기 중이고 기록한 키는 02입니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#dcdfef"/>
+<rect x="0" y="195" width="420" height="50" rx="0" fill="#b69d8d"/>
+<rect x="19" y="20" width="249" height="170" rx="14" fill="#263746"/>
+<rect x="29" y="31" width="229" height="147" rx="8" fill="#fff9ec"/>
+<rect x="120" y="189" width="47" height="19" rx="2" fill="#263746"/>
+<rect x="88" y="207" width="110" height="8" rx="4" fill="#263746"/>
+<text x="49" y="60" font-size="18" fill="#263746" text-anchor="start">주문 이관</text>
+<rect x="151" y="43" width="86" height="25" rx="12" fill="#ffd39a"/>
+<text x="194" y="61" font-size="16" fill="#263746" text-anchor="middle">일시 정지</text>
+<text x="59" y="93" font-size="17" fill="#203746" text-anchor="middle">01</text>
+<text x="94" y="93" font-size="17" fill="#203746" text-anchor="middle">P</text>
+<path d="M112 87h20l-5 -5m5 5l-5 5" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="144" y="73" width="99" height="28" rx="5" fill="#87dec2"/>
+<text x="193" y="93" font-size="17" fill="#203746" text-anchor="middle">paid</text>
+<text x="59" y="126" font-size="17" fill="#203746" text-anchor="middle">02</text>
+<text x="94" y="126" font-size="17" fill="#203746" text-anchor="middle">C</text>
+<path d="M112 120h20l-5 -5m5 5l-5 5" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="144" y="106" width="99" height="28" rx="5" fill="#87dec2"/>
+<text x="193" y="126" font-size="17" fill="#203746" text-anchor="middle">cancelled</text>
+<text x="59" y="159" font-size="17" fill="#203746" text-anchor="middle">03</text>
+<text x="94" y="159" font-size="17" fill="#203746" text-anchor="middle">P</text>
+<path d="M112 153h20l-5 -5m5 5l-5 5" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="144" y="139" width="99" height="28" rx="5" fill="#e4e7ea"/>
+<text x="193" y="159" font-size="17" fill="#203746" text-anchor="middle">대기</text>
+<rect x="285" y="141" width="119" height="71" rx="10" fill="#263746"/>
+<rect x="304" y="148" width="80" height="8" rx="4" fill="#779aa4"/>
+<circle cx="387" cy="197" r="4" fill="#87dec2"/>
+<rect x="295" y="174" width="84" height="20" rx="5" fill="#13242c"/>
+<path d="M306 161V47l8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6 8 6 8 -6V161Z" fill="#fff9ec" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="346" y="86" font-size="16" fill="#263746" text-anchor="middle">저장한 키</text>
+<path d="M319 97h54" fill="none" stroke="#cabdab" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="346" y="137" font-size="33" fill="#168469" text-anchor="middle">02</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>마지막으로 저장한 키를 읽습니다</h2>
+      <p>첫 두 건과 마지막 주문 번호 02를 함께 저장했습니다. 세 번째 주문은 처리 도중 실패해 변경을 취소했습니다. 번호가 02보다 큰 주문을 찾으면 아직 채우지 않은 03이 나옵니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" role="img" aria-label="처음 두 주문을 확정하고, 재개할 때 세 번째 주문만 채웁니다. 한 번 더 실행해도 바뀌는 주문이 없습니다.">
+<text x="77" y="34" font-size="19" fill="var(--i)" text-anchor="middle">첫 묶음</text>
+<rect x="21" y="51" width="112" height="34" rx="7" fill="#87dec2"/>
+<text x="77" y="74" font-size="17" fill="#203746" text-anchor="middle">01  완료</text>
+<rect x="21" y="96" width="112" height="34" rx="7" fill="#87dec2"/>
+<text x="77" y="119" font-size="17" fill="#203746" text-anchor="middle">02  완료</text>
+<rect x="21" y="141" width="112" height="34" rx="7" fill="#e9e2d6"/>
+<text x="77" y="164" font-size="17" fill="#203746" text-anchor="middle">03  대기</text>
+<text x="77" y="211" font-size="18" fill="var(--brand)" text-anchor="middle">두 건 확정</text>
+<path d="M138 113h11l-5 -5m5 5l-5 5" fill="none" stroke="var(--i)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="210" y="34" font-size="19" fill="var(--i)" text-anchor="middle">재개</text>
+<rect x="154" y="51" width="112" height="34" rx="7" fill="#87dec2"/>
+<text x="210" y="74" font-size="17" fill="#203746" text-anchor="middle">01  완료</text>
+<rect x="154" y="96" width="112" height="34" rx="7" fill="#87dec2"/>
+<text x="210" y="119" font-size="17" fill="#203746" text-anchor="middle">02  완료</text>
+<rect x="154" y="141" width="112" height="34" rx="7" fill="#ffcc62"/>
+<text x="210" y="164" font-size="17" fill="#203746" text-anchor="middle">03  새로 완료</text>
+<text x="210" y="211" font-size="18" fill="var(--brand)" text-anchor="middle">한 건 추가</text>
+<path d="M271 113h11l-5 -5m5 5l-5 5" fill="none" stroke="var(--i)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="343" y="34" font-size="19" fill="var(--i)" text-anchor="middle">재실행</text>
+<rect x="287" y="51" width="112" height="34" rx="7" fill="#87dec2"/>
+<text x="343" y="74" font-size="17" fill="#203746" text-anchor="middle">01  완료</text>
+<rect x="287" y="96" width="112" height="34" rx="7" fill="#87dec2"/>
+<text x="343" y="119" font-size="17" fill="#203746" text-anchor="middle">02  완료</text>
+<rect x="287" y="141" width="112" height="34" rx="7" fill="#87dec2"/>
+<text x="343" y="164" font-size="17" fill="#203746" text-anchor="middle">03  완료</text>
+<text x="343" y="211" font-size="18" fill="var(--brand)" text-anchor="middle">변경 0건</text>
+</svg>
+      <p class="takeaway">처리한 행과 마지막 번호를 한 번에 저장합니다. 번호만 먼저 저장하면 변환을 끝내지 못한 주문을 건너뛸 수 있습니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>중단</span><b>02까지 저장</b></li>
+    <li><span>재개</span><b>03만 처리</b></li>
+    <li><span>다시 실행</span><b>변경 0건</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>바뀐 값도 하나씩 대조합니다</h2>
+      <p>작업 중에 주문이 추가되거나 수정되지 않는 예시입니다. 변환 전에 세 주문의 기대 상태를 따로 적어 둡니다. 실제 결과를 주문 번호로 맞춰 상태와 금액을 비교하고, 예전 프로그램이 원래 코드로 읽을 수 있는지도 확인합니다.</p>
+    </div>
+    <figure class="screen"><b>기대표와 실제 결과</b><code>주문    기대         실제
+01      paid         paid
+02      cancelled    cancelled
+03      paid         paid
+<span>누락 0건 · 중복 0건 · 차이 0건</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$database-migration 격리된 테스트 DB에서 주문 상태를 두 건씩 옮겨 줘. 세 번째 주문 처리 중에 실패를 넣고 재개해 줘. 한 번에 마친 결과와 같은지, 기존 코드가 유지되고 원래 상태로 복구되는지도 확인해 줘.</p>
+  </section>
+  <details>
+    <summary>코드 X인 주문을 만나면 어떻게 하나요?</summary>
+    <p>변환 규칙에 X가 없으면 해당 묶음을 취소하고 마지막으로 확정한 번호를 유지합니다. X의 의미를 확인한 뒤 변환 규칙과 기대표를 함께 보완하고 다시 실행합니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="database-migration-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

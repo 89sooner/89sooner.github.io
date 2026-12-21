@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>같은 주소로 보낸 두 요청의 순서 · frontend-integration 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>frontend-integration</code></div>
+      <h1>같은 주소로 보낸 두 요청의 순서</h1>
+      <p>과학관 예약자가 오전, 오후, 다시 오전으로 바꾼다. 첫 번째 오전 조회는 2석, 세 번째는 1석을 읽었다. 두 요청의 주소가 같아서, 주소만 확인하면 늦게 온 첫 응답이 최신 잔여석을 덮을 수 있다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+      <svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="요청 세 개가 끝나는 순서는 여섯 가지입니다. 어느 순서에서도 3번 요청의 결과만 화면에 남아야 합니다.">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#102e3a"/><text x="22" y="33" fill="#79e5c1" font-size="16" text-anchor="start">RESPONSE ORDER</text><text x="378" y="33" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  37</text><text x="22" y="90" fill="#ffffff" font-size="45" text-anchor="start">3! = 6</text><text x="376" y="86" fill="#e8f3ff" font-size="17" text-anchor="end">도착 순서 6가지</text><path d="M22 112H378" fill="none" stroke="#668693" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(40 149) rotate(0) scale(1)"><path d="M0 0H70" fill="none" stroke="#a7c1cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="15" fill="#e8f3ff"/><text x="0" y="6" fill="#102e3a" font-size="17" text-anchor="middle">1</text><circle cx="35" cy="0" r="15" fill="#e8f3ff"/><text x="35" y="6" fill="#102e3a" font-size="17" text-anchor="middle">2</text><circle cx="70" cy="0" r="15" fill="#79e5c1"/><text x="70" y="6" fill="#102e3a" font-size="17" text-anchor="middle">3</text></g><g transform="translate(165 149) rotate(0) scale(1)"><path d="M0 0H70" fill="none" stroke="#a7c1cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="15" fill="#e8f3ff"/><text x="0" y="6" fill="#102e3a" font-size="17" text-anchor="middle">1</text><circle cx="35" cy="0" r="15" fill="#79e5c1"/><text x="35" y="6" fill="#102e3a" font-size="17" text-anchor="middle">3</text><circle cx="70" cy="0" r="15" fill="#e8f3ff"/><text x="70" y="6" fill="#102e3a" font-size="17" text-anchor="middle">2</text></g><g transform="translate(290 149) rotate(0) scale(1)"><path d="M0 0H70" fill="none" stroke="#a7c1cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="15" fill="#e8f3ff"/><text x="0" y="6" fill="#102e3a" font-size="17" text-anchor="middle">2</text><circle cx="35" cy="0" r="15" fill="#e8f3ff"/><text x="35" y="6" fill="#102e3a" font-size="17" text-anchor="middle">1</text><circle cx="70" cy="0" r="15" fill="#79e5c1"/><text x="70" y="6" fill="#102e3a" font-size="17" text-anchor="middle">3</text></g><g transform="translate(40 201) rotate(0) scale(1)"><path d="M0 0H70" fill="none" stroke="#a7c1cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="15" fill="#e8f3ff"/><text x="0" y="6" fill="#102e3a" font-size="17" text-anchor="middle">2</text><circle cx="35" cy="0" r="15" fill="#79e5c1"/><text x="35" y="6" fill="#102e3a" font-size="17" text-anchor="middle">3</text><circle cx="70" cy="0" r="15" fill="#e8f3ff"/><text x="70" y="6" fill="#102e3a" font-size="17" text-anchor="middle">1</text></g><g transform="translate(165 201) rotate(0) scale(1)"><path d="M0 0H70" fill="none" stroke="#a7c1cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="15" fill="#79e5c1"/><text x="0" y="6" fill="#102e3a" font-size="17" text-anchor="middle">3</text><circle cx="35" cy="0" r="15" fill="#e8f3ff"/><text x="35" y="6" fill="#102e3a" font-size="17" text-anchor="middle">1</text><circle cx="70" cy="0" r="15" fill="#e8f3ff"/><text x="70" y="6" fill="#102e3a" font-size="17" text-anchor="middle">2</text></g><g transform="translate(290 201) rotate(0) scale(1)"><path d="M0 0H70" fill="none" stroke="#a7c1cd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="0" r="15" fill="#79e5c1"/><text x="0" y="6" fill="#102e3a" font-size="17" text-anchor="middle">3</text><circle cx="35" cy="0" r="15" fill="#e8f3ff"/><text x="35" y="6" fill="#102e3a" font-size="17" text-anchor="middle">2</text><circle cx="70" cy="0" r="15" fill="#e8f3ff"/><text x="70" y="6" fill="#102e3a" font-size="17" text-anchor="middle">1</text></g>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>답을 받은 순간에 번호를 비교한다</h2>
+      <p>이 목록에서 조회를 시작할 때 번호를 올리고, 응답을 처리할 함수에도 그 번호를 넘긴다. 세 요청이 모두 진행 중일 때 현재 번호는 3이다. 3번 응답이 오기 전에는 1번의 성공과 2번의 실패 모두 로딩 표시를 끄면 안 된다. 3번이 끝난 뒤에는 어떤 이전 답도 결과를 덮지 못한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="조회할 때마다 목록에 새 번호를 부여합니다. 선택한 오전의 현재 번호 3과 응답 번호를 비교해 일치할 때만 상태를 갱신합니다.">
+<g class="port" transform="translate(200 43)">
+<rect x="-135" y="-33" width="270" height="66" rx="15"/>
+<path d="M-123 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">시간대 선택</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">오전 → 오후 → 오전</text>
+</g>
+<path d="M200 76V96H104V112" fill="none" stroke="var(--wire)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 106l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 76V96H296V112" fill="none" stroke="var(--wire)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 149)">
+<rect x="-87" y="-33" width="174" height="66" rx="6"/>
+<path d="M-75 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">목록 상태</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">현재 번호 3</text>
+</g>
+<g class="unit" transform="translate(296 149)">
+<rect x="-87" y="-33" width="174" height="66" rx="6"/>
+<path d="M-75 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">조회 결과</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">요청 번호와 응답</text>
+</g>
+<path d="M104 182V202H296V182M200 202V218" fill="none" stroke="var(--wire)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 255)">
+<rect x="-125" y="-33" width="250" height="66" rx="6"/>
+<path d="M-113 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">응답 번호 비교</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">현재 번호와 같은가?</text>
+</g>
+<path d="M200 288V308H104V324" fill="none" stroke="var(--wire)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 318l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 288V308H296V324" fill="none" stroke="var(--wire)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 361)">
+<rect x="-90" y="-33" width="180" height="66" rx="6"/>
+<path d="M-78 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">다름 · 1번과 2번</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">현재 상태 유지</text>
+</g>
+<g class="end" transform="translate(296 361)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">같음 · 3번</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">오전 1석 표시</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">from itertools import permutations
+
+responses = {
+    1: ("오전", 2),
+    2: ("오후", None),  # 조회 실패
+    3: ("오전", 1),
+}
+
+def finish(state, number, result):
+    latest, _, _, _ = state
+    if number != latest:
+        return state
+    slot, count = result
+    phase = "실패" if count is None else "완료"
+    return (latest, slot, phase, count)
+
+checked = 0
+pending = (3, "오전", "조회 중", None)
+expected = (3, "오전", "완료", 1)
+for order in permutations(responses):
+    state = pending
+    for index, number in enumerate(order):
+        state = finish(state, number, responses[number])
+        arrived = 3 in order[:index + 1]
+        assert state == (expected if arrived else pending)
+    checked += 1
+
+assert checked == 6
+print(f"도착 순서 {checked}가지 통과")
+print(f"{state[1]} {state[3]}석")
+
+failed = finish(pending, 3, ("오전", None))
+assert failed == (3, "오전", "실패", None)
+retry = (4, "오전", "조회 중", None)
+empty = finish(retry, 4, ("오전", 0))
+assert empty == (4, "오전", "완료", 0)
+print(f"{failed[2]} → 재시도 → {empty[3]}석")</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">도착 순서 6가지 통과
+오전 1석
+실패 → 재시도 → 0석</code>
+    <p>세 요청이 모두 시작된 뒤 응답 하나가 끝날 때마다 상태를 검사한다. 마지막 화면만 검사하면 중간에 잠깐 나타난 오류를 놓친다. 별도 사례로 현재 조회의 실패와 재시도 후 실제 0석인 경우도 검증한다. 이 코드는 한 목록의 상태 전환만 다루므로 브라우저에서 주소와 선택값의 복원도 따로 시험한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$frontend-integration 예약 화면에서 오전, 오후, 다시 오전 조회를 연달아 시작해 줘. 세 응답의 완료 순서 여섯 가지를 테스트에서 직접 제어하고, 오래된 결과와 오류가 조회 중 표시나 최신 잔여석을 덮지 않게 해 줘. 실제 브라우저에서 뒤로 가기와 재시도도 확인해 줘.</p>
+    <details>
+      <summary>요청을 취소했다면 번호 확인을 생략해도 될까?</summary>
+      <p>취소하는 순간 이전 응답이 이미 도착해 후속 처리를 기다리고 있을 수 있다. 취소는 불필요한 일을 줄여 준다. 화면을 갱신하는 시점에는 그 응답이 여전히 현재 요청의 것인지도 확인한다. 사용 중인 도구가 이를 보장한다면 같은 처리를 중복해서 만들 필요는 없다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="frontend-integration-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

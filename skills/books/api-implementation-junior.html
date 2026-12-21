@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연장 버튼을 두 번 눌렀다면 · api-implementation</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>api-implementation</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>연장 버튼을 두 번 눌렀다면</h1>
+      <p>도서관 앱에서 대출을 일주일 연장했습니다. 화면에는 “응답 지연”이 떴지만 서버는 반납일을 10일에서 17일로 바꿨습니다. 다시 보내기를 누르면 24일까지 늘어날까요?</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="도서관 앱은 날짜 변경을 확인하지 못해 다시 보내기 버튼을 보여 주고 서버의 대출표에는 이미 17일이 적혀 있습니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#dce6f5"/>
+<rect x="0" y="204" width="420" height="41" rx="0" fill="#efc29a"/>
+<rect x="24" y="14" width="148" height="220" rx="18" fill="#183847"/>
+<rect x="31" y="22" width="134" height="202" rx="12" fill="#fffaf1"/>
+<rect x="78" y="26" width="40" height="5" rx="3" fill="#183847"/>
+<text x="98" y="59" fill="#183847" text-anchor="middle" font-size="19">대출 연장</text>
+<path d="M49 74h98" fill="none" stroke="#d1cabb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="98" y="102" fill="#b54224" text-anchor="middle" font-size="18">응답 지연</text>
+<text x="98" y="134" fill="#183847" text-anchor="middle" font-size="17">요청 R7</text>
+<rect x="43" y="159" width="110" height="41" rx="9" fill="#17685f"/>
+<text x="98" y="187" fill="#fffaf1" text-anchor="middle" font-size="17">다시 보내기</text>
+<path d="M183 79h58l-8-8m8 8-8 8" fill="none" stroke="#183847" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M240 152h-50l8-8m-8 8 8 8" fill="none" stroke="#b54224" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M207 143l17 18m0-18-17 18" fill="none" stroke="#b54224" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="256" y="37" width="144" height="159" rx="10" fill="#6f8ba9"/>
+<rect x="263" y="43" width="130" height="147" rx="7" fill="#fffaf1"/>
+<rect x="299" y="28" width="61" height="21" rx="6" fill="#183847"/>
+<text x="328" y="82" fill="#183847" text-anchor="middle" font-size="19">대출표</text>
+<path d="M277 97h102" fill="none" stroke="#c6c8b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="328" y="126" fill="#183847" text-anchor="middle" font-size="18">반납일 17일</text>
+<text x="328" y="165" fill="#17685f" text-anchor="middle" font-size="16">R7 처리 완료</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>한 번의 부탁에 번호 하나</h2>
+      <p>앱은 첫 요청에 R7이라는 번호를 붙입니다. 같은 부탁을 다시 보낼 때도 이 번호를 그대로 씁니다. 서버는 누가 어느 대출에 며칠을 더해 달라고 했는지 확인하고, 같은 부탁이면 첫 결과를 돌려줍니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="앱에서 두 번 전송한 R7 요청이 서버에 도달합니다. 최초 요청만 기록을 바꾸고, 두 번째 요청에는 저장된 결과를 돌려줍니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#f4f7ee"/>
+<text x="60" y="34" fill="#183847" text-anchor="middle" font-size="18">앱</text>
+<text x="346" y="34" fill="#183847" text-anchor="middle" font-size="18">서버</text>
+<path d="M60 46V229M346 46V229" fill="none" stroke="#9bb9b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 65H346l-9-7m9 7-9 7" fill="none" stroke="#183847" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="177" y="55" fill="#183847" text-anchor="middle" font-size="16">R7 요청</text>
+<path d="M346 108H209m-30 0H60l9-7m-9 7 9 7" fill="none" stroke="#b24226" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M185 98l16 20m0-20-16 20" fill="none" stroke="#b24226" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="122" y="96" fill="#973914" text-anchor="middle" font-size="16">응답 유실</text>
+<rect x="275" y="78" width="134" height="38" rx="7" fill="#ffc65c"/>
+<text x="342" y="103" fill="#183847" text-anchor="middle" font-size="17">17일로 변경</text>
+<path d="M60 158H346l-9-7m9 7-9 7" fill="none" stroke="#183847" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="177" y="148" fill="#183847" text-anchor="middle" font-size="16">R7 재전송</text>
+<path d="M346 210H60l9-7m-9 7 9 7" fill="none" stroke="#17685f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="170" y="198" fill="#17685f" text-anchor="middle" font-size="17">반납일 17일</text>
+<rect x="275" y="171" width="134" height="32" rx="6" fill="#78d7bc"/>
+<text x="342" y="193" fill="#183847" text-anchor="middle" font-size="17">기록 조회</text>
+</svg>
+      <p class="takeaway">앱이 응답을 받지 못했어도 서버에는 이미 연장 기록이 남았을 수 있습니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>처리 전</span><b>10일 · 0건</b></li>
+    <li><span>첫 요청</span><b>17일 · 1건</b></li>
+    <li><span>다시 보내기</span><b>17일 · 1건</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>응답과 대출표를 함께 봅니다</h2>
+      <p>테스트 앱에서 같은 번호로 두 번 보내고, 반환된 날짜와 실제 대출표를 대조합니다. 다른 사람이 같은 번호를 보냈을 때는 기록을 보여 주거나 반납일을 바꾸면 안 됩니다.</p>
+    </div>
+    <figure class="screen"><b>테스트 서버 기록</b><code>본인 R7  변경  17일
+<span>본인 R7  조회  17일</span>
+타인 R7  거절
+연장 기록 1건</code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$api-implementation 내 대출만 일주일 연장할 수 있게 API를 만들어 줘. 테스트 DB에서 첫 응답이 유실된 상황을 만들고 같은 요청을 다시 보내도 일주일만 늘어나는지, 다른 사람은 연장할 수 없는지 확인해 줘.</p>
+  </section>
+  <details>
+    <summary>재전송할 때 새 번호를 보내면 어떻게 될까요?</summary>
+    <p>서버는 새로운 연장 신청으로 받아들일 수 있습니다. 결과를 확인하지 못한 채 같은 신청을 다시 보낼 때는 처음에 보낸 번호와 내용을 그대로 사용합니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="api-implementation-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

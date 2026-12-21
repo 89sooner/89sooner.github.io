@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>별표 쪽지를 한 번 더! · api-implementation</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--mint);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">api-implementation 스킬 · 다섯 살 버전</p>
+    <h1>별표 쪽지를 한 번 더!</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="고양이가 달 그림책을 들고 열흘에 돌려줄 책을 조금 더 보고 싶다고 부탁해요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#bde1d5"/><rect x="0" y="163" width="420" height="82" rx="0" fill="#e6ad7c"/><rect x="0" y="165" width="420" height="6" rx="0" fill="#b57048"/><path d="M0 208h420M110 170l-7 75M296 170l11 75" fill="none" stroke="#cd905c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(243 15) scale(1)"><rect x="0" y="0" width="157" height="68" rx="6" fill="#ac694b"/><rect x="6" y="0" width="145" height="59" rx="1" fill="#805347"/><rect x="11" y="17" width="15" height="42" rx="2" fill="#fc8069"/><rect x="28" y="7" width="15" height="52" rx="2" fill="#ffc65c"/><rect x="45" y="9" width="15" height="50" rx="2" fill="#78d7bc"/><rect x="62" y="19" width="15" height="40" rx="2" fill="#8bc1ef"/><rect x="79" y="11" width="15" height="48" rx="2" fill="#faf0ce"/><rect x="96" y="23" width="15" height="36" rx="2" fill="#ffc65c"/><rect x="113" y="13" width="15" height="46" rx="2" fill="#bcadeb"/><rect x="130" y="9" width="15" height="50" rx="2" fill="#fc8069"/></g>
+<g transform="translate(86 102) scale(1.22)"><path d="M21 56Q48 61 51 39Q52 27 43 30" fill="none" stroke="#f6ab6d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="42" r="28" fill="#327994"/><path d="M-21 35l-11 11m53-11 15-10" fill="none" stroke="#ffae6c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-39 0L-35 -41L-13 -26Q0 -31 13 -26L35 -41L39 0Q39 28 0 28Q-39 28 -39 0Z" fill="#ffba76" stroke="#a45131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 -31l10 9-11 4ZM31 -31l-10 9 11 4Z" fill="#e77862" stroke="#e77862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 -23v6M0 -24v8M7 -23v6" fill="none" stroke="#bc6236" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-16" cy="-2" r="3.6" fill="#183847"/><circle cx="16" cy="-2" r="3.6" fill="#183847"/><circle cx="-24" cy="8" r="5" fill="#f58976"/><circle cx="24" cy="8" r="5" fill="#f58976"/><path d="M-3 3H3L0 6Z" fill="#183847" stroke="#183847" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 11q3 6 7 0q4 6 7 0" fill="none" stroke="#183847" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 3l-15-2m15 9-14 3M31 3l15-2m-15 9 14 3" fill="none" stroke="#183847" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(327 125) scale(0.89)"><rect x="-36" y="-29" width="72" height="94" rx="35" fill="#754844"/><circle cx="0" cy="34" r="26" fill="#facf96"/><path d="M-9 35l3 4 3-4m4 0 3 4 3-4m-9 10 3 4 3-4" fill="none" stroke="#9e5f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-33 -9l-8-25 22 10M33 -9l8-25-22 10" fill="#754844" stroke="#754844" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-17" cy="-1" r="21" fill="#fffaf1"/><circle cx="17" cy="-1" r="21" fill="#fffaf1"/><circle cx="-16" cy="0" r="7" fill="#183847"/><circle cx="16" cy="0" r="7" fill="#183847"/><circle cx="-18" cy="-2" r="2" fill="#fffaf1"/><circle cx="14" cy="-2" r="2" fill="#fffaf1"/><path d="M-6 10H6L0 19Z" fill="#ffc65c" stroke="#be611b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 24l-17 15M31 24l10 18" fill="none" stroke="#754844" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(140 172) scale(1.18)"><rect x="-34" y="-39" width="68" height="89" rx="6" fill="#183847"/><rect x="-29" y="-34" width="61" height="81" rx="6" fill="#fffaf1"/><rect x="-34" y="-42" width="68" height="82" rx="6" fill="#336bad"/><rect x="-34" y="-42" width="8" height="83" rx="3" fill="#183847"/><circle cx="4" cy="-4" r="20" fill="#fff7b5"/><circle cx="13" cy="-10" r="17" fill="#336bad"/><circle cx="20" cy="13" r="3" fill="#fffaf1"/><circle cx="-12" cy="-26" r="3" fill="#fffaf1"/></g>
+<g transform="translate(210 90) scale(0.94)"><rect x="-44" y="-34" width="88" height="88" rx="12" fill="#183847"/><rect x="-41" y="-31" width="82" height="82" rx="10" fill="#fffaf1"/><rect x="-41" y="-31" width="82" height="23" rx="7" fill="#fc8069"/><path d="M-23 -39v17M23 -39v17" fill="none" stroke="#183847" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="0" y="36" fill="#183847" text-anchor="middle" font-size="41">10</text></g>
+<g transform="translate(243 205) scale(0.88)"><rect x="-40" y="-26" width="80" height="52" rx="6" fill="#a86a3b"/><rect x="-38" y="-24" width="76" height="48" rx="6" fill="#fffaf1"/><g transform="translate(-15 -1) scale(0.7)"><path d="M0 -21L6 -7L22 -6L10 5L13 20L0 12L-13 20L-10 5L-22 -6L-6 -7Z" fill="#ffc65c" stroke="#af571e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M6 -7h21M6 3h17M6 13h21" fill="none" stroke="#467574" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+    </figure>
+    <p class="lead">오늘은 달 그림책을 돌려주는 날이에요. 그런데 달에 간 생쥐가 아직 집으로 돌아오지 못했대요!</p>
+    <p class="grown"><b>어른 말로</b><code>api-implementation</code> 앱으로 보낸 부탁을 서버가 확인하고 처리한 뒤 대답하게 만들어요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="고양이가 별표 쪽지를 내밀고 부엉이 선생님이 달 그림책과 빌린 친구를 확인해요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#bde1d5"/><rect x="0" y="163" width="420" height="82" rx="0" fill="#e6ad7c"/><rect x="0" y="165" width="420" height="6" rx="0" fill="#b57048"/><path d="M0 208h420M110 170l-7 75M296 170l11 75" fill="none" stroke="#cd905c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(134 10) scale(1)"><rect x="0" y="0" width="157" height="68" rx="6" fill="#ac694b"/><rect x="6" y="0" width="145" height="59" rx="1" fill="#805347"/><rect x="11" y="17" width="15" height="42" rx="2" fill="#fc8069"/><rect x="28" y="7" width="15" height="52" rx="2" fill="#ffc65c"/><rect x="45" y="9" width="15" height="50" rx="2" fill="#78d7bc"/><rect x="62" y="19" width="15" height="40" rx="2" fill="#8bc1ef"/><rect x="79" y="11" width="15" height="48" rx="2" fill="#faf0ce"/><rect x="96" y="23" width="15" height="36" rx="2" fill="#ffc65c"/><rect x="113" y="13" width="15" height="46" rx="2" fill="#bcadeb"/><rect x="130" y="9" width="15" height="50" rx="2" fill="#fc8069"/></g>
+<g transform="translate(73 122) scale(1.08)"><path d="M21 56Q48 61 51 39Q52 27 43 30" fill="none" stroke="#f6ab6d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="42" r="28" fill="#327994"/><path d="M-21 35l-11 11m53-11 15-10" fill="none" stroke="#ffae6c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-39 0L-35 -41L-13 -26Q0 -31 13 -26L35 -41L39 0Q39 28 0 28Q-39 28 -39 0Z" fill="#ffba76" stroke="#a45131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 -31l10 9-11 4ZM31 -31l-10 9 11 4Z" fill="#e77862" stroke="#e77862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 -23v6M0 -24v8M7 -23v6" fill="none" stroke="#bc6236" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-16" cy="-2" r="3.6" fill="#183847"/><circle cx="16" cy="-2" r="3.6" fill="#183847"/><circle cx="-24" cy="8" r="5" fill="#f58976"/><circle cx="24" cy="8" r="5" fill="#f58976"/><path d="M-3 3H3L0 6Z" fill="#183847" stroke="#183847" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 11q3 6 7 0q4 6 7 0" fill="none" stroke="#183847" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 3l-15-2m15 9-14 3M31 3l15-2m-15 9 14 3" fill="none" stroke="#183847" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(350 114) scale(1.08)"><rect x="-36" y="-29" width="72" height="94" rx="35" fill="#754844"/><circle cx="0" cy="34" r="26" fill="#facf96"/><path d="M-9 35l3 4 3-4m4 0 3 4 3-4m-9 10 3 4 3-4" fill="none" stroke="#9e5f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-33 -9l-8-25 22 10M33 -9l8-25-22 10" fill="#754844" stroke="#754844" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-17" cy="-1" r="21" fill="#fffaf1"/><circle cx="17" cy="-1" r="21" fill="#fffaf1"/><circle cx="-16" cy="0" r="7" fill="#183847"/><circle cx="16" cy="0" r="7" fill="#183847"/><circle cx="-18" cy="-2" r="2" fill="#fffaf1"/><circle cx="14" cy="-2" r="2" fill="#fffaf1"/><path d="M-6 10H6L0 19Z" fill="#ffc65c" stroke="#be611b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 24l-17 15M31 24l10 18" fill="none" stroke="#754844" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(210 127) scale(1.34)"><rect x="-40" y="-26" width="80" height="52" rx="6" fill="#a86a3b"/><rect x="-38" y="-24" width="76" height="48" rx="6" fill="#fffaf1"/><g transform="translate(-15 -1) scale(0.7)"><path d="M0 -21L6 -7L22 -6L10 5L13 20L0 12L-13 20L-10 5L-22 -6L-6 -7Z" fill="#ffc65c" stroke="#af571e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M6 -7h21M6 3h17M6 13h21" fill="none" stroke="#467574" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(103 191) scale(0.87)"><rect x="-34" y="-39" width="68" height="89" rx="6" fill="#183847"/><rect x="-29" y="-34" width="61" height="81" rx="6" fill="#fffaf1"/><rect x="-34" y="-42" width="68" height="82" rx="6" fill="#336bad"/><rect x="-34" y="-42" width="8" height="83" rx="3" fill="#183847"/><circle cx="4" cy="-4" r="20" fill="#fff7b5"/><circle cx="13" cy="-10" r="17" fill="#336bad"/><circle cx="20" cy="13" r="3" fill="#fffaf1"/><circle cx="-12" cy="-26" r="3" fill="#fffaf1"/></g>
+<path d="M125 116h21l-7-7m7 7-7 7M273 116h21l-7-7m7 7-7 7" fill="none" stroke="#183847" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="331" cy="196" r="24" fill="#19655e"/>
+<path d="M318 196l9 10 18-21" fill="none" stroke="#fffaf1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>내가 빌린 책이에요</h2>
+        <p class="say">“끝까지 읽고 싶어요.” 고양이가 별표 쪽지를 내밀었어요. 부엉이 선생님이 누가 빌린 책인지 살펴봐요.</p>
+        <p class="grown"><b>어른 말로</b>서버는 부탁한 사람이 이 책을 빌린 사람인지 확인해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="달력의 열흘에서 열이렛날로 화살표가 이어지고 장부에는 별 한 개가 찍혔어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#bde1d5"/><rect x="0" y="163" width="420" height="82" rx="0" fill="#e6ad7c"/><rect x="0" y="165" width="420" height="6" rx="0" fill="#b57048"/><path d="M0 208h420M110 170l-7 75M296 170l11 75" fill="none" stroke="#cd905c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(76 71) scale(1.16)"><rect x="-44" y="-34" width="88" height="88" rx="12" fill="#183847"/><rect x="-41" y="-31" width="82" height="82" rx="10" fill="#fffaf1"/><rect x="-41" y="-31" width="82" height="23" rx="7" fill="#fc8069"/><path d="M-23 -39v17M23 -39v17" fill="none" stroke="#183847" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="0" y="36" fill="#183847" text-anchor="middle" font-size="41">10</text></g>
+<g transform="translate(340 71) scale(1.16)"><rect x="-44" y="-34" width="88" height="88" rx="12" fill="#183847"/><rect x="-41" y="-31" width="82" height="82" rx="10" fill="#fffaf1"/><rect x="-41" y="-31" width="82" height="23" rx="7" fill="#fc8069"/><path d="M-23 -39v17M23 -39v17" fill="none" stroke="#183847" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="0" y="36" fill="#183847" text-anchor="middle" font-size="41">17</text></g>
+<path d="M144 81H272l-14-14m14 14-14 14" fill="none" stroke="#183847" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="205" y="59" fill="#183847" text-anchor="middle" font-size="23">7일 더</text>
+<rect x="109" y="148" width="201" height="82" rx="6" fill="#5d6f99"/>
+<rect x="115" y="143" width="189" height="81" rx="6" fill="#fffaf1"/>
+<path d="M210 145v75M128 169h61M128 187h45M128 205h56" fill="none" stroke="#92abbb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(254 183) scale(1.24)"><path d="M0 -21L6 -7L22 -6L10 5L13 20L0 12L-13 20L-10 5L-22 -6L-6 -7Z" fill="#ffc65c" stroke="#af571e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>일주일 더 읽어도 돼요</h2>
+        <p class="say">“좋아! 10일에서 일곱 밤을 더 자고 17일에 가져오렴.” 선생님이 장부에 별을 하나 찍었어요.</p>
+        <p class="grown"><b>어른 말로</b>반납일을 바꾸고 어느 부탁을 들어줬는지 함께 적어요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="대답을 못 들은 고양이가 아까와 같은 별표 쪽지를 내밀어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#bde1d5"/><rect x="0" y="163" width="420" height="82" rx="0" fill="#e6ad7c"/><rect x="0" y="165" width="420" height="6" rx="0" fill="#b57048"/><path d="M0 208h420M110 170l-7 75M296 170l11 75" fill="none" stroke="#cd905c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(82 121) scale(1.14)"><path d="M21 56Q48 61 51 39Q52 27 43 30" fill="none" stroke="#f6ab6d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="42" r="28" fill="#327994"/><path d="M-21 35l-11 11m53-11 15-10" fill="none" stroke="#ffae6c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-39 0L-35 -41L-13 -26Q0 -31 13 -26L35 -41L39 0Q39 28 0 28Q-39 28 -39 0Z" fill="#ffba76" stroke="#a45131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 -31l10 9-11 4ZM31 -31l-10 9 11 4Z" fill="#e77862" stroke="#e77862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 -23v6M0 -24v8M7 -23v6" fill="none" stroke="#bc6236" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-16" cy="-2" r="3.6" fill="#183847"/><circle cx="16" cy="-2" r="3.6" fill="#183847"/><circle cx="-24" cy="8" r="5" fill="#f58976"/><circle cx="24" cy="8" r="5" fill="#f58976"/><path d="M-3 3H3L0 6Z" fill="#183847" stroke="#183847" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 15q6-8 12 0" fill="none" stroke="#183847" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 3l-15-2m15 9-14 3M31 3l15-2m-15 9 14 3" fill="none" stroke="#183847" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(333 119) scale(1.02)"><rect x="-36" y="-29" width="72" height="94" rx="35" fill="#754844"/><circle cx="0" cy="34" r="26" fill="#facf96"/><path d="M-9 35l3 4 3-4m4 0 3 4 3-4m-9 10 3 4 3-4" fill="none" stroke="#9e5f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-33 -9l-8-25 22 10M33 -9l8-25-22 10" fill="#754844" stroke="#754844" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-17" cy="-1" r="21" fill="#fffaf1"/><circle cx="17" cy="-1" r="21" fill="#fffaf1"/><circle cx="-16" cy="0" r="7" fill="#183847"/><circle cx="16" cy="0" r="7" fill="#183847"/><circle cx="-18" cy="-2" r="2" fill="#fffaf1"/><circle cx="14" cy="-2" r="2" fill="#fffaf1"/><path d="M-6 10H6L0 19Z" fill="#ffc65c" stroke="#be611b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 24l-17 15M31 24l10 18" fill="none" stroke="#754844" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(210 161) scale(1.26)"><rect x="-40" y="-26" width="80" height="52" rx="6" fill="#a86a3b"/><rect x="-38" y="-24" width="76" height="48" rx="6" fill="#fffaf1"/><g transform="translate(-15 -1) scale(0.7)"><path d="M0 -21L6 -7L22 -6L10 5L13 20L0 12L-13 20L-10 5L-22 -6L-6 -7Z" fill="#ffc65c" stroke="#af571e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M6 -7h21M6 3h17M6 13h21" fill="none" stroke="#467574" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M292 61q-55-44-118 0m-46 12 22-7m-22 7 12-18" fill="none" stroke="#297469" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M151 43l22 23m0-23-22 23" fill="none" stroke="#ae4027" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74 37q1-16 16-16t14 12q0 8-10 10l-1 5" fill="none" stroke="#183847" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="93" cy="57" r="3.4" fill="#183847"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>어라? 뭐라고요?</h2>
+        <p class="say">창밖에 천둥이 우르릉! 고양이는 대답을 못 들었어요. 아까 그 별표 쪽지를 다시 내밀었지요.</p>
+        <p class="grown"><b>어른 말로</b>대답을 못 받은 앱은 같은 번호로 다시 부탁할 수 있어요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="고양이가 달 그림책을 읽어요. 부엉이가 보여 준 달력은 그대로 열이렛날이고 별도 한 개예요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#bde1d5"/><rect x="0" y="163" width="420" height="82" rx="0" fill="#e6ad7c"/><rect x="0" y="165" width="420" height="6" rx="0" fill="#b57048"/><path d="M0 208h420M110 170l-7 75M296 170l11 75" fill="none" stroke="#cd905c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(87 105) scale(1.24)"><path d="M21 56Q48 61 51 39Q52 27 43 30" fill="none" stroke="#f6ab6d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="42" r="28" fill="#327994"/><path d="M-21 35l-11 11m53-11 15-10" fill="none" stroke="#ffae6c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-39 0L-35 -41L-13 -26Q0 -31 13 -26L35 -41L39 0Q39 28 0 28Q-39 28 -39 0Z" fill="#ffba76" stroke="#a45131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 -31l10 9-11 4ZM31 -31l-10 9 11 4Z" fill="#e77862" stroke="#e77862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 -23v6M0 -24v8M7 -23v6" fill="none" stroke="#bc6236" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-16" cy="-2" r="3.6" fill="#183847"/><circle cx="16" cy="-2" r="3.6" fill="#183847"/><circle cx="-24" cy="8" r="5" fill="#f58976"/><circle cx="24" cy="8" r="5" fill="#f58976"/><path d="M-3 3H3L0 6Z" fill="#183847" stroke="#183847" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 11q3 6 7 0q4 6 7 0" fill="none" stroke="#183847" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 3l-15-2m15 9-14 3M31 3l15-2m-15 9 14 3" fill="none" stroke="#183847" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(110 169) scale(1.15)"><rect x="-34" y="-39" width="68" height="89" rx="6" fill="#183847"/><rect x="-29" y="-34" width="61" height="81" rx="6" fill="#fffaf1"/><rect x="-34" y="-42" width="68" height="82" rx="6" fill="#336bad"/><rect x="-34" y="-42" width="8" height="83" rx="3" fill="#183847"/><circle cx="4" cy="-4" r="20" fill="#fff7b5"/><circle cx="13" cy="-10" r="17" fill="#336bad"/><circle cx="20" cy="13" r="3" fill="#fffaf1"/><circle cx="-12" cy="-26" r="3" fill="#fffaf1"/></g>
+<g transform="translate(337 117) scale(1.08)"><rect x="-36" y="-29" width="72" height="94" rx="35" fill="#754844"/><circle cx="0" cy="34" r="26" fill="#facf96"/><path d="M-9 35l3 4 3-4m4 0 3 4 3-4m-9 10 3 4 3-4" fill="none" stroke="#9e5f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-33 -9l-8-25 22 10M33 -9l8-25-22 10" fill="#754844" stroke="#754844" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-17" cy="-1" r="21" fill="#fffaf1"/><circle cx="17" cy="-1" r="21" fill="#fffaf1"/><circle cx="-16" cy="0" r="7" fill="#183847"/><circle cx="16" cy="0" r="7" fill="#183847"/><circle cx="-18" cy="-2" r="2" fill="#fffaf1"/><circle cx="14" cy="-2" r="2" fill="#fffaf1"/><path d="M-6 10H6L0 19Z" fill="#ffc65c" stroke="#be611b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-31 24l-17 15M31 24l10 18" fill="none" stroke="#754844" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(209 83) scale(1.36)"><rect x="-44" y="-34" width="88" height="88" rx="12" fill="#183847"/><rect x="-41" y="-31" width="82" height="82" rx="10" fill="#fffaf1"/><rect x="-41" y="-31" width="82" height="23" rx="7" fill="#fc8069"/><path d="M-23 -39v17M23 -39v17" fill="none" stroke="#183847" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="0" y="36" fill="#183847" text-anchor="middle" font-size="41">17</text></g>
+<g transform="translate(211 198) scale(0.99)"><rect x="-40" y="-26" width="80" height="52" rx="6" fill="#a86a3b"/><rect x="-38" y="-24" width="76" height="48" rx="6" fill="#fffaf1"/><g transform="translate(-15 -1) scale(0.7)"><path d="M0 -21L6 -7L22 -6L10 5L13 20L0 12L-13 20L-10 5L-22 -6L-6 -7Z" fill="#ffc65c" stroke="#af571e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M6 -7h21M6 3h17M6 13h21" fill="none" stroke="#467574" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<circle cx="342" cy="198" r="24" fill="#19655e"/>
+<path d="M329 197l9 10 18-21" fill="none" stroke="#fffaf1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>그대로 17일이에요</h2>
+        <p class="say">“이 별은 아까 찍었네. 17일에 가져오면 돼.” 고양이는 안심하고 달 그림책의 마지막 장을 펼쳤어요.</p>
+        <p class="grown"><b>어른 말로</b>같은 부탁이면 날짜를 또 바꾸지 않고 저장해 둔 답을 돌려줘요.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section class="ask">
+    <h2>이번엔 내가 말해 볼래요</h2>
+    <p>같은 별표 쪽지를 세 번이나 내밀면 장부에 별이 몇 개 찍힐까요?</p>
+    <details>
+      <summary>친구의 대답 보기</summary>
+      <p>한 개요! 쪽지를 다시 보여 준 건 못 들은 대답을 듣고 싶어서예요. 더 오래 빌리겠다는 새 부탁은 한 적이 없어요.</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>등호 하나를 검증하는 세 주문 · test-driven-development 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>test-driven-development</code></div>
+      <h1>등호 하나를 검증하는 세 주문</h1>
+      <p>무료 배송 기준을 3만 원 초과에서 3만 원 이상으로 바꾼다. 29,999원과 30,001원만 검사하면 예전 코드도 통과한다. 두 규칙의 차이를 드러내는 주문은 딱 30,000원이다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="29,999원과 30,001원 주문의 배송비는 유지하고, 30,000원 주문의 배송비만 3,000원에서 0원으로 바꾼다.">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#102e3a"/>
+<text x="28" y="36" fill="#79e5c1" font-size="15" text-anchor="start">DELIVERY FEE · KRW</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  35</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">3,000 → 0</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="26" y="149" fill="#e8f3ff" font-size="16" text-anchor="start">주문액</text>
+<text x="26" y="183" fill="#ffbe7b" font-size="16" text-anchor="start">변경 전</text>
+<text x="26" y="217" fill="#79e5c1" font-size="16" text-anchor="start">변경 후</text>
+<rect x="196" y="124" width="87" height="105" rx="8" fill="#244955" stroke="#79e5c1" stroke-width="1.5"/>
+<text x="137" y="149" fill="#e8f3ff" font-size="17" text-anchor="middle">29,999</text>
+<text x="137" y="183" fill="#ffbe7b" font-size="17" text-anchor="middle">3,000</text>
+<text x="137" y="217" fill="#79e5c1" font-size="17" text-anchor="middle">3,000</text>
+<text x="240" y="149" fill="#e8f3ff" font-size="17" text-anchor="middle">30,000</text>
+<text x="240" y="183" fill="#ffbe7b" font-size="17" text-anchor="middle">3,000</text>
+<text x="240" y="217" fill="#79e5c1" font-size="17" text-anchor="middle">0</text>
+<text x="340" y="149" fill="#e8f3ff" font-size="17" text-anchor="middle">30,001</text>
+<text x="340" y="183" fill="#ffbe7b" font-size="17" text-anchor="middle">0</text>
+<text x="340" y="217" fill="#79e5c1" font-size="17" text-anchor="middle">0</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>검증문까지 도달했을까?</h2>
+      <p>기존 계산기로 경계 양옆의 배송비부터 확인한다. 이어서 30,000원 주문의 검증문이 기대한 0원과 실제 3,000원의 차이로 실패해야 한다. 그다음 비교 연산자를 고치고 같은 검사를 실행한다. 통과한 뒤 기준 금액에 이름을 붙이고 세 주문을 다시 검사한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="같은 주문 금액을 배송비 계산기에 넣어 얻은 실제값과 정책에서 정한 기대값을 검증문에서 비교한다. 실패 확인 뒤 같은 검사를 두 번 더 실행한다.">
+<g class="port" transform="translate(104 43)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">주문 금액</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">30,000원</text>
+</g>
+<path d="M104 76V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="port" transform="translate(296 43)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">무료 배송 조건</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">30,000원 이상</text>
+</g>
+<path d="M296 76V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">배송비 계산기</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">기존 결과 3,000원</text>
+</g>
+<g class="unit" transform="translate(296 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">새 배송 정책</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">기대값 0원</text>
+</g>
+<path d="M104 182V202H296V182M200 202V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 255)">
+<rect x="-122" y="-33" width="244" height="66" rx="6"/>
+<path d="M-110 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">같은 검증문</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">실제값과 기대값 비교</text>
+</g>
+<path d="M200 288V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-143" y="-33" width="286" height="66" rx="15"/>
+<path d="M-131 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">단계별 실행 결과</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">실패 → 통과 → 정리 후 통과</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">def delivery_fee(total):
+    return 0 if total &gt; 30_000 else 3_000
+
+def test_threshold():
+    actual = delivery_fee(30_000)
+    assert actual == 0, (30_000, 0, actual)
+
+def test_neighbors():
+    assert delivery_fee(29_999) == 3_000
+    assert delivery_fee(30_001) == 0
+
+test_neighbors()
+try:
+    test_threshold()
+except AssertionError as error:
+    assert error.args == ((30_000, 0, 3_000),)
+    print("Red", error.args[0])
+else:
+    raise AssertionError("기존 코드가 이미 통과")
+
+def delivery_fee(total):
+    return 0 if total &gt;= 30_000 else 3_000
+
+test_threshold()
+test_neighbors()
+print("Green", "세 금액 통과")
+
+FREE_FROM = 30_000
+
+def delivery_fee(total):
+    return 0 if total &gt;= FREE_FROM else 3_000
+
+test_threshold()
+test_neighbors()
+print("Refactor", "세 금액 통과")</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">Red (30000, 0, 3000)
+Green 세 금액 통과
+Refactor 세 금액 통과</code>
+    <p>첫 줄에 주문액, 기대 배송비, 실제 배송비가 차례로 찍힌다. 한 파일에서 세 단계를 재현하려고 같은 함수를 다시 정의했다. 실제 작업에서는 제품 함수를 한 단계씩 고치며 같은 테스트 명령을 실행하고, 첫 실패를 테스트 실행기에서 직접 확인한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$test-driven-development 배송비 계산기가 30,000원부터 무료 배송을 적용하도록 테스트부터 구현해 줘. 첫 실패에서 기대값과 실제값을 기록하고 최소 변경으로 통과시켜 줘. 정리한 뒤 같은 테스트와 경계 양옆의 주문, 주변 회귀 검사 결과를 알려 줘.</p>
+    <details>
+      <summary>테스트 실행기가 모듈을 찾지 못해 멈췄다면?</summary>
+      <p>아직 주문 한 건도 계산하지 못했다. 실행 환경을 고치고 대상 테스트가 실제로 실행됐는지, 배송비를 비교하는 검증문에서 예상한 차이가 났는지 확인한 뒤 구현한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="test-driven-development-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

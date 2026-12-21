@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>같은 오류 뒤에 사라진 출고 기록 · safe-refactor 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>safe-refactor</code></div>
+      <h1>같은 오류 뒤에 사라진 출고 기록</h1>
+      <p>출고 담당자가 두 번째 상자에서 빈 상품 코드를 발견했다. 예전에도 지금도 같은 오류가 뜬다. 그런데 첫 번째 상자 A를 보냈다는 기록이 사라졌다. 검사를 한곳에 모으면서 무엇이 달라졌을까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="상품을 하나씩 검사하면 오류 전에 A가 한 건 남고, 전체를 미리 검사하면 같은 오류가 나도 기록이 없다.">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#102e3a"/>
+<text x="28" y="36" fill="#79e5c1" font-size="15" text-anchor="start">EVENTS BEFORE ERROR</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  34</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">1 ≠ 0</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="27" y="155" fill="#e8f3ff" font-size="17" text-anchor="start">개별 검사</text>
+<text x="27" y="212" fill="#e8f3ff" font-size="17" text-anchor="start">일괄 검사</text>
+<path d="M122 149H290M122 206H290" stroke="#e8f3ff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="172" y="131" width="48" height="36" rx="6" fill="#79e5c1"/>
+<text x="196" y="156" fill="#102e3a" font-size="21" text-anchor="middle">A</text>
+<rect x="172" y="188" width="48" height="36" rx="6" stroke="#ffbe7b" stroke-width="2" stroke-dasharray="4 4" fill="#102e3a"/>
+<path d="M283 141l16 16m0-16l-16 16M283 198l16 16m0-16l-16 16" stroke="#ffbe7b" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="348" y="155" fill="#ffbe7b" font-size="17" text-anchor="middle">오류</text>
+<text x="348" y="212" fill="#ffbe7b" font-size="17" text-anchor="middle">오류</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>오류 직전까지 어떤 일이 일어났을까?</h2>
+      <p>기존 출고 함수는 상자를 하나씩 검사하고 통과할 때마다 기록한다. 실제 출고 요청은 보내지 않고 호출마다 새 기록기를 연결한다. 반환값이나 예외의 종류와 메시지, 그때까지 쌓인 기록을 한 묶음으로 비교한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="같은 세 가지 입력을 기존 함수와 추출한 함수를 쓰는 경로에 각각 넣는다. 독립된 기록기 두 개에서 결과와 기록 순서를 비교한다.">
+<g class="port" transform="translate(200 43)">
+<rect x="-122" y="-33" width="244" height="66" rx="15"/>
+<path d="M-110 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">같은 입력</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">반복 · 빈 목록 · 오류</text>
+</g>
+<path d="M200 76V96H104V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 106l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 76V96H296V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">기존 출고 함수</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">한 건씩 처리</text>
+</g>
+<g class="unit" transform="translate(296 149)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">변경한 출고 함수</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">공통 함수 호출</text>
+</g>
+<path d="M104 182V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 212l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M296 182V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(104 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">기준 기록기</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">결과와 기록 순서</text>
+</g>
+<g class="unit" transform="translate(296 255)">
+<rect x="-88" y="-33" width="176" height="66" rx="6"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">비교용 기록기</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">결과와 기록 순서</text>
+</g>
+<path d="M104 288V308H296V288M200 308V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(200 361)">
+<rect x="-121" y="-33" width="242" height="66" rx="15"/>
+<path d="M-109 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">전후 비교</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">오류 전 기록도 일치</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">def before(boxes, emit):
+    for code in boxes:
+        if not code:
+            raise ValueError("빈 코드")
+        emit(code)
+    return len(boxes)
+
+def observe(ship, boxes):
+    events = []
+    try:
+        result = ship(boxes, events.append)
+    except ValueError as error:
+        result = (type(error), str(error))
+    return result, events
+
+cases = [
+    (("A", "B", "A"), (3, ["A", "B", "A"])),
+    ((), (0, [])),
+    (("A", "", "B"), ((ValueError, "빈 코드"), ["A"])),
+]
+for boxes, expected in cases:
+    assert observe(before, boxes) == expected
+
+def record(code, emit):
+    if not code:
+        raise ValueError("빈 코드")
+    emit(code)
+
+def after(boxes, emit):
+    for code in boxes:
+        record(code, emit)
+    return len(boxes)
+
+for boxes, expected in cases:
+    actual = observe(after, boxes)
+    assert actual == expected
+    print("일치", actual[1])</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">일치 ['A', 'B', 'A']
+일치 []
+일치 ['A']</code>
+    <p>마지막 사례에서 빈 코드 때문에 중단해도 A는 남는다. 반복문 앞에서 모든 코드를 검사하면 이 사례가 실패한다. 첫 번째 경로를 옮긴 뒤 이 세 검사를 통과해야 다음 경로로 넘어간다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$safe-refactor 두 출고 경로의 검사와 기록 코드를 한 경로씩 공통 함수로 옮겨 줘. 먼저 반복 상품, 빈 목록, 중간에 빈 코드가 있는 목록으로 기존 동작을 고정해 줘. 실제 출고 없이 매 단계에서 반환값, 오류와 기록 순서를 대조해 줘.</p>
+    <details>
+      <summary>출고를 전부 취소하는 편이 더 안전하다면?</summary>
+      <p>기존 호출자가 첫 상자를 이미 처리한 것으로 볼 수 있다. 취소 정책을 바꾸려면 재시도 범위와 기존 기록 처리 방식을 먼저 정한다. 이번 구조 정리에서는 기존 동작을 보존하고 정책 변경은 별도 작업으로 남긴다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="safe-refactor-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

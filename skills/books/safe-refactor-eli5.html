@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>기차가 터널을 지나면 · safe-refactor</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--blue);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">safe-refactor 스킬 · 다섯 살 버전</p>
+    <h1>기차가 터널을 지나면</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="별 칸, 동그라미 칸, 별 칸이 차례로 터널에서 나옵니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c9eaf6"/><circle cx="359" cy="43" r="27" fill="#ffc556"/><path d="M0 108Q27 68 75 85L139 25L198 88L256 59L336 112L420 94V245H0Z" fill="#8ebfaf" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M105 57l34-32 32 34-26-10-8 10-12-10Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 128Q120 91 201 123Q300 155 420 102V245H0Z" fill="#c9d68b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 191V133A127 104 0 0 1 364 133V191Z" fill="#597489" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M194 191V136A68 69 0 0 1 330 136V191Z" fill="#1c3440" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M210 137A52 53 0 0 1 314 137" fill="none" stroke="#95abbc" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-15 228L235 172H295L160 245H-15Z" fill="#ae7955" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-14 229L253 174M119 244L279 174" fill="none" stroke="#1c3440" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(244 159) scale(0.68) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(160 183) scale(0.9) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#77b6e9" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><circle cx="0" cy="-23" r="11" fill="#fffaf0"/><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(52 206) scale(1.08) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(380 163) scale(1) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#ffc65b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(84 134) scale(0.8) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#ffc65b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
+    </figure>
+    <p class="lead">토끼가 기찻길을 반듯하게 고치려고 해요. “기차 친구들은 타고 온 차례대로 나와야 해!”</p>
+    <p class="grown"><b>어른 말로</b><code>safe-refactor</code> 코드 안쪽을 정리할 때는 바깥에서 관찰할 수 있는 동작을 먼저 적고 그대로 지켜요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="토끼가 지나가는 기차 세 칸의 무늬를 종이에 옮겼습니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c9eaf6"/><circle cx="359" cy="43" r="27" fill="#ffc556"/><path d="M0 108Q27 68 75 85L139 25L198 88L256 59L336 112L420 94V245H0Z" fill="#8ebfaf" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M105 57l34-32 32 34-26-10-8 10-12-10Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 128Q120 91 201 123Q300 155 420 102V245H0Z" fill="#c9d68b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 191V133A127 104 0 0 1 364 133V191Z" fill="#597489" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M194 191V136A68 69 0 0 1 330 136V191Z" fill="#1c3440" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M210 137A52 53 0 0 1 314 137" fill="none" stroke="#95abbc" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 188h420" fill="none" stroke="#1c3440" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 179h420" fill="none" stroke="#b36c44" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(62 171) scale(1.08) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(152 171) scale(1.08) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#77b6e9" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><circle cx="0" cy="-23" r="11" fill="#fffaf0"/><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(242 171) scale(1.08) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(354 167) scale(0.96) rotate(0)"><ellipse cx="0" cy="55" rx="39" ry="8" fill="#20324222"/><ellipse cx="-15" cy="50" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="16" cy="50" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="0" cy="31" rx="25" ry="23" fill="#288676"/><path d="M-22 26l-10 10 M21 27l14-14" fill="none" stroke="#fffaf0" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-14 -37) scale(1) rotate(-12)"><ellipse cx="0" cy="0" rx="11" ry="28" fill="#fffaf0"/><ellipse cx="0" cy="0" rx="5" ry="21" fill="#ffaf98"/></g><g transform="translate(14 -37) scale(1) rotate(12)"><ellipse cx="0" cy="0" rx="11" ry="28" fill="#fffaf0"/><ellipse cx="0" cy="0" rx="5" ry="21" fill="#ffaf98"/></g><ellipse cx="0" cy="0" rx="35" ry="29" fill="#fffaf0"/><circle cx="-13" cy="-3" r="3" fill="#1c3440"/><circle cx="13" cy="-3" r="3" fill="#1c3440"/><ellipse cx="-23" cy="5" rx="6" ry="4" fill="#ffa793"/><ellipse cx="23" cy="5" rx="6" ry="4" fill="#ffa793"/><path d="M-7 6q7 10 14 0" fill="none" stroke="#1c3440" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(288 44) scale(1) rotate(0)"><rect x="-49" y="-21" width="98" height="42" rx="9" fill="#fffaf0"/><g transform="translate(-30 0) scale(0.75) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fa8063" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="0" cy="0" r="10" fill="#77b6e9"/><g transform="translate(30 0) scale(0.75) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fa8063" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>차례를 그려 둬요</h2>
+        <p class="say">“별, 동그라미, 별!” 토끼가 종이에 그렸어요. 같은 별 칸도 두 번 그렸지요.</p>
+        <p class="grown"><b>어른 말로</b>수정 전에 결과의 순서와 같은 값이 나타나는 횟수를 기록해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="구부러진 선로와 정리한 선로가 위아래에 나란히 있습니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c9eaf6"/><circle cx="359" cy="43" r="27" fill="#ffc556"/><path d="M0 108Q27 68 75 85L139 25L198 88L256 59L336 112L420 94V245H0Z" fill="#8ebfaf" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M105 57l34-32 32 34-26-10-8 10-12-10Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 128Q120 91 201 123Q300 155 420 102V245H0Z" fill="#c9d68b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="26" width="368" height="194" rx="19" fill="#fff7dc" stroke="#1c3440" stroke-width="3"/><path d="M49 96H369M49 190H369" fill="none" stroke="#a36643" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M53 99H367M53 193H367" fill="none" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M88 55H139L175 72H241L285 51H331 M88 161H331" fill="none" stroke="#859caa" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><path d="M88 55H139L175 72H241L285 51H331 M88 161H331" fill="none" stroke="#1c3440" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M196 115h32m-8 -7l8 7 -8 7" fill="none" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(348 145) scale(1) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#ffc65b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>구불구불한 길</h2>
+        <p class="say">터널 안에 구불구불한 길이 있어요. 토끼가 이 길만 곧게 펴고 기차를 다시 보냈어요.</p>
+        <p class="grown"><b>어른 말로</b>어떤 구조를 바꿀지 정하고 한 번에 한 곳을 고쳐요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="위에는 세 칸이 보이는데 아래에는 마지막 별 칸이 비어 있습니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c9eaf6"/><circle cx="359" cy="43" r="27" fill="#ffc556"/><path d="M0 108Q27 68 75 85L139 25L198 88L256 59L336 112L420 94V245H0Z" fill="#8ebfaf" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M105 57l34-32 32 34-26-10-8 10-12-10Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 128Q120 91 201 123Q300 155 420 102V245H0Z" fill="#c9d68b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="26" width="368" height="194" rx="19" fill="#fff7dc" stroke="#1c3440" stroke-width="3"/><path d="M49 96H369M49 190H369" fill="none" stroke="#a36643" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M53 99H367M53 193H367" fill="none" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(92 82) scale(1.03) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(203 82) scale(1.03) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#77b6e9" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><circle cx="0" cy="-23" r="11" fill="#fffaf0"/><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(314 82) scale(1.03) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(92 175) scale(1.03) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(203 175) scale(1.03) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#77b6e9" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><circle cx="0" cy="-23" r="11" fill="#fffaf0"/><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><rect x="281" y="135" width="68" height="45" rx="9" fill="#f3d1c2" stroke="#b55539" stroke-width="3"/><g transform="translate(315 156) scale(1) rotate(0)"><circle cx="0" cy="0" r="16" fill="#a73931"/><path d="M-6 -6l12 12 M6 -6l-12 12" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>별이 하나 모자라요</h2>
+        <p class="say">“별 하나가 어디 갔지?” 토끼가 깃발을 내리고 길을 다시 살폈어요.</p>
+        <p class="grown"><b>어른 말로</b>달라진 결과가 나오면 멈춰요. 무엇을 고친 뒤 처음 달라졌는지 살펴봐요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="토끼 앞을 두 별 칸과 동그라미 칸이 처음 순서대로 지나갑니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c9eaf6"/><circle cx="359" cy="43" r="27" fill="#ffc556"/><path d="M0 108Q27 68 75 85L139 25L198 88L256 59L336 112L420 94V245H0Z" fill="#8ebfaf" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M105 57l34-32 32 34-26-10-8 10-12-10Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 128Q120 91 201 123Q300 155 420 102V245H0Z" fill="#c9d68b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 191V133A127 104 0 0 1 364 133V191Z" fill="#597489" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M194 191V136A68 69 0 0 1 330 136V191Z" fill="#1c3440" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M210 137A52 53 0 0 1 314 137" fill="none" stroke="#95abbc" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 188h420" fill="none" stroke="#1c3440" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 179h420" fill="none" stroke="#b36c44" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(62 171) scale(1.08) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(152 171) scale(1.08) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#77b6e9" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><circle cx="0" cy="-23" r="11" fill="#fffaf0"/><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(242 171) scale(1.08) rotate(0)"><rect x="-32" y="-39" width="64" height="38" rx="6" fill="#fa8063" stroke="#1c3440" stroke-width="2.5"/><rect x="-36" y="-7" width="72" height="8" rx="3" fill="#1c3440"/><g transform="translate(0 -23) scale(0.86) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="-20" cy="3" r="9" fill="#1c3440"/><circle cx="20" cy="3" r="9" fill="#1c3440"/><circle cx="-20" cy="3" r="4" fill="#fffaf0"/><circle cx="20" cy="3" r="4" fill="#fffaf0"/></g><g transform="translate(354 167) scale(0.96) rotate(0)"><ellipse cx="0" cy="55" rx="39" ry="8" fill="#20324222"/><ellipse cx="-15" cy="50" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="16" cy="50" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="0" cy="31" rx="25" ry="23" fill="#288676"/><path d="M-22 26l-10 10 M21 27l14-14" fill="none" stroke="#fffaf0" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-14 -37) scale(1) rotate(-12)"><ellipse cx="0" cy="0" rx="11" ry="28" fill="#fffaf0"/><ellipse cx="0" cy="0" rx="5" ry="21" fill="#ffaf98"/></g><g transform="translate(14 -37) scale(1) rotate(12)"><ellipse cx="0" cy="0" rx="11" ry="28" fill="#fffaf0"/><ellipse cx="0" cy="0" rx="5" ry="21" fill="#ffaf98"/></g><ellipse cx="0" cy="0" rx="35" ry="29" fill="#fffaf0"/><circle cx="-13" cy="-3" r="3" fill="#1c3440"/><circle cx="13" cy="-3" r="3" fill="#1c3440"/><ellipse cx="-23" cy="5" rx="6" ry="4" fill="#ffa793"/><ellipse cx="23" cy="5" rx="6" ry="4" fill="#ffa793"/><path d="M-7 6q7 10 14 0" fill="none" stroke="#1c3440" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(356 48) scale(1.38) rotate(0)"><circle cx="0" cy="0" r="16" fill="#176454"/><path d="M-8 0l6 6 11-13" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>세 칸 다 왔다!</h2>
+        <p class="say">걸려 있던 마지막 칸도 지나갈 수 있게 길을 다듬었어요. “별, 동그라미, 별. 아까랑 똑같아!”</p>
+        <p class="grown"><b>어른 말로</b>처음과 같은 입력으로 다시 시험해요. 다른 경우도 처음에 적어 둔 결과와 비교해요.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section class="ask">
+    <h2>이번엔 내가 말해 볼래요</h2>
+    <p>별 두 칸이 먼저 나오고 동그라미가 맨 뒤에 오면 약속을 지켰을까요?</p>
+    <details>
+      <summary>친구의 대답 보기</summary>
+      <p>세 칸이 다 왔지만 차례가 달라졌어요. 동그라미 칸은 별 칸 사이에 있어야 해요.</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>첫 쪽에 두 권, 검색 결과는 세 권 · feature-implementation 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>feature-implementation</code></div>
+      <h1>첫 쪽에 두 권, 검색 결과는 세 권</h1>
+      <p>대출 가능 필터를 켜자 첫 쪽에 C와 D가 나타났다. 그런데 총 두 권이라고 표시돼 다음 쪽으로 갈 수 없다. 이용자가 빌릴 수 있는 세 번째 책 E는 어디서 사라졌을까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="우리 지점의 다섯 권 중 대출 중인 A와 B를 빼면 첫 쪽에 C와 D, 둘째 쪽에 E가 남는다.">
+<rect x="0" y="0" width="400" height="244" rx="0" fill="#102e3a"/>
+<text x="28" y="36" fill="#79e5c1" font-size="15" text-anchor="start">AVAILABLE BOOKS</text>
+<text x="372" y="36" fill="#e8f3ff" font-size="15" text-anchor="end">LAB  /  33</text>
+<text x="26" y="97" fill="#ffffff" font-size="49" text-anchor="start">5 → 3</text>
+<path d="M28 115H372" stroke="#ffffff40" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="138" width="48" height="36" rx="6" fill="#ffbe7b"/>
+<text x="48" y="163" fill="#102e3a" font-size="21" text-anchor="middle">A</text>
+<rect x="86" y="138" width="48" height="36" rx="6" fill="#ffbe7b"/>
+<text x="110" y="163" fill="#102e3a" font-size="21" text-anchor="middle">B</text>
+<path d="M20 176L76 136M82 176L138 136" stroke="#ffffff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="171" y="138" width="48" height="36" rx="6" fill="#79e5c1"/>
+<text x="195" y="163" fill="#102e3a" font-size="21" text-anchor="middle">C</text>
+<rect x="233" y="138" width="48" height="36" rx="6" fill="#79e5c1"/>
+<text x="257" y="163" fill="#102e3a" font-size="21" text-anchor="middle">D</text>
+<rect x="322" y="138" width="48" height="36" rx="6" fill="#79e5c1"/>
+<text x="346" y="163" fill="#102e3a" font-size="21" text-anchor="middle">E</text>
+<path d="M171 184v6h110v-6M322 184v6h48v-6" stroke="#79e5c1" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="218" fill="#ffbe7b" font-size="17" text-anchor="middle">대출 중</text>
+<text x="226" y="218" fill="#79e5c1" font-size="17" text-anchor="middle">1쪽</text>
+<text x="346" y="218" fill="#79e5c1" font-size="17" text-anchor="middle">2쪽</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>어느 시점에 권수를 세야 할까?</h2>
+      <p>이용자에게 허용된 지점의 책만 기존 순서대로 읽는다. 필터를 생략하면 다섯 권을 그대로 쓰고, 켜면 대출 가능한 세 권만 남긴다. 이 목록에서 총권수를 세고, 같은 목록에서 요청한 쪽을 잘라 낸다. 화면은 두 값을 함께 받는다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 404" role="img" aria-label="대출 가능 조건을 받은 목록 조회가 지점 제한과 필터를 적용한다. 같은 세 권에서 총권수 3과 첫 쪽 C, D를 각각 얻는다.">
+<g class="port" transform="translate(200 43)">
+<rect x="-111" y="-33" width="222" height="66" rx="15"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">목록 요청</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">대출 가능 · 첫 쪽</text>
+</g>
+<path d="M200 76V112" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 149)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">지점별 조회</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">A · B · C · D · E</text>
+</g>
+<path d="M200 182V218" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 212l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(200 255)">
+<rect x="-111" y="-33" width="222" height="66" rx="6"/>
+<path d="M-99 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">대출 가능 필터</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">C · D · E</text>
+</g>
+<path d="M200 288V308H104V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 318l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 288V308H296V324" stroke="var(--wire)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 318l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(104 361)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">총권수</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">3권</text>
+</g>
+<g class="end" transform="translate(296 361)">
+<rect x="-88" y="-33" width="176" height="66" rx="15"/>
+<path d="M-76 -8v16" stroke-width="4" stroke-linecap="round"/>
+<text x="4" y="-4" fill="var(--title)" font-size="17" text-anchor="middle">첫 쪽</text>
+<text x="4" y="19" fill="var(--sub)" font-size="16" text-anchor="middle">C · D</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">books = [  # 책, 소장 지점, 대출 가능 여부
+    ("A", "동부", False),
+    ("B", "동부", False),
+    ("X", "서부", True),
+    ("C", "동부", True),
+    ("D", "동부", True),
+    ("E", "동부", True),
+]
+
+def catalog(page, status=None):
+    if page &lt; 1:
+        raise ValueError("쪽 번호는 1부터")
+    if status not in (None, "가능"):
+        raise ValueError("잘못된 상태")
+    matches = [
+        book for book, branch, free in books
+        if branch == "동부"
+        and (status is None or free)
+    ]
+    start = (page - 1) * 2
+    return matches[start:start + 2], len(matches)
+
+assert catalog(1) == (["A", "B"], 5)
+assert catalog(2) == (["C", "D"], 5)
+assert catalog(3) == (["E"], 5)
+for page, expected in [(1, ["C", "D"]), (2, ["E"])]:
+    items, total = catalog(page, "가능")
+    assert (items, total) == (expected, 3)
+    print(f"{page}쪽", *items, "총", total)
+try:
+    catalog(1, "오타")
+except ValueError as error:
+    assert str(error) == "잘못된 상태"
+else:
+    raise AssertionError("잘못된 상태 허용")</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">1쪽 C D 총 3
+2쪽 E 총 3</code>
+    <p>첫 쪽만 보고 세면 2, 다른 지점의 X까지 세면 4가 나온다. 예제는 동부 이용자의 조회만 다룬다. 실제 화면에서는 둘째 쪽에서 조건을 바꾸고, 첫 쪽 요청과 다음 쪽 버튼이 함께 갱신되는지도 확인한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$feature-implementation 도서 목록에 대출 가능 필터를 추가해 줘. 한 쪽에 두 권씩 보여 주고 세 번째 책까지 찾을 수 있게 해 줘. 다른 지점의 책이 건수에 섞이지 않는지, 조건을 생략한 호출도 기존과 같은지 확인해 줘.</p>
+    <details>
+      <summary>건수와 목록을 별개로 조회하면 어떤 일이 생길까?</summary>
+      <p>조건이 같아도 두 조회 사이에 E가 대출되면 화면의 건수와 목록이 어긋날 수 있다. 한 응답 안에서 일치해야 한다면 두 조회가 같은 시점의 데이터를 읽게 한다. 다음 쪽을 여는 사이에 생기는 변경은 별도로 다룬다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="feature-implementation-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

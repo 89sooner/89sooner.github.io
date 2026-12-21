@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>같은 상자가 두 번 나왔어요 · safe-refactor</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>safe-refactor</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>같은 상자가 두 번 나왔어요</h1>
+      <p>창고의 두 출고 경로에 똑같은 기록 코드가 있습니다. 같은 상품 A가 두 번 나오면 두 상자를 각각 보낸다는 뜻입니다. 반복된 코드만 정리하려고 합니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="컨베이어 벨트 위에서 상품 A와 B, 그리고 또 한 상자의 A가 차례로 이동합니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#f3d2a0"/><path d="M0 58L70 10V58L140 10V58L210 10V58L280 10V58L350 10V58L420 10V245H0Z" fill="#de9964" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="0" y="80" width="420" height="164" rx="0" fill="#f7ecd6"/><rect x="0" y="204" width="420" height="41" rx="0" fill="#b9ccca"/><path d="M59 184v34M363 184v34" fill="none" stroke="#1c3440" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><rect x="16" y="148" width="388" height="44" rx="22" fill="#1c3440"/><circle cx="42" cy="170" r="13" fill="#fffaf0"/><circle cx="42" cy="170" r="4" fill="#697982"/><circle cx="90" cy="170" r="13" fill="#fffaf0"/><circle cx="90" cy="170" r="4" fill="#697982"/><circle cx="138" cy="170" r="13" fill="#fffaf0"/><circle cx="138" cy="170" r="4" fill="#697982"/><circle cx="186" cy="170" r="13" fill="#fffaf0"/><circle cx="186" cy="170" r="4" fill="#697982"/><circle cx="234" cy="170" r="13" fill="#fffaf0"/><circle cx="234" cy="170" r="4" fill="#697982"/><circle cx="282" cy="170" r="13" fill="#fffaf0"/><circle cx="282" cy="170" r="4" fill="#697982"/><circle cx="330" cy="170" r="13" fill="#fffaf0"/><circle cx="330" cy="170" r="4" fill="#697982"/><circle cx="378" cy="170" r="13" fill="#fffaf0"/><circle cx="378" cy="170" r="4" fill="#697982"/><g transform="translate(42 148) scale(1) rotate(0)"><path d="M0 0V-43L22-58H76V-16L54 0Z" fill="#ffc65b" stroke="#1c3440" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0-43H54V0M54-43l22-15" fill="none" stroke="#1c3440" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23-29v-14l22-15" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><text x="27" y="-9" font-size="16" fill="#1c3440" text-anchor="middle">A</text></g><g transform="translate(154 148) scale(1) rotate(0)"><path d="M0 0V-43L22-58H76V-16L54 0Z" fill="#6ad6b8" stroke="#1c3440" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0-43H54V0M54-43l22-15" fill="none" stroke="#1c3440" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23-29v-14l22-15" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><text x="27" y="-9" font-size="16" fill="#1c3440" text-anchor="middle">B</text></g><g transform="translate(266 148) scale(1) rotate(0)"><path d="M0 0V-43L22-58H76V-16L54 0Z" fill="#ffc65b" stroke="#1c3440" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0-43H54V0M54-43l22-15" fill="none" stroke="#1c3440" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23-29v-14l22-15" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><text x="27" y="-9" font-size="16" fill="#1c3440" text-anchor="middle">A</text></g><rect x="347" y="60" width="49" height="67" rx="5" fill="#1c3440"/><rect x="353" y="65" width="37" height="30" rx="5" fill="#fffaf0"/><text x="372" y="87" font-size="19" fill="#1c3440" text-anchor="middle">03</text><circle cx="372" cy="110" r="8" fill="#6ad6b8"/><path d="M159 218h85m-8 -7l8 7 -8 7" fill="none" stroke="#1c3440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>같은 상품이 두 번 기록되는 까닭</h2>
+      <p>기존 함수는 A, B, A 순서로 출고 기록을 남깁니다. 상품 종류를 집합으로 모아 한 번씩만 기록하면 마지막 A의 출고 기록을 잃습니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" role="img" aria-label="정리 전과 정리 후에 세 개의 기록이 순서대로 같고, 상품별로 한 번만 기록하면 마지막 A가 사라집니다.">
+<rect x="0" y="0" width="420" height="230" rx="0" fill="#f4f7ee"/><text x="21" y="50" font-size="16" fill="#1c3440" text-anchor="start">정리 전</text><text x="21" y="119" font-size="16" fill="#1c3440" text-anchor="start">올바른 추출</text><text x="21" y="188" font-size="16" fill="#1c3440" text-anchor="start">중복 삭제</text><rect x="124" y="27" width="54" height="34" rx="7" fill="#ffc65b"/><text x="151" y="50" font-size="18" fill="#1c3440" text-anchor="middle">A</text><rect x="200" y="27" width="54" height="34" rx="7" fill="#6ad6b8"/><text x="227" y="50" font-size="18" fill="#1c3440" text-anchor="middle">B</text><rect x="276" y="27" width="54" height="34" rx="7" fill="#ffc65b"/><text x="303" y="50" font-size="18" fill="#1c3440" text-anchor="middle">A</text><rect x="124" y="96" width="54" height="34" rx="7" fill="#ffc65b"/><text x="151" y="119" font-size="18" fill="#1c3440" text-anchor="middle">A</text><rect x="200" y="96" width="54" height="34" rx="7" fill="#6ad6b8"/><text x="227" y="119" font-size="18" fill="#1c3440" text-anchor="middle">B</text><rect x="276" y="96" width="54" height="34" rx="7" fill="#ffc65b"/><text x="303" y="119" font-size="18" fill="#1c3440" text-anchor="middle">A</text><rect x="124" y="165" width="54" height="34" rx="7" fill="#ffc65b"/><text x="151" y="188" font-size="18" fill="#1c3440" text-anchor="middle">A</text><rect x="200" y="165" width="54" height="34" rx="7" fill="#6ad6b8"/><text x="227" y="188" font-size="18" fill="#1c3440" text-anchor="middle">B</text><path d="M124 68H320M124 142H320" fill="none" stroke="#aac5c4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(364 113) scale(1) rotate(0)"><circle cx="0" cy="0" r="16" fill="#176454"/><path d="M-8 0l6 6 11-13" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(301 182) scale(1) rotate(0)"><circle cx="0" cy="0" r="16" fill="#a73931"/><path d="M-6 -6l12 12 M6 -6l-12 12" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><text x="366" y="188" font-size="16" fill="#9e3725" text-anchor="middle">누락</text>
+</svg>
+      <p class="takeaway">중복된 코드 두 곳을 하나로 합쳐도, 실제 출고 이벤트는 세 번 남아야 합니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>변경 전</span><b>기록 3건 고정</b></li>
+    <li><span>도우미 추출</span><b>한 경로씩 적용</b></li>
+    <li><span>변경 후</span><b>순서와 횟수 비교</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>반환값 외에 남은 기록을 검사합니다</h2>
+      <p>실제 출고 대신 호출을 모으는 가짜 기록기를 씁니다. 정리 전에 기대한 결과로 테스트가 통과하는지 보고, 한 경로씩 고칠 때마다 같은 입력을 넣습니다.</p>
+    </div>
+    <figure class="screen"><b>예시 기록</b><code>입력        A, B, A
+변경 전     A → B → A
+<span>변경 후     A → B → A</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$safe-refactor 두 출고 경로의 공통 기록 코드를 추출해 줘. 실제 출고 요청은 보내지 말고, 정리 전후에 A, B, A 순서로 세 건이 기록되는지와 빈 목록 처리를 비교해 줘.</p>
+  </section>
+  <details>
+    <summary>앞뒤 모두 세 번 기록되면 충분할까요?</summary>
+    <p>A, A, B도 세 번입니다. 출고 순서까지 중요하다면 기록 목록을 정렬하지 말고 처음 순서 그대로 비교하세요.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="safe-refactor-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

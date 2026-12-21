@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>도토리 세 알의 약속 · test-driven-development</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--gold);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">test-driven-development 스킬 · 다섯 살 버전</p>
+    <h1>도토리 세 알의 약속</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="도토리 세 알을 모으면 수레가 오는 약속 그림과 수레를 기다리는 토끼입니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#ffdea3"/><ellipse cx="62" cy="36" rx="97" ry="84" fill="#78b192"/><circle cx="401" cy="22" r="70" fill="#a5c57c"/><rect x="23" y="32" width="23" height="164" rx="8" fill="#985738"/><path d="M0 168Q78 131 206 153Q306 175 420 118V245H0Z" fill="#b9ce74" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 218Q191 168 420 199" fill="none" stroke="#fbdb95" stroke-width="43" stroke-linejoin="round" stroke-linecap="round"/><rect x="154" y="46" width="17" height="143" rx="5" fill="#aa6942"/><rect x="60" y="25" width="206" height="75" rx="10" fill="#fffced" stroke="#1c3440" stroke-width="3"/><g transform="translate(92 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(132 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(172 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(225 74) scale(0.47) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(78 178) scale(1.3) rotate(-11)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(133 178) scale(1.3) rotate(2)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(188 178) scale(1.3) rotate(19)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(332 176) scale(1.12) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(245 166) scale(0.82) rotate(0)"><ellipse cx="0" cy="55" rx="39" ry="8" fill="#20324222"/><ellipse cx="-15" cy="50" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="16" cy="50" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="0" cy="31" rx="25" ry="23" fill="#288676"/><path d="M-22 26l-10 10 M21 27l14-14" fill="none" stroke="#fffaf0" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-14 -37) scale(1) rotate(-12)"><ellipse cx="0" cy="0" rx="11" ry="28" fill="#fffaf0"/><ellipse cx="0" cy="0" rx="5" ry="21" fill="#ffaf98"/></g><g transform="translate(14 -37) scale(1) rotate(12)"><ellipse cx="0" cy="0" rx="11" ry="28" fill="#fffaf0"/><ellipse cx="0" cy="0" rx="5" ry="21" fill="#ffaf98"/></g><ellipse cx="0" cy="0" rx="35" ry="29" fill="#fffaf0"/><circle cx="-13" cy="-3" r="3" fill="#1c3440"/><circle cx="13" cy="-3" r="3" fill="#1c3440"/><ellipse cx="-23" cy="5" rx="6" ry="4" fill="#ffa793"/><ellipse cx="23" cy="5" rx="6" ry="4" fill="#ffa793"/><path d="M-7 6q7 10 14 0" fill="none" stroke="#1c3440" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
+    </figure>
+    <p class="lead">숲속 가게에서 도토리가 세 알 이상이면 수레로 옮겨 주기로 했어요. 토끼가 딱 세 알을 꺼냈어요.</p>
+    <p class="grown"><b>어른 말로</b><code>test-driven-development</code> 새로 정한 동작을 검사하는 테스트를 먼저 쓰고, 그 테스트가 예상대로 실패하는지 확인해요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="도토리 세 알이 있지만 수레는 멈춰 있습니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#ffdea3"/><ellipse cx="62" cy="36" rx="97" ry="84" fill="#78b192"/><circle cx="401" cy="22" r="70" fill="#a5c57c"/><rect x="23" y="32" width="23" height="164" rx="8" fill="#985738"/><path d="M0 168Q78 131 206 153Q306 175 420 118V245H0Z" fill="#b9ce74" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 218Q191 168 420 199" fill="none" stroke="#fbdb95" stroke-width="43" stroke-linejoin="round" stroke-linecap="round"/><rect x="154" y="46" width="17" height="143" rx="5" fill="#aa6942"/><rect x="60" y="25" width="206" height="75" rx="10" fill="#fffced" stroke="#1c3440" stroke-width="3"/><g transform="translate(92 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(132 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(172 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(225 74) scale(0.47) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(78 178) scale(1.3) rotate(-11)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(133 178) scale(1.3) rotate(2)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(188 178) scale(1.3) rotate(19)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(332 176) scale(1.12) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(332 107) scale(1.23) rotate(0)"><circle cx="0" cy="0" r="16" fill="#a73931"/><path d="M-6 -6l12 12 M6 -6l-12 12" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>수레야, 어디 있니?</h2>
+        <p class="say">“하나, 둘, 셋!” 어라? 수레가 꼼짝도 안 해요. 어제까지는 네 알부터 왔거든요.</p>
+        <p class="grown"><b>어른 말로</b>세 알이면 와야 하는 수레가 그대로 있어요. 약속과 실제 결과가 어떻게 다른지 확인해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="세 알을 놓은 자리에 수레가 달려옵니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#ffdea3"/><ellipse cx="62" cy="36" rx="97" ry="84" fill="#78b192"/><circle cx="401" cy="22" r="70" fill="#a5c57c"/><rect x="23" y="32" width="23" height="164" rx="8" fill="#985738"/><path d="M0 168Q78 131 206 153Q306 175 420 118V245H0Z" fill="#b9ce74" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 218Q191 168 420 199" fill="none" stroke="#fbdb95" stroke-width="43" stroke-linejoin="round" stroke-linecap="round"/><rect x="154" y="46" width="17" height="143" rx="5" fill="#aa6942"/><rect x="60" y="25" width="206" height="75" rx="10" fill="#fffced" stroke="#1c3440" stroke-width="3"/><g transform="translate(92 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(132 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(172 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(225 74) scale(0.47) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(78 178) scale(1.3) rotate(-11)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(133 178) scale(1.3) rotate(2)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(188 178) scale(1.3) rotate(19)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(332 176) scale(1.12) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(332 107) scale(1.23) rotate(0)"><circle cx="0" cy="0" r="16" fill="#176454"/><path d="M-8 0l6 6 11-13" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M251 153h17M235 166h35M252 179h15" fill="none" stroke="#1c3440" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>드르륵, 왔다!</h2>
+        <p class="say">수레가 출발하는 눈금을 네 알에서 세 알로 옮겼어요. 똑같은 세 알을 놓으니 수레가 달려왔어요.</p>
+        <p class="grown"><b>어른 말로</b>새 약속을 지키는 데 필요한 부분만 고친 뒤 같은 테스트를 다시 해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="도토리 두 알에는 수레가 안 오고 네 알에는 수레가 옵니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#ffdea3"/><ellipse cx="62" cy="36" rx="97" ry="84" fill="#78b192"/><circle cx="401" cy="22" r="70" fill="#a5c57c"/><rect x="23" y="32" width="23" height="164" rx="8" fill="#985738"/><path d="M0 168Q78 131 206 153Q306 175 420 118V245H0Z" fill="#b9ce74" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 218Q191 168 420 199" fill="none" stroke="#fbdb95" stroke-width="43" stroke-linejoin="round" stroke-linecap="round"/><rect x="35" y="19" width="350" height="204" rx="23" fill="#fffaf0" stroke="#1c3440" stroke-width="3"/><path d="M56 119h309" fill="none" stroke="#dcae7b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(78 69) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(124 69) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(78 173) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(124 173) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(170 173) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(216 173) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(315 79) scale(0.76) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(315 66) scale(0.85) rotate(0)"><circle cx="0" cy="0" r="16" fill="#a73931"/><path d="M-6 -6l12 12 M6 -6l-12 12" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(315 179) scale(0.76) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(353 146) scale(0.84) rotate(0)"><circle cx="0" cy="0" r="16" fill="#176454"/><path d="M-8 0l6 6 11-13" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>두 알과 네 알도</h2>
+        <p class="say">두 알엔 조용해요. 네 알엔 드르륵! “무조건 달려오는 건 아니구나.”</p>
+        <p class="grown"><b>어른 말로</b>기준의 양쪽을 확인하면 어떤 입력이든 통과시키는 실수를 잡을 수 있어요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="세 알을 실은 수레가 토끼 곁을 지나갑니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#ffdea3"/><ellipse cx="62" cy="36" rx="97" ry="84" fill="#78b192"/><circle cx="401" cy="22" r="70" fill="#a5c57c"/><rect x="23" y="32" width="23" height="164" rx="8" fill="#985738"/><path d="M0 168Q78 131 206 153Q306 175 420 118V245H0Z" fill="#b9ce74" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 218Q191 168 420 199" fill="none" stroke="#fbdb95" stroke-width="43" stroke-linejoin="round" stroke-linecap="round"/><rect x="154" y="46" width="17" height="143" rx="5" fill="#aa6942"/><rect x="60" y="25" width="206" height="75" rx="10" fill="#fffced" stroke="#1c3440" stroke-width="3"/><g transform="translate(92 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(132 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(172 62) scale(1) rotate(0)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(225 74) scale(0.47) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(342 148) scale(1.16) rotate(0)"><ellipse cx="0" cy="55" rx="39" ry="8" fill="#20324222"/><ellipse cx="-15" cy="50" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="16" cy="50" rx="14" ry="8" fill="#fffaf0"/><ellipse cx="0" cy="31" rx="25" ry="23" fill="#288676"/><path d="M-22 26l-10 10 M21 27l14-14" fill="none" stroke="#fffaf0" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(-14 -37) scale(1) rotate(-12)"><ellipse cx="0" cy="0" rx="11" ry="28" fill="#fffaf0"/><ellipse cx="0" cy="0" rx="5" ry="21" fill="#ffaf98"/></g><g transform="translate(14 -37) scale(1) rotate(12)"><ellipse cx="0" cy="0" rx="11" ry="28" fill="#fffaf0"/><ellipse cx="0" cy="0" rx="5" ry="21" fill="#ffaf98"/></g><ellipse cx="0" cy="0" rx="35" ry="29" fill="#fffaf0"/><circle cx="-13" cy="-3" r="3" fill="#1c3440"/><circle cx="13" cy="-3" r="3" fill="#1c3440"/><ellipse cx="-23" cy="5" rx="6" ry="4" fill="#ffa793"/><ellipse cx="23" cy="5" rx="6" ry="4" fill="#ffa793"/><path d="M-7 6q7 10 14 0" fill="none" stroke="#1c3440" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M49 152h50M70 166h30 M55 178h35" fill="none" stroke="#1c3440" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(195 176) scale(1.36) rotate(0)"><path d="M-41 0h77l12-42h21" fill="none" stroke="#1c3440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-46" y="-37" width="86" height="34" rx="5" fill="#ee7753" stroke="#1c3440" stroke-width="3"/><path d="M-40 -26h74M-40 -13h74" fill="none" stroke="#ffd198" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-27" cy="9" r="13" fill="#1c3440"/><circle cx="-27" cy="9" r="5" fill="#fffaf0"/><circle cx="25" cy="9" r="13" fill="#1c3440"/><circle cx="25" cy="9" r="5" fill="#fffaf0"/></g><g transform="translate(159 112) scale(1.0) rotate(4)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(193 112) scale(1.0) rotate(-12)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(227 112) scale(1.0) rotate(13)"><path d="M-14 -7H14V1Q14 14 0 19Q-14 14-14 0Z" fill="#c97736" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-17 -5Q-15 -17 0-17Q17-17 17-5V-2H-17Z" fill="#815130" stroke="#603e29" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M1 -16q0 -7 5 -8" fill="none" stroke="#603e29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-7" cy="4" rx="2" ry="5" fill="#ffbc73"/></g><g transform="translate(245 142) scale(0.64) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#fffaf0" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(383 170) scale(1) rotate(0)"><path d="M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z" fill="#ffc65b" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>한 번 더 해 볼까?</h2>
+        <p class="say">토끼가 헷갈리던 눈금표를 깔끔하게 정리했어요. 자, 두 알, 세 알, 네 알로 다시 해 봐요!</p>
+        <p class="grown"><b>어른 말로</b>테스트가 통과한 다음 코드를 정리하고 같은 검사들을 다시 실행해요.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section class="ask">
+    <h2>이번엔 내가 말해 볼래요</h2>
+    <p>수레 바퀴가 빠져서 움직이지 않았다면 세 알 약속을 시험한 걸까요?</p>
+    <details>
+      <summary>친구의 대답 보기</summary>
+      <p>먼저 바퀴를 고치고 네 알일 때 수레가 오는지 봐요. 그런 다음 세 알로 다시 시험해요.</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -124,7 +124,7 @@ footer a{display:inline-block;padding:.55rem 0}
   </section>
   <details>
     <summary>로그에 error라는 단어가 있지만 종료 코드가 0이라면요?</summary>
-    <p>명령의 판정은 성공입니다. 경고나 예상된 실패 예시일 수 있으니 메시지는 별도로 설명하고 검사 설정이 오류를 무시하는지도 확인합니다. 테스트가 전부 건너뛰어졌다면 0이어도 확인한 것이 없으므로 통과가 아니라 <code>UNKNOWN</code>입니다.</p>
+    <p>단어만 보고 판정을 바꾸지 않습니다. 경고나 예상된 실패 예시일 수 있으니 메시지는 별도로 설명합니다. 하지만 도구가 <code>1 failed</code>처럼 실패를 보고했다면 명령 뒤에 붙인 <code>|| true</code>나 <code>| tail</code>이 종료 코드를 가렸을 수 있으므로 통과가 아니라 <code>UNKNOWN</code>입니다. 테스트가 전부 건너뛰어져 확인한 것이 없을 때도 <code>UNKNOWN</code>입니다.</p>
   </details>
   <footer>
     <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>

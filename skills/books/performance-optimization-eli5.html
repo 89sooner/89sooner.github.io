@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>딸기 심부름은 한 번에 · performance-optimization</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--peach);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">performance-optimization 스킬 · 다섯 살 버전</p>
+    <h1>딸기 심부름은 한 번에</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="토끼네 가게에 푸딩 주문이 세 개 들어왔어요. 별은 딸기 두 개, 하트는 영 개, 달은 한 개예요." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="246" rx="0" fill="#ffedce"/>
+<path d="M0 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M42 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M84 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M126 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M168 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M210 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M252 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M294 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M336 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M378 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<rect x="0" y="178" width="420" height="68" rx="0" fill="#d38c5a"/>
+<rect x="0" y="178" width="420" height="12" rx="0" fill="#f2bc7e"/>
+<g transform="translate(97 117) scale(0.93)"><path d="M-33 87Q-33 31 0 27Q34 30 33 87Z" fill="#16786a" stroke="#483544" stroke-width="2"/><g transform="translate(-16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><g transform="translate(16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><path d="M-33 -17Q-23 -37 0 -36Q23 -37 33 -17C57 27 27 39 0 39C-27 39 -57 27 -33 -17Z" fill="#fff9eb" stroke="#483544" stroke-width="2"/><path d="M-17 44L0 53L17 44V65L0 56L-17 65Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/><ellipse cx="-27" cy="12" rx="7" ry="5" fill="#ffad94"/><ellipse cx="27" cy="12" rx="7" ry="5" fill="#ffad94"/><ellipse cx="-17" cy="2" rx="3" ry="4" fill="#483544"/><ellipse cx="17" cy="2" rx="3" ry="4" fill="#483544"/><path d="M0 9q0 12 -8 6M0 9q0 12 8 6" fill="none" stroke="#483544" stroke-width="2"/><path d="M-4 7H4L0 12Z" fill="#e95258" stroke="#483544" stroke-width="1.5"/><ellipse cx="-26" cy="77" rx="11" ry="9" fill="#fff9eb"/><ellipse cx="26" cy="77" rx="11" ry="9" fill="#fff9eb"/></g>
+<g transform="translate(178 180)"><ellipse cx="0" cy="18" rx="40" ry="10" fill="#925846"/><ellipse cx="0" cy="15" rx="40" ry="9" fill="#fff9eb"/><path d="M-21 -21L-29 9Q0 22 29 9L21 -21Z" fill="#ffd773" stroke="#483544" stroke-width="2"/><ellipse cx="0" cy="-21" rx="22" ry="8" fill="#965037"/><path d="M-21 -20q8 11 15 4l7 9 2 -7q12 2 18 -7" fill="#965037"/><g transform="translate(0 35)"><path d="M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/></g></g>
+<g transform="translate(178 76)"><rect x="-36" y="-24" width="72" height="48" rx="10" fill="#483544"/><rect x="-34" y="-22" width="68" height="44" rx="9" fill="#fff9eb"/><g transform="translate(-15 0)"><path d="M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/></g><text x="15" y="8" font-size="24" text-anchor="middle" fill="#483544">2</text></g>
+<g transform="translate(268 180)"><ellipse cx="0" cy="18" rx="40" ry="10" fill="#925846"/><ellipse cx="0" cy="15" rx="40" ry="9" fill="#fff9eb"/><path d="M-21 -21L-29 9Q0 22 29 9L21 -21Z" fill="#ffd773" stroke="#483544" stroke-width="2"/><ellipse cx="0" cy="-21" rx="22" ry="8" fill="#965037"/><path d="M-21 -20q8 11 15 4l7 9 2 -7q12 2 18 -7" fill="#965037"/><g transform="translate(0 35)"><path d="M0 -7C-13 -21 -25 -3 0 12C25 -3 13 -21 0 -7Z" fill="#ff91a4" stroke="#483544" stroke-width="2"/></g></g>
+<g transform="translate(268 76)"><rect x="-36" y="-24" width="72" height="48" rx="10" fill="#483544"/><rect x="-34" y="-22" width="68" height="44" rx="9" fill="#fff9eb"/><g transform="translate(-15 0)"><path d="M0 -7C-13 -21 -25 -3 0 12C25 -3 13 -21 0 -7Z" fill="#ff91a4" stroke="#483544" stroke-width="2"/></g><text x="15" y="8" font-size="24" text-anchor="middle" fill="#483544">0</text></g>
+<g transform="translate(358 180)"><ellipse cx="0" cy="18" rx="40" ry="10" fill="#925846"/><ellipse cx="0" cy="15" rx="40" ry="9" fill="#fff9eb"/><path d="M-21 -21L-29 9Q0 22 29 9L21 -21Z" fill="#ffd773" stroke="#483544" stroke-width="2"/><ellipse cx="0" cy="-21" rx="22" ry="8" fill="#965037"/><path d="M-21 -20q8 11 15 4l7 9 2 -7q12 2 18 -7" fill="#965037"/><g transform="translate(0 35)"><path d="M4 -13A13 13 0 1 0 13 7Q-4 8 4 -13Z" fill="#aaa3ef" stroke="#483544" stroke-width="2"/></g></g>
+<g transform="translate(358 76)"><rect x="-36" y="-24" width="72" height="48" rx="10" fill="#483544"/><rect x="-34" y="-22" width="68" height="44" rx="9" fill="#fff9eb"/><g transform="translate(-15 0)"><path d="M4 -13A13 13 0 1 0 13 7Q-4 8 4 -13Z" fill="#aaa3ef" stroke="#483544" stroke-width="2"/></g><text x="15" y="8" font-size="24" text-anchor="middle" fill="#483544">1</text></g>
+</svg>
+    </figure>
+    <p class="lead">“별 푸딩엔 딸기 두 개요!” “하트에는 올리지 마세요.” “달에는 하나요!” 토끼가 세 친구의 주문을 받아 적었어요.</p>
+    <p class="grown"><b>어른 말로</b><code>performance-optimization</code> 원하는 결과를 그대로 지키면서 덜 해도 되는 일을 찾아요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="토끼가 별, 하트, 달을 하나씩 확인하려고 냉장고에 가는 길을 세 개 그렸어요." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="246" rx="0" fill="#ffedce"/>
+<path d="M0 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M42 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M84 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M126 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M168 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M210 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M252 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M294 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M336 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M378 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<rect x="0" y="178" width="420" height="68" rx="0" fill="#d38c5a"/>
+<rect x="0" y="178" width="420" height="12" rx="0" fill="#f2bc7e"/>
+<g transform="translate(60 119) scale(0.93)"><path d="M-33 87Q-33 31 0 27Q34 30 33 87Z" fill="#16786a" stroke="#483544" stroke-width="2"/><g transform="translate(-16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><g transform="translate(16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><path d="M-33 -17Q-23 -37 0 -36Q23 -37 33 -17C57 27 27 39 0 39C-27 39 -57 27 -33 -17Z" fill="#fff9eb" stroke="#483544" stroke-width="2"/><path d="M-17 44L0 53L17 44V65L0 56L-17 65Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/><ellipse cx="-27" cy="12" rx="7" ry="5" fill="#ffad94"/><ellipse cx="27" cy="12" rx="7" ry="5" fill="#ffad94"/><ellipse cx="-17" cy="2" rx="3" ry="4" fill="#483544"/><ellipse cx="17" cy="2" rx="3" ry="4" fill="#483544"/><path d="M0 9q0 12 -8 6M0 9q0 12 8 6" fill="none" stroke="#483544" stroke-width="2"/><path d="M-4 7H4L0 12Z" fill="#e95258" stroke="#483544" stroke-width="1.5"/><ellipse cx="-26" cy="77" rx="11" ry="9" fill="#fff9eb"/><ellipse cx="26" cy="77" rx="11" ry="9" fill="#fff9eb"/></g>
+<rect x="309" y="53" width="93" height="165" rx="13" fill="#483544"/>
+<rect x="312" y="56" width="87" height="159" rx="11" fill="#8cdaca"/>
+<rect x="320" y="66" width="71" height="100" rx="6" fill="#f7fff4"/>
+<path d="M321 100h69M321 133h69M329 181v21" fill="none" stroke="#16786a" stroke-width="4"/>
+<g transform="translate(343 83)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g><g transform="translate(367 83)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g>
+<g transform="translate(132 81)"><path d="M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/></g>
+<path d="M157 81h134l-8 -7m8 7l-8 7" fill="none" stroke="#16786a" stroke-width="3"/>
+
+<g transform="translate(132 114)"><path d="M0 -7C-13 -21 -25 -3 0 12C25 -3 13 -21 0 -7Z" fill="#ff91a4" stroke="#483544" stroke-width="2"/></g>
+<path d="M157 114h134l-8 -7m8 7l-8 7" fill="none" stroke="#16786a" stroke-width="3"/>
+<g transform="translate(355 149)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g>
+<g transform="translate(132 147)"><path d="M4 -13A13 13 0 1 0 13 7Q-4 8 4 -13Z" fill="#aaa3ef" stroke="#483544" stroke-width="2"/></g>
+<path d="M157 147h134l-8 -7m8 7l-8 7" fill="none" stroke="#16786a" stroke-width="3"/>
+<text x="220" y="216" font-size="19" text-anchor="middle" fill="#483544">하나, 둘, 셋!</text>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>냉장고까지 몇 번 갈까요?</h2>
+        <p class="say">“별 칸을 보러 한 번, 하트 칸을 보러 또 한 번, 달 칸을 보러 한 번 더. 세 번이나 가면 다리가 아플 텐데!”</p>
+        <p class="grown"><b>어른 말로</b>주문마다 따로 확인하면 몇 번 가야 할지 먼저 세어 봐요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="쟁반에 별과 하트와 달이 그려져 있어요. 하트 칸에 잘못 놓인 딸기 위에 가위표가 있어요." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="246" rx="0" fill="#ffedce"/>
+<path d="M0 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M42 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M84 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M126 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M168 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M210 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M252 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M294 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M336 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M378 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<rect x="0" y="178" width="420" height="68" rx="0" fill="#d38c5a"/>
+<rect x="0" y="178" width="420" height="12" rx="0" fill="#f2bc7e"/>
+<g transform="translate(62 121) scale(0.91)"><path d="M-33 87Q-33 31 0 27Q34 30 33 87Z" fill="#16786a" stroke="#483544" stroke-width="2"/><g transform="translate(-16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><g transform="translate(16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><path d="M-33 -17Q-23 -37 0 -36Q23 -37 33 -17C57 27 27 39 0 39C-27 39 -57 27 -33 -17Z" fill="#fff9eb" stroke="#483544" stroke-width="2"/><path d="M-17 44L0 53L17 44V65L0 56L-17 65Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/><ellipse cx="-27" cy="12" rx="7" ry="5" fill="#ffad94"/><ellipse cx="27" cy="12" rx="7" ry="5" fill="#ffad94"/><ellipse cx="-17" cy="2" rx="3" ry="4" fill="#483544"/><ellipse cx="17" cy="2" rx="3" ry="4" fill="#483544"/><ellipse cx="0" cy="16" rx="4" ry="5" fill="#483544"/><path d="M-24 -9l8 -3M24 -9l-8 -3" fill="none" stroke="#483544" stroke-width="2"/><path d="M-4 7H4L0 12Z" fill="#e95258" stroke="#483544" stroke-width="1.5"/><ellipse cx="-26" cy="77" rx="11" ry="9" fill="#fff9eb"/><ellipse cx="26" cy="77" rx="11" ry="9" fill="#fff9eb"/></g>
+<rect x="117" y="65" width="287" height="145" rx="22" fill="#9c5634"/>
+<rect x="120" y="67" width="281" height="137" rx="19" fill="#dd905a"/>
+<rect x="131" y="78" width="259" height="114" rx="12" fill="#fff9eb"/>
+<g transform="translate(175 103)"><path d="M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/></g>
+<g transform="translate(163 150)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g><g transform="translate(187 150)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g>
+<path d="M218 81v107" fill="none" stroke="#d38c5a" stroke-width="3"/>
+<g transform="translate(260 103)"><path d="M0 -7C-13 -21 -25 -3 0 12C25 -3 13 -21 0 -7Z" fill="#ff91a4" stroke="#483544" stroke-width="2"/></g>
+<g transform="translate(260 150)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g>
+<path d="M303 81v107" fill="none" stroke="#d38c5a" stroke-width="3"/>
+<g transform="translate(345 103)"><path d="M4 -13A13 13 0 1 0 13 7Q-4 8 4 -13Z" fill="#aaa3ef" stroke="#483544" stroke-width="2"/></g>
+
+<g transform="translate(260 150)"><path d="M-26 -24l52 48m0 -48l-52 48" fill="none" stroke="#a02f3b" stroke-width="5"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>어라, 하트에 딸기가!</h2>
+        <p class="say">“한 번에 가져와야지!” 큰 쟁반을 들고 갔어요. 별 옆에 딸기 하나를 놓았더니, 그만 하트 칸에 들어갔어요.</p>
+        <p class="grown"><b>어른 말로</b>빈칸을 빼고 차례로 담으면 다른 주문에 딸기가 붙어요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="쟁반의 별 칸에 딸기 두 개, 달 칸에 한 개가 있고, 가운데 하트 칸은 비어 있어요." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="246" rx="0" fill="#ffedce"/>
+<path d="M0 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M42 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M84 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M126 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M168 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M210 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M252 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M294 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M336 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M378 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<rect x="0" y="178" width="420" height="68" rx="0" fill="#d38c5a"/>
+<rect x="0" y="178" width="420" height="12" rx="0" fill="#f2bc7e"/>
+<g transform="translate(62 121) scale(0.91)"><path d="M-33 87Q-33 31 0 27Q34 30 33 87Z" fill="#16786a" stroke="#483544" stroke-width="2"/><g transform="translate(-16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><g transform="translate(16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><path d="M-33 -17Q-23 -37 0 -36Q23 -37 33 -17C57 27 27 39 0 39C-27 39 -57 27 -33 -17Z" fill="#fff9eb" stroke="#483544" stroke-width="2"/><path d="M-17 44L0 53L17 44V65L0 56L-17 65Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/><ellipse cx="-27" cy="12" rx="7" ry="5" fill="#ffad94"/><ellipse cx="27" cy="12" rx="7" ry="5" fill="#ffad94"/><path d="M-23 3q5 -10 11 0M12 3q5 -10 11 0" fill="none" stroke="#483544" stroke-width="3"/><path d="M0 9q0 12 -8 6M0 9q0 12 8 6" fill="none" stroke="#483544" stroke-width="2"/><path d="M-4 7H4L0 12Z" fill="#e95258" stroke="#483544" stroke-width="1.5"/><ellipse cx="-26" cy="77" rx="11" ry="9" fill="#fff9eb"/><ellipse cx="26" cy="77" rx="11" ry="9" fill="#fff9eb"/></g>
+<rect x="117" y="65" width="287" height="145" rx="22" fill="#9c5634"/>
+<rect x="120" y="67" width="281" height="137" rx="19" fill="#dd905a"/>
+<rect x="131" y="78" width="259" height="114" rx="12" fill="#fff9eb"/>
+<g transform="translate(175 103)"><path d="M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/></g>
+<g transform="translate(163 150)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g><g transform="translate(187 150)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g>
+<path d="M218 81v107" fill="none" stroke="#d38c5a" stroke-width="3"/>
+<g transform="translate(260 103)"><path d="M0 -7C-13 -21 -25 -3 0 12C25 -3 13 -21 0 -7Z" fill="#ff91a4" stroke="#483544" stroke-width="2"/></g>
+
+<path d="M303 81v107" fill="none" stroke="#d38c5a" stroke-width="3"/>
+<g transform="translate(345 103)"><path d="M4 -13A13 13 0 1 0 13 7Q-4 8 4 -13Z" fill="#aaa3ef" stroke="#483544" stroke-width="2"/></g>
+<g transform="translate(345 150)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g>
+<path d="M181 224h165l-7 -7m7 7l-7 7" fill="none" stroke="#483544" stroke-width="3"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>비워 두는 것도 주문이야</h2>
+        <p class="say">“하트는 딸기가 없지!” 딸기 하나를 달 칸으로 옮겼어요. 하트 칸은 비워 둔 채로 쟁반을 한 번에 들고 왔어요.</p>
+        <p class="grown"><b>어른 말로</b>여러 건을 한 번에 가져와도 주문마다 표시를 맞춰 담아요. 없는 수량은 0으로 돌려줘요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="푸딩 세 개가 주문 순서대로 놓여 있어요. 토끼가 웃으며 딸기 수를 확인했어요." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="246" rx="0" fill="#ffedce"/>
+<path d="M0 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M42 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M84 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M126 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M168 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M210 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M252 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M294 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<path d="M336 0h42v18q-21 32 -42 0Z" fill="#ff9587"/>
+<path d="M378 0h42v18q-21 32 -42 0Z" fill="#fffdf4"/>
+<rect x="0" y="178" width="420" height="68" rx="0" fill="#d38c5a"/>
+<rect x="0" y="178" width="420" height="12" rx="0" fill="#f2bc7e"/>
+<g transform="translate(328 117) scale(0.93)"><path d="M-33 87Q-33 31 0 27Q34 30 33 87Z" fill="#16786a" stroke="#483544" stroke-width="2"/><g transform="translate(-16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><g transform="translate(16 -45)"><ellipse cx="0" cy="0" rx="13" ry="34" fill="#483544"/><ellipse cx="0" cy="0" rx="11" ry="32" fill="#fff9eb"/><ellipse cx="0" cy="0" rx="5" ry="23" fill="#ffa698"/></g><path d="M-33 -17Q-23 -37 0 -36Q23 -37 33 -17C57 27 27 39 0 39C-27 39 -57 27 -33 -17Z" fill="#fff9eb" stroke="#483544" stroke-width="2"/><path d="M-17 44L0 53L17 44V65L0 56L-17 65Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/><ellipse cx="-27" cy="12" rx="7" ry="5" fill="#ffad94"/><ellipse cx="27" cy="12" rx="7" ry="5" fill="#ffad94"/><path d="M-23 3q5 -10 11 0M12 3q5 -10 11 0" fill="none" stroke="#483544" stroke-width="3"/><path d="M0 9q0 12 -8 6M0 9q0 12 8 6" fill="none" stroke="#483544" stroke-width="2"/><path d="M-4 7H4L0 12Z" fill="#e95258" stroke="#483544" stroke-width="1.5"/><ellipse cx="-26" cy="77" rx="11" ry="9" fill="#fff9eb"/><ellipse cx="26" cy="77" rx="11" ry="9" fill="#fff9eb"/></g>
+<g transform="translate(53 180)"><ellipse cx="0" cy="18" rx="40" ry="10" fill="#925846"/><ellipse cx="0" cy="15" rx="40" ry="9" fill="#fff9eb"/><path d="M-21 -21L-29 9Q0 22 29 9L21 -21Z" fill="#ffd773" stroke="#483544" stroke-width="2"/><ellipse cx="0" cy="-21" rx="22" ry="8" fill="#965037"/><path d="M-21 -20q8 11 15 4l7 9 2 -7q12 2 18 -7" fill="#965037"/><g transform="translate(-12 -35)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g><g transform="translate(12 -35)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g><g transform="translate(0 35)"><path d="M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z" fill="#ffcc58" stroke="#483544" stroke-width="2"/></g></g>
+<g transform="translate(53 90)"><ellipse cx="0" cy="0" rx="18" ry="18" fill="#16786a"/><path d="M-8 1l6 6 11 -13" fill="none" stroke="white" stroke-width="4"/></g>
+<g transform="translate(143 180)"><ellipse cx="0" cy="18" rx="40" ry="10" fill="#925846"/><ellipse cx="0" cy="15" rx="40" ry="9" fill="#fff9eb"/><path d="M-21 -21L-29 9Q0 22 29 9L21 -21Z" fill="#ffd773" stroke="#483544" stroke-width="2"/><ellipse cx="0" cy="-21" rx="22" ry="8" fill="#965037"/><path d="M-21 -20q8 11 15 4l7 9 2 -7q12 2 18 -7" fill="#965037"/><g transform="translate(0 35)"><path d="M0 -7C-13 -21 -25 -3 0 12C25 -3 13 -21 0 -7Z" fill="#ff91a4" stroke="#483544" stroke-width="2"/></g></g>
+<g transform="translate(143 90)"><ellipse cx="0" cy="0" rx="18" ry="18" fill="#16786a"/><path d="M-8 1l6 6 11 -13" fill="none" stroke="white" stroke-width="4"/></g>
+<g transform="translate(233 180)"><ellipse cx="0" cy="18" rx="40" ry="10" fill="#925846"/><ellipse cx="0" cy="15" rx="40" ry="9" fill="#fff9eb"/><path d="M-21 -21L-29 9Q0 22 29 9L21 -21Z" fill="#ffd773" stroke="#483544" stroke-width="2"/><ellipse cx="0" cy="-21" rx="22" ry="8" fill="#965037"/><path d="M-21 -20q8 11 15 4l7 9 2 -7q12 2 18 -7" fill="#965037"/><g transform="translate(0 -35)"><path d="M0 -10C-18 -15 -12 7 0 12C12 7 18 -15 0 -10Z" fill="#e95258" stroke="#483544" stroke-width="1.6"/><path d="M-10 -11L-4 -16L0 -13L5 -16L10 -11L2 -8L-2 -8Z" fill="#16786a"/><path d="M-5 -4v1M4 -4v1M0 3v1" fill="none" stroke="#fff9eb" stroke-width="1.7"/></g><g transform="translate(0 35)"><path d="M4 -13A13 13 0 1 0 13 7Q-4 8 4 -13Z" fill="#aaa3ef" stroke="#483544" stroke-width="2"/></g></g>
+<g transform="translate(233 90)"><ellipse cx="0" cy="0" rx="18" ry="18" fill="#16786a"/><path d="M-8 1l6 6 11 -13" fill="none" stroke="white" stroke-width="4"/></g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>세 친구 모두 활짝</h2>
+        <p class="say">별에는 둘, 하트에는 없고, 달에는 하나! 주문대로 푸딩이 완성됐어요. 냉장고에는 한 번만 다녀왔답니다.</p>
+        <p class="grown"><b>어른 말로</b>세 주문이 그대로인지 먼저 살폈어요. 냉장고를 오가는 횟수는 세 번에서 한 번으로 줄었어요.</p>
+      </div>
+    </li>
+  </ol>
+  <section class="ask">
+    <h2>이번엔 내가 말해 볼래요</h2>
+    <p>딸기가 모두 세 개면 잘 가져온 걸까요?</p>
+    <details>
+      <summary>토끼의 대답 보기</summary>
+      <p>“세 개라도 하트에 하나를 얹으면 안 돼! 별에 두 개, 달에 한 개가 있는지 봐 줘.”</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

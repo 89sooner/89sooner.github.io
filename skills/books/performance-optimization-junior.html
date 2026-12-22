@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주문 세 건에 쿼리 네 번? · performance-optimization</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>performance-optimization</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>주문 세 건에 쿼리 네 번?</h1>
+      <p>내 주문 목록을 한 번 열었는데 SQL 실행 기록이 네 줄이나 찍혔습니다. 첫 줄은 주문 목록, 나머지 세 줄은 번호만 바꿔 같은 질문을 합니다. “이 주문에는 상품이 몇 개 있지?”</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="휴대폰에는 내 주문 세 건이 보입니다. 옆 모니터에는 목록 한 번과 상품 수 조회 세 번이 기록됐습니다." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="246" rx="0" fill="#c7e4ea"/>
+<rect x="0" y="188" width="420" height="60" rx="0" fill="#edb489"/>
+<ellipse cx="215" cy="222" rx="183" ry="12" fill="#c88d64"/>
+<path d="M247 171h54l7 36h21q10 0 10 8H209q0 -8 10 -8h21Z" fill="#386176" stroke="#183747" stroke-width="2"/>
+<rect x="155" y="14" width="248" height="174" rx="12" fill="#183747"/>
+<rect x="164" y="23" width="230" height="150" rx="6" fill="#255267"/>
+<ellipse cx="181" cy="40" rx="4" ry="4" fill="#ff9b76"/>
+<ellipse cx="195" cy="40" rx="4" ry="4" fill="#ffcc58"/>
+<ellipse cx="209" cy="40" rx="4" ry="4" fill="#87e6c7"/>
+<text x="379" y="46" font-size="17" text-anchor="end" fill="#fffbef">SQL 실행 기록</text>
+<path d="M176 55H382" fill="none" stroke="#7192a2" stroke-width="1.5"/>
+<rect x="15" y="32" width="124" height="193" rx="16" fill="#183747"/>
+<rect x="21" y="39" width="112" height="179" rx="13" fill="#fffbef"/>
+<rect x="57" y="44" width="40" height="5" rx="2.5" fill="#183747"/>
+<text x="77" y="77" font-size="20" text-anchor="middle" fill="#183747">내 주문</text>
+<rect x="35" y="90" width="84" height="1" rx="0" fill="#b1c6ce"/>
+<rect x="177" y="61" width="27" height="21" rx="5" fill="#87e6c7"/>
+<text x="190" y="77" font-size="16" text-anchor="middle" fill="#183747">1</text>
+<text x="218" y="78" font-size="16" text-anchor="start" fill="#fffbef">내 주문 목록</text>
+<path d="M355 73h6l4 -6 5 12 4 -6h6" fill="none" stroke="#87e6c7" stroke-width="2"/>
+<rect x="177" y="87" width="27" height="21" rx="5" fill="#ffbe84"/>
+<text x="190" y="103" font-size="16" text-anchor="middle" fill="#183747">2</text>
+<text x="218" y="104" font-size="16" text-anchor="start" fill="#fffbef">103 상품 수</text>
+<path d="M355 99h6l4 -6 5 12 4 -6h6" fill="none" stroke="#ffbe84" stroke-width="2"/>
+<rect x="177" y="113" width="27" height="21" rx="5" fill="#ffbe84"/>
+<text x="190" y="129" font-size="16" text-anchor="middle" fill="#183747">3</text>
+<text x="218" y="130" font-size="16" text-anchor="start" fill="#fffbef">102 상품 수</text>
+<path d="M355 125h6l4 -6 5 12 4 -6h6" fill="none" stroke="#ffbe84" stroke-width="2"/>
+<rect x="177" y="139" width="27" height="21" rx="5" fill="#ffbe84"/>
+<text x="190" y="155" font-size="16" text-anchor="middle" fill="#183747">4</text>
+<text x="218" y="156" font-size="16" text-anchor="start" fill="#fffbef">101 상품 수</text>
+<path d="M355 151h6l4 -6 5 12 4 -6h6" fill="none" stroke="#ffbe84" stroke-width="2"/>
+<text x="49" y="116" font-size="17" text-anchor="middle" fill="#183747">103</text>
+<rect x="76" y="96" width="44" height="28" rx="6" fill="#d3f5e8"/>
+<text x="98" y="116" font-size="16" text-anchor="middle" fill="#183747">2개</text>
+<text x="49" y="154" font-size="17" text-anchor="middle" fill="#183747">102</text>
+<rect x="76" y="134" width="44" height="28" rx="6" fill="#ffe3c9"/>
+<text x="98" y="154" font-size="16" text-anchor="middle" fill="#183747">0개</text>
+<text x="49" y="192" font-size="17" text-anchor="middle" fill="#183747">101</text>
+<rect x="76" y="172" width="44" height="28" rx="6" fill="#d3f5e8"/>
+<text x="98" y="192" font-size="16" text-anchor="middle" fill="#183747">1개</text>
+<path d="M140 100h13l-5 -5m5 5l-5 5" fill="none" stroke="#183747" stroke-width="2.5"/>
+<path d="M170 205h43l17 22h-76Z" fill="#e8ecec" stroke="#183747" stroke-width="2"/>
+<path d="M171 212h41m-45 7h50" fill="none" stroke="#739099" stroke-width="3"/>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>102번이 사라졌어요</h2>
+      <p>목록 한 번에 주문 N건만큼 조회가 더 붙는 패턴을 N+1이라고 합니다. 내 주문 세 건의 상품을 한꺼번에 조회해 주문 번호별로 세어 봤습니다. 상품이 없는 102번은 집계표에 한 줄도 없네요. 이제 원래 목록을 차례로 읽으며 번호에 맞는 수를 붙이고, 집계표에 없는 번호에는 0을 채웁니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" role="img" aria-label="주문 103, 102, 101 순서로 집계표를 봅니다. 102번의 행이 없으므로 가운데에 0을 넣어 2개, 0개, 1개로 돌려줍니다." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="250" rx="0" fill="#f7f4e8"/>
+<text x="210" y="32" font-size="21" text-anchor="middle" fill="#183747">주문 번호로 상품 수 찾기</text>
+<rect x="24" y="50" width="114" height="43" rx="10" fill="#183747"/>
+<text x="81" y="78" font-size="19" text-anchor="middle" fill="#fffbef">주문 103</text>
+<path d="M81 95v17l-6 -6m6 6l6 -6" fill="none" stroke="#183747" stroke-width="2.5"/>
+<rect x="24" y="118" width="114" height="38" rx="8" fill="#c6efdf"/>
+<text x="81" y="144" font-size="18" text-anchor="middle" fill="#183747">103 → 2</text>
+<path d="M81 158v17l-6 -6m6 6l6 -6" fill="none" stroke="#183747" stroke-width="2.5"/>
+<ellipse cx="81" cy="207" rx="28" ry="28" fill="#87e6c7"/>
+<text x="81" y="215" font-size="21" text-anchor="middle" fill="#183747">2개</text>
+<rect x="153" y="50" width="114" height="43" rx="10" fill="#183747"/>
+<text x="210" y="78" font-size="19" text-anchor="middle" fill="#fffbef">주문 102</text>
+<path d="M210 95v17l-6 -6m6 6l6 -6" fill="none" stroke="#183747" stroke-width="2.5"/>
+<rect x="153" y="118" width="114" height="38" rx="8" fill="#ffdfbd"/>
+<text x="210" y="144" font-size="18" text-anchor="middle" fill="#973f24">행 없음</text>
+<path d="M210 158v17l-6 -6m6 6l6 -6" fill="none" stroke="#973f24" stroke-width="2.5"/>
+<ellipse cx="210" cy="207" rx="28" ry="28" fill="#ffbe84"/>
+<text x="210" y="215" font-size="21" text-anchor="middle" fill="#183747">0개</text>
+<rect x="282" y="50" width="114" height="43" rx="10" fill="#183747"/>
+<text x="339" y="78" font-size="19" text-anchor="middle" fill="#fffbef">주문 101</text>
+<path d="M339 95v17l-6 -6m6 6l6 -6" fill="none" stroke="#183747" stroke-width="2.5"/>
+<rect x="282" y="118" width="114" height="38" rx="8" fill="#c6efdf"/>
+<text x="339" y="144" font-size="18" text-anchor="middle" fill="#183747">101 → 1</text>
+<path d="M339 158v17l-6 -6m6 6l6 -6" fill="none" stroke="#183747" stroke-width="2.5"/>
+<ellipse cx="339" cy="207" rx="28" ry="28" fill="#87e6c7"/>
+<text x="339" y="215" font-size="21" text-anchor="middle" fill="#183747">1개</text>
+</svg>
+      <p class="takeaway">상품 수를 앞에서부터 붙이면 101번의 상품 하나가 102번에 딸려 갈 수 있습니다. 번호를 보고 짝을 맞추세요.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="상품 수 조회를 한 번으로 묶는 순서">
+    <li><span>SQL 1</span><b>내 주문만 읽기</b></li>
+    <li><span>SQL 2</span><b>번호별로 세기</b></li>
+    <li><span>응답</span><b>원래 순서로 조립</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>쿼리가 줄면 더 빨라졌을까요?</h2>
+      <p>같은 가상 주문으로 코드 수정 전후를 비교해 봅시다. 100건까지 한 번에 묶을 수 있어 쿼리가 두 번으로 줄었습니다. 같은 기기에서 예열한 뒤 번갈아 다섯 번씩 잰 응답 시간도 살펴보세요. 중앙값은 1ms 줄었지만 실행할 때마다 이보다 크게 달라집니다. 속도 판단은 미뤄 둡니다.</p>
+    </div>
+    <figure class="screen"><b>연습용 기록 · 가상 수치</b><code>페이지    SQL 변경 전 → 후
+  0건       1회 → 1회
+ 10건      11회 → 2회
+<span>100건     101회 → 2회</span>
+
+100건 응답 시간 (ms)
+전  12  10  14  13  11
+후  11  13  10  12   9
+중앙값  12 → 11
+범위  10~14 → 9~13</code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$performance-optimization 내 주문 목록에서 상품 수를 주문마다 읽는 부분을 한 번으로 묶어 줘. 가상 주문 10건과 100건에서 SQL을 각각 두 번 이내로 줄이고 빈 페이지도 시험해 줘. 다른 사람의 주문이 섞이지 않고 순서와 상품 수가 그대로인지 확인한 뒤, 같은 조건에서 응답 시간을 반복 측정해 줘.</p>
+  </section>
+  <details>
+    <summary>상품이 모두 세 개라면 결과가 같다고 봐도 될까요?</summary>
+    <p>세 주문에 2개, 1개, 0개를 붙여도 합은 같습니다. 주문 번호까지 함께 비교해야 102번은 0개, 101번은 1개라는 약속을 지켰는지 알 수 있습니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="performance-optimization-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

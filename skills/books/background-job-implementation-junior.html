@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>세 번 받았는데 적립은 두 번 · background-job-implementation</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>background-job-implementation</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>세 번 받았는데 적립은 두 번</h1>
+      <p>주문 적립을 기다리는 줄을 큐라고 합니다. 줄에서 하나씩 꺼내 처리하는 워커가 첫 주문 A의 10점을 저장하고 멈췄습니다. 완료 소식을 듣지 못한 큐가 A를 다시 보냈습니다. 고객의 잔액은 어떻게 될까요?</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="계정에 10점을 저장한 워커가 완료를 알리기 직전에 멈췄습니다. 휴대폰에는 이미 10점이 보입니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#cce3ef"/>
+<rect x="0" y="195" width="420" height="50" rx="0" fill="#bf9381"/>
+<rect x="20" y="21" width="259" height="169" rx="13" fill="#263746"/>
+<rect x="30" y="32" width="239" height="146" rx="5" fill="#143946"/>
+<rect x="101" y="190" width="91" height="18" rx="0" fill="#263746"/>
+<rect x="68" y="204" width="153" height="9" rx="4" fill="#263746"/>
+<circle cx="46" cy="46" r="4" fill="#ff9e9f"/>
+<circle cx="59" cy="46" r="4" fill="#ffd349"/>
+<circle cx="72" cy="46" r="4" fill="#8de6d6"/>
+<text x="45" y="83" font-size="20" fill="#fff9ec" text-anchor="start">적립 워커</text>
+<rect x="163" y="61" width="84" height="30" rx="15" fill="#ffc2b3"/>
+<text x="205" y="82" font-size="17" fill="#263746" text-anchor="middle">중단</text>
+<path d="M45 100H251" fill="none" stroke="#5e818e" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="45" y="128" font-size="18" fill="#8de6d6" text-anchor="start">A     10점 저장 완료</text>
+<text x="45" y="158" font-size="18" fill="#ffda78" text-anchor="start">!      완료 통지 대기</text>
+<rect x="292" y="34" width="111" height="185" rx="20" fill="#263746"/>
+<rect x="299" y="42" width="97" height="169" rx="15" fill="#fff9ec"/>
+<rect x="329" y="47" width="38" height="6" rx="3" fill="#263746"/>
+<circle cx="347" cy="100" r="29" fill="#ffd349"/>
+<circle cx="347" cy="100" r="23" fill="#ffeb9a"/>
+<text x="347" y="110" font-size="29" fill="#764114" text-anchor="middle">P</text>
+<text x="347" y="157" font-size="25" fill="#263746" text-anchor="middle">10점</text>
+<text x="347" y="185" font-size="16" fill="#263746" text-anchor="middle">현재 잔액</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>적립 내역에서 A를 찾습니다</h2>
+      <p>테스트 계정은 0점으로 시작합니다. 첫 처리 때 계정과 이벤트 번호를 짝지어 적립 내역에 기록하고 잔액도 함께 저장했습니다. 다시 받은 A도 같은 계정에 10점을 주는 요청입니다. 이미 저장했으니 큐에 완료만 알립니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 251" role="img" aria-label="A를 처음 받은 뒤와 다시 받은 뒤의 잔액은 모두 10점입니다. 다른 이벤트 B를 처리하면 15점이 됩니다.">
+<text x="23" y="33" font-size="18" fill="var(--i)" text-anchor="start">잔액</text>
+<path d="M22 180H397" fill="none" stroke="var(--i)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="36" y="110" width="94" height="70" rx="6" fill="#8de6d6"/>
+<text x="83" y="154" font-size="19" fill="#263746" text-anchor="middle">A  10점</text>
+<text x="83" y="98" font-size="22" fill="var(--brand)" text-anchor="middle">10점</text>
+<text x="83" y="207" font-size="18" fill="var(--i)" text-anchor="middle">A</text>
+<text x="83" y="233" font-size="17" fill="var(--brand)" text-anchor="middle">확정</text>
+<rect x="163" y="110" width="94" height="70" rx="6" fill="#8de6d6"/>
+<text x="210" y="154" font-size="19" fill="#263746" text-anchor="middle">A  10점</text>
+<text x="210" y="98" font-size="22" fill="var(--brand)" text-anchor="middle">10점</text>
+<text x="210" y="207" font-size="18" fill="var(--i)" text-anchor="middle">A 재전달</text>
+<text x="210" y="233" font-size="17" fill="var(--brand)" text-anchor="middle">추가 없음</text>
+<rect x="290" y="110" width="94" height="70" rx="6" fill="#8de6d6"/>
+<text x="337" y="154" font-size="19" fill="#263746" text-anchor="middle">A  10점</text>
+<text x="337" y="63" font-size="22" fill="var(--brand)" text-anchor="middle">15점</text>
+<text x="337" y="207" font-size="18" fill="var(--i)" text-anchor="middle">B</text>
+<text x="337" y="233" font-size="17" fill="var(--brand)" text-anchor="middle">5점 추가</text>
+<rect x="290" y="75" width="94" height="35" rx="6" fill="#ffd349"/>
+<text x="337" y="100" font-size="18" fill="#263746" text-anchor="middle">B  5점</text>
+<path d="M132 125h29m-29 10h29" fill="none" stroke="var(--i)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
+      <p class="takeaway">같은 계정에 새 주문 B가 들어오면 5점을 더합니다. 계정만 보고 요청을 건너뛰면 이 5점을 놓칩니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="세 장면으로 따라가기">
+    <li><span>A 저장 후 중단</span><b>잔액 10점</b></li>
+    <li><span>A 재전달</span><b>그대로 10점</b></li>
+    <li><span>B 저장</span><b>최종 15점</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>잔액과 적립 내역을 함께 봅니다</h2>
+      <p>테스트 전에 기대한 내역은 A 10점과 B 5점입니다. 실제 기록에도 각각 한 건씩 있는지 확인합니다. 두 워커가 동시에 A를 받을 때도 한 건만 들어가도록 데이터베이스에 계정과 이벤트 번호의 조합을 고유 키로 지정합니다.</p>
+    </div>
+    <figure class="screen"><b>테스트 계정의 처리 기록</b><code>수신      반영     완료 통지
+A         +10점    중단
+A 재전달    0점    보냄
+B          +5점    보냄
+<span>수신 3회 · 적립 2건 · 15점</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$background-job-implementation 격리된 테스트 큐와 DB로 주문 적립 워커를 구현해 줘. A의 10점을 저장하고 완료를 알리기 전에 멈춰 줘. 같은 A와 새 주문 B의 5점을 처리한 뒤 적립 내역, 잔액, 완료 통지 횟수를 확인해 줘.</p>
+  </section>
+  <details>
+    <summary>다시 온 A에 20점이라고 적혀 있다면요?</summary>
+    <p>같은 계정과 이벤트 번호에 서로 다른 금액이 들어온 충돌입니다. 기존 10점은 유지하고, 새 요청은 원인을 확인할 수 있도록 따로 보관합니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="background-job-implementation-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

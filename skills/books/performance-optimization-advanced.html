@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>일괄 조회에서 빠지기 쉬운 빈 주문 · performance-optimization 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>performance-optimization</code></div>
+      <h1>일괄 조회에서 빠지기 쉬운 빈 주문</h1>
+      <p>주문 100건에 SQL 101번. 상품 수를 주문별로 묶어 조회하면 두 번이면 된다. 그런데 집계 결과를 그대로 순회하면 상품이 없는 주문이 응답에서 사라진다. 쿼리 수를 줄이면서 페이지의 모든 행을 지키려면 어디서부터 읽어야 할까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="한 묶음에 100건씩 처리한다. 빈 페이지는 전후 모두 SQL 한 번, 100건은 101번에서 두 번, 101건은 102번에서 세 번으로 줄어든다." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="246" rx="0" fill="#102e3a"/>
+<text x="23" y="35" font-size="18" text-anchor="start" fill="#87e6c7">SELECT 횟수</text>
+<text x="397" y="35" font-size="18" text-anchor="end" fill="#fffbef">주문 100건</text>
+<text x="21" y="96" font-size="54" text-anchor="start" fill="white">101 → 2</text>
+<path d="M24 116H396" fill="none" stroke="#42616a" stroke-width="2"/>
+<text x="25" y="148" font-size="17" text-anchor="start" fill="#fffbef">페이지</text>
+<text x="25" y="183" font-size="17" text-anchor="start" fill="#ffbe84">변경 전</text>
+<text x="25" y="220" font-size="17" text-anchor="start" fill="#87e6c7">변경 후</text>
+<text x="143" y="148" font-size="17" text-anchor="middle" fill="#fffbef">0건</text>
+<text x="143" y="183" font-size="20" text-anchor="middle" fill="#ffbe84">1</text>
+<text x="143" y="220" font-size="20" text-anchor="middle" fill="#87e6c7">1</text>
+<text x="217" y="148" font-size="17" text-anchor="middle" fill="#fffbef">10건</text>
+<text x="217" y="183" font-size="20" text-anchor="middle" fill="#ffbe84">11</text>
+<text x="217" y="220" font-size="20" text-anchor="middle" fill="#87e6c7">2</text>
+<text x="291" y="148" font-size="17" text-anchor="middle" fill="#fffbef">100건</text>
+<text x="291" y="183" font-size="20" text-anchor="middle" fill="#ffbe84">101</text>
+<text x="291" y="220" font-size="20" text-anchor="middle" fill="#87e6c7">2</text>
+<path d="M325 130v99" fill="none" stroke="#649199" stroke-width="1.5"/>
+<text x="365" y="148" font-size="17" text-anchor="middle" fill="#fffbef">101건</text>
+<text x="365" y="183" font-size="20" text-anchor="middle" fill="#ffbe84">102</text>
+<text x="365" y="220" font-size="20" text-anchor="middle" fill="#87e6c7">3</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>조립 순서는 첫 쿼리가 정한다</h2>
+      <p>인증된 사용자 A의 결제 완료 주문만 골라 ID 내림차순으로 페이지를 만든다. 이 목록의 ID만 상품 테이블에 넘긴다. 상품 행을 <code>GROUP BY</code>로 세면 101번과 103번만 집계된다. 원래 페이지를 순회하며 ID로 수량을 찾으면 102번도 제자리에서 0을 받는다.</p>
+      <p>이 경로에는 전체 건수를 세는 쿼리가 없다. 주문 ID를 최대 100개씩 묶으므로 실제 페이지가 N건이면 SELECT 횟수는 <code>1 + ⌈N / 100⌉</code>이다. 빈 페이지에서는 상품 조회를 건너뛴다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 418" role="img" aria-label="페이지에서 읽은 주문 번호는 순서대로 보관한다. 같은 번호로 상품 수를 집계한 뒤 원래 페이지에 결합하고, 집계에 없는 102번의 상품 수를 0으로 채운다." stroke-linecap="round" stroke-linejoin="round">
+<g class="port" transform="translate(200 41)">
+<rect x="-124" y="-34" width="248" height="68" rx="12" fill="var(--box)"/>
+<text x="0" y="-4" font-size="19" text-anchor="middle" fill="var(--title)">내 결제 완료 주문</text>
+<text x="0" y="20" font-size="17" text-anchor="middle" fill="var(--sub)">ID 내림차순 · 3건</text>
+</g>
+<path d="M200 76V105l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.6"/>
+<g class="unit" transform="translate(200 141)">
+<rect x="-124" y="-34" width="248" height="68" rx="12" fill="var(--box)"/>
+<text x="0" y="-4" font-size="19" text-anchor="middle" fill="var(--title)">페이지 조회</text>
+<text x="0" y="20" font-size="17" text-anchor="middle" fill="var(--sub)">103, 102, 101</text>
+</g>
+<path d="M200 176v14H101v28l-6 -7m6 7l6 -7M200 190h99v28l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.6"/>
+<g class="unit" transform="translate(101 254)">
+<rect x="-93" y="-34" width="186" height="68" rx="12" fill="var(--box)"/>
+<text x="0" y="-4" font-size="19" text-anchor="middle" fill="var(--title)">순서 보존</text>
+<text x="0" y="20" font-size="17" text-anchor="middle" fill="var(--sub)">103, 102, 101</text>
+</g>
+<g class="unit" transform="translate(299 254)">
+<rect x="-93" y="-34" width="186" height="68" rx="12" fill="var(--box)"/>
+<text x="0" y="-4" font-size="19" text-anchor="middle" fill="var(--title)">상품 수 집계</text>
+<text x="0" y="20" font-size="17" text-anchor="middle" fill="var(--sub)">101 → 1, 103 → 2</text>
+</g>
+<path d="M101 289v24h198v-24M200 313v27l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.6"/>
+<g class="end" transform="translate(200 376)">
+<rect x="-136" y="-34" width="272" height="68" rx="12" fill="var(--box)"/>
+<text x="0" y="-4" font-size="19" text-anchor="middle" fill="var(--title)">ID로 결합 · 기본값 0</text>
+<text x="0" y="20" font-size="17" text-anchor="middle" fill="var(--sub)">103 → 2, 102 → 0, 101 → 1</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>100건 경계의 양쪽을 시험한다</h2>
+    <p class="hint">가상 주문을 메모리 SQLite에 만드는 독립 예제다. Python 3.10 이상에서 아래 코드를 example.py로 저장한 뒤 <code>python3 example.py</code>를 실행한다. 표준 라이브러리만 쓴다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY, owner, paid)")
+db.execute("CREATE TABLE items(order_id INTEGER)")
+ids = list(range(103, 2, -1))
+db.executemany("INSERT INTO orders VALUES (?,?,?)",
+               [(i, "A", 1) for i in ids] + [(104, "B", 1), (105, "A", 0)])
+db.executemany("INSERT INTO items VALUES (?)",
+               [(103,), (103,), (101,), (3,), (104,), (105,)])
+db.execute("CREATE INDEX by_order ON items(order_id)")
+db.commit()
+
+def read(size, batch):
+    trace = []
+    db.set_trace_callback(trace.append)
+    page = [i for i, in db.execute(
+        "SELECT id FROM orders WHERE owner=? AND paid=1 "
+        "ORDER BY id DESC LIMIT ?", ("A", size)
+    )]
+    counts = {}
+    if batch:
+        for start in range(0, len(page), 100):
+            keys = page[start:start + 100]
+            marks = ",".join("?" for _ in keys)
+            counts.update(db.execute(
+                "SELECT order_id, count(*) FROM items "
+                f"WHERE order_id IN ({marks}) GROUP BY order_id", keys
+            ))
+    else:
+        for i in page:
+            counts[i], = db.execute(
+                "SELECT count(*) FROM items WHERE order_id=?", (i,)
+            ).fetchone()
+    db.set_trace_callback(None)
+    return [(i, counts.get(i, 0)) for i in page], len(trace)
+
+for size in (0, 3, 10, 99, 100, 101):
+    expected = [(i, {103: 2, 101: 1, 3: 1}.get(i, 0)) for i in ids[:size]]
+    for order in ((False, True), (True, False)) * 3:
+        results = {b: read(size, b) for b in order}
+        before, old = results[False]
+        after, new = results[True]
+        assert before == after == expected
+        assert old == 1 + size
+        assert new == 1 + (size + 99) // 100
+    print(f"{size}건 SQL {old} → {new}")
+    if size == 3:
+        print(after)
+db.close()</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">0건 SQL 1 → 1
+3건 SQL 4 → 2
+[(103, 2), (102, 0), (101, 1)]
+10건 SQL 11 → 2
+99건 SQL 100 → 2
+100건 SQL 101 → 2
+101건 SQL 102 → 3</code>
+    <p>타인의 104번과 미결제인 105번이 끼어들면 기대 목록과의 비교가 실패한다. 조회 순서를 번갈아 가며 각 구현을 여섯 번씩 실행하고, 매번 반환값과 SQL 횟수를 검증한다. 101건에서는 마지막 3번 주문이 두 번째 묶음으로 넘어간다. 상품 조회가 한 번 더 늘고 이 주문에도 상품 한 개가 붙어야 한다.</p>
+    <p>이 예제에서 확인한 지표는 SQL 횟수다. 응답 시간은 SQL 기록을 끄고 별도로 잰다. 같은 입력과 동시성에서 첫 실행과 예열 후 실행을 나눠 원시 측정값을 보관한다. 중앙값 차이가 실행 간 변동에 묻히면 속도 개선 판정을 보류한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$performance-optimization 내 결제 완료 주문 목록에서 반복되는 상품 수 조회만 개선해 줘. 격리된 로컬 DB에서 10건과 100건의 SQL을 두 번 이내로 줄여 줘. 권한과 정렬, 0개 주문, 빈 페이지와 묶음 경계의 회귀 검사를 남겨 줘. 응답 시간은 같은 조건에서 전후 순서를 바꿔 반복 측정하고 반복 횟수를 알려 줘. 중앙값과 최솟값, 최댓값은 ms로 비교해 줘.</p>
+    <details>
+      <summary>주문과 상품을 먼저 조인하고 100행만 읽으면 어떨까?</summary>
+      <p>첫 주문에 상품이 100개면 그 주문 하나만으로 100행을 채운다. 내부 조인은 상품이 없는 주문도 빠뜨린다. 먼저 주문 페이지를 확정하고, 그 주문별로 한 행씩 집계한 결과를 왼쪽 외부 조인으로 붙이면 페이지 크기를 지킬 수 있다. 최종 정렬과 누락 수량의 0 처리도 명시한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="performance-optimization-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

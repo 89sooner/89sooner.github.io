@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>또 왔네, 별 쪽지! · background-job-implementation</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--mint);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">background-job-implementation 스킬 · 다섯 살 버전</p>
+    <h1>또 왔네, 별 쪽지!</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="밤하늘 아래 토끼가 쪽지 두 장을 받았어요. 1번에는 별, 2번에는 달이 그려져 있어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#253964"/>
+<circle cx="398" cy="44" r="87" fill="#2f4875"/>
+<path d="M15 61v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 23v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 21v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378 31v12m-6 -6h12" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 80v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M129 153v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M25 154v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 19v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 58v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270 16v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 177v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(74 127)"><g transform="translate(-16 -18) rotate(-18)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><g transform="translate(16 -18) rotate(20)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><rect x="-38" y="24" width="77" height="84" rx="34" fill="#ec8271"/><path d="M-42 7Q-38 -39 0 -35Q38 -39 42 7Q47 42 0 41Q-47 42 -42 7" fill="#fff9ec" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-15" cy="2" r="3.3" fill="#263746"/><circle cx="15" cy="2" r="3.3" fill="#263746"/><circle cx="-25" cy="14" r="6" fill="#ff9e9f"/><circle cx="25" cy="14" r="6" fill="#ff9e9f"/><path d="M-4 9h8l-4 4Z" fill="#263746" stroke="#263746" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 13q-2 8 -8 3M0 13q2 8 8 3" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-24 47L0 54L24 47V66L0 58L-24 66Z" fill="#8de6d6" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="56" r="5" fill="#69c4b4"/></g>
+<rect x="0" y="200" width="420" height="45" rx="0" fill="#bc836e"/>
+<path d="M0 205h420" fill="none" stroke="#dfa283" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="165" y="103" width="224" height="120" rx="16" fill="#cd9c46"/>
+<rect x="159" y="97" width="224" height="120" rx="16" fill="#fff9ec"/>
+<path d="M271 108v97" fill="none" stroke="#c5ba9f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="215" cy="119" r="15" fill="#e6dfce"/>
+<text x="215" y="126" font-size="20" fill="#263746" text-anchor="middle">1</text>
+<circle cx="215" cy="171" r="27" stroke="#9f9687" stroke-dasharray="4 5" fill="none" stroke-width="2"/>
+<circle cx="326" cy="119" r="15" fill="#e6dfce"/>
+<text x="326" y="126" font-size="20" fill="#263746" text-anchor="middle">2</text>
+<circle cx="326" cy="171" r="27" stroke="#9f9687" stroke-dasharray="4 5" fill="none" stroke-width="2"/>
+<g transform="translate(208 48)"><rect x="-50" y="-20" width="100" height="40" rx="9" fill="#fff9ec"/><text x="-26" y="9" font-size="24" fill="#263746" text-anchor="middle">1</text><path d="M-4 -13v26" fill="none" stroke="#998876" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(22 0) scale(.62)"><g transform="translate(0 0)"><path d="M0 -25L8 -9L26 -7L13 6L16 24L0 16L-16 24L-13 6L-26 -7L-8 -9Z" fill="#ffd349" stroke="#743f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-5" cy="0" r="2" fill="#263746"/><circle cx="5" cy="0" r="2" fill="#263746"/><path d="M-3 4q3 4 6 0" fill="none" stroke="#263746" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g></g></g>
+<g transform="translate(325 48)"><rect x="-50" y="-20" width="100" height="40" rx="9" fill="#fff9ec"/><text x="-26" y="9" font-size="24" fill="#263746" text-anchor="middle">2</text><path d="M-4 -13v26" fill="none" stroke="#998876" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(22 0) scale(.62)"><g transform="translate(0 0)"><path d="M3 -25A26 26 0 1 0 25 11Q-5 11 3 -25Z" fill="#8de6d6" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-16 2q4 5 8 0" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="10" r="3" fill="#ff9e9f"/></g></g></g>
+<circle cx="45" cy="196" r="14" fill="#fff9ec"/>
+<circle cx="110" cy="186" r="15" fill="#fff9ec"/>
+</svg>
+    </figure>
+    <p class="lead">밤이 되면 토끼는 친구들이 맡긴 수첩에 스티커를 붙여요. 오늘은 별 쪽지 한 장, 달 쪽지 한 장이 왔네요.</p>
+    <p class="grown"><b>어른 말로</b><code>background-job-implementation</code> 친구들이 돌아간 뒤에도 맡겨 둔 일을 하나씩 처리해요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="수첩 1번 칸에 노란 별이 붙었어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#253964"/>
+<circle cx="398" cy="44" r="87" fill="#2f4875"/>
+<path d="M15 61v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 23v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 21v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378 31v12m-6 -6h12" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 80v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M129 153v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M25 154v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 19v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 58v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270 16v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 177v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(74 127)"><g transform="translate(-16 -18) rotate(-18)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><g transform="translate(16 -18) rotate(20)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><rect x="-38" y="24" width="77" height="84" rx="34" fill="#ec8271"/><path d="M-42 7Q-38 -39 0 -35Q38 -39 42 7Q47 42 0 41Q-47 42 -42 7" fill="#fff9ec" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-15" cy="2" r="3.3" fill="#263746"/><circle cx="15" cy="2" r="3.3" fill="#263746"/><circle cx="-25" cy="14" r="6" fill="#ff9e9f"/><circle cx="25" cy="14" r="6" fill="#ff9e9f"/><path d="M-4 9h8l-4 4Z" fill="#263746" stroke="#263746" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 13q-2 8 -8 3M0 13q2 8 8 3" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-24 47L0 54L24 47V66L0 58L-24 66Z" fill="#8de6d6" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="56" r="5" fill="#69c4b4"/></g>
+<rect x="0" y="200" width="420" height="45" rx="0" fill="#bc836e"/>
+<path d="M0 205h420" fill="none" stroke="#dfa283" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="165" y="103" width="224" height="120" rx="16" fill="#cd9c46"/>
+<rect x="159" y="97" width="224" height="120" rx="16" fill="#fff9ec"/>
+<path d="M271 108v97" fill="none" stroke="#c5ba9f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="215" cy="119" r="15" fill="#e6dfce"/>
+<text x="215" y="126" font-size="20" fill="#263746" text-anchor="middle">1</text>
+<g transform="translate(215 171)"><path d="M0 -25L8 -9L26 -7L13 6L16 24L0 16L-16 24L-13 6L-26 -7L-8 -9Z" fill="#ffd349" stroke="#743f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-5" cy="0" r="2" fill="#263746"/><circle cx="5" cy="0" r="2" fill="#263746"/><path d="M-3 4q3 4 6 0" fill="none" stroke="#263746" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g>
+<circle cx="326" cy="119" r="15" fill="#e6dfce"/>
+<text x="326" y="126" font-size="20" fill="#263746" text-anchor="middle">2</text>
+<circle cx="326" cy="171" r="27" stroke="#9f9687" stroke-dasharray="4 5" fill="none" stroke-width="2"/>
+<g transform="translate(208 48)"><rect x="-50" y="-20" width="100" height="40" rx="9" fill="#fff9ec"/><text x="-26" y="9" font-size="24" fill="#263746" text-anchor="middle">1</text><path d="M-4 -13v26" fill="none" stroke="#998876" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(22 0) scale(.62)"><g transform="translate(0 0)"><path d="M0 -25L8 -9L26 -7L13 6L16 24L0 16L-16 24L-13 6L-26 -7L-8 -9Z" fill="#ffd349" stroke="#743f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-5" cy="0" r="2" fill="#263746"/><circle cx="5" cy="0" r="2" fill="#263746"/><path d="M-3 4q3 4 6 0" fill="none" stroke="#263746" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g></g></g>
+<circle cx="45" cy="196" r="14" fill="#fff9ec"/>
+<circle cx="110" cy="186" r="15" fill="#fff9ec"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>반짝, 별 하나</h2>
+        <p class="say">“1번 칸에 별을 붙여 주세요.” 토끼는 별을 꾹 눌러 붙였어요. 이제 다 했다고 알려 줄 차례예요.</p>
+        <p class="grown"><b>어른 말로</b>쪽지 번호와 결과를 한 칸에 남겨요. 저장이 끝난 뒤에 완료 소식을 보내요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="토끼가 눈을 질끈 감았어요. 바람이 불어도 수첩의 별은 그대로예요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#253964"/>
+<circle cx="398" cy="44" r="87" fill="#2f4875"/>
+<path d="M15 61v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 23v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 21v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378 31v12m-6 -6h12" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 80v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M129 153v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M25 154v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 19v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 58v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270 16v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 177v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(74 127)"><g transform="translate(-16 -18) rotate(-45)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><g transform="translate(16 -18) rotate(53)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><rect x="-38" y="24" width="77" height="84" rx="34" fill="#ec8271"/><path d="M-42 7Q-38 -39 0 -35Q38 -39 42 7Q47 42 0 41Q-47 42 -42 7" fill="#fff9ec" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-22 6l10 -4 -10 -5M22 6L12 2l10 -5" fill="none" stroke="#263746" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-25" cy="14" r="6" fill="#ff9e9f"/><circle cx="25" cy="14" r="6" fill="#ff9e9f"/><path d="M-4 9h8l-4 4Z" fill="#263746" stroke="#263746" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="20" r="4" fill="#263746"/><path d="M-24 47L0 54L24 47V66L0 58L-24 66Z" fill="#8de6d6" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="56" r="5" fill="#69c4b4"/></g>
+<rect x="0" y="200" width="420" height="45" rx="0" fill="#bc836e"/>
+<path d="M0 205h420" fill="none" stroke="#dfa283" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="165" y="103" width="224" height="120" rx="16" fill="#cd9c46"/>
+<rect x="159" y="97" width="224" height="120" rx="16" fill="#fff9ec"/>
+<path d="M271 108v97" fill="none" stroke="#c5ba9f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="215" cy="119" r="15" fill="#e6dfce"/>
+<text x="215" y="126" font-size="20" fill="#263746" text-anchor="middle">1</text>
+<g transform="translate(215 171)"><path d="M0 -25L8 -9L26 -7L13 6L16 24L0 16L-16 24L-13 6L-26 -7L-8 -9Z" fill="#ffd349" stroke="#743f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-5" cy="0" r="2" fill="#263746"/><circle cx="5" cy="0" r="2" fill="#263746"/><path d="M-3 4q3 4 6 0" fill="none" stroke="#263746" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g>
+<circle cx="326" cy="119" r="15" fill="#e6dfce"/>
+<text x="326" y="126" font-size="20" fill="#263746" text-anchor="middle">2</text>
+<circle cx="326" cy="171" r="27" stroke="#9f9687" stroke-dasharray="4 5" fill="none" stroke-width="2"/>
+<path d="M144 33h56q21 0 13 -13q-5 -5 -10 1M136 46h94M154 58h43q18 0 10 13q-5 6 -10 1" fill="none" stroke="#adcbea" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="rotate(-17 290 46)"><g transform="translate(290 46)"><rect x="-50" y="-20" width="100" height="40" rx="9" fill="#fff9ec"/><text x="-26" y="9" font-size="24" fill="#263746" text-anchor="middle">1</text><path d="M-4 -13v26" fill="none" stroke="#998876" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(22 0) scale(.62)"><g transform="translate(0 0)"><path d="M0 -25L8 -9L26 -7L13 6L16 24L0 16L-16 24L-13 6L-26 -7L-8 -9Z" fill="#ffd349" stroke="#743f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-5" cy="0" r="2" fill="#263746"/><circle cx="5" cy="0" r="2" fill="#263746"/><path d="M-3 4q3 4 6 0" fill="none" stroke="#263746" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g></g></g></g>
+<circle cx="45" cy="196" r="14" fill="#fff9ec"/>
+<circle cx="110" cy="186" r="15" fill="#fff9ec"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>휘이잉!</h2>
+        <p class="say">“다 했…” 그때 바람이 쌩! 토끼의 목소리가 바람 소리에 묻혔어요. 친구는 대답을 듣지 못했어요.</p>
+        <p class="grown"><b>어른 말로</b>결과를 저장해도 완료 소식이 닿지 않을 수 있어요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="다시 온 1번 쪽지와 수첩 속 별이 같아요. 토끼가 손으로 그 별을 가리켜요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#253964"/>
+<circle cx="398" cy="44" r="87" fill="#2f4875"/>
+<path d="M15 61v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 23v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 21v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378 31v12m-6 -6h12" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 80v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M129 153v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M25 154v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 19v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 58v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270 16v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 177v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(74 127)"><g transform="translate(-16 -18) rotate(-18)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><g transform="translate(16 -18) rotate(20)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><rect x="-38" y="24" width="77" height="84" rx="34" fill="#ec8271"/><path d="M-42 7Q-38 -39 0 -35Q38 -39 42 7Q47 42 0 41Q-47 42 -42 7" fill="#fff9ec" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-15" cy="2" r="3.3" fill="#263746"/><circle cx="15" cy="2" r="3.3" fill="#263746"/><circle cx="-25" cy="14" r="6" fill="#ff9e9f"/><circle cx="25" cy="14" r="6" fill="#ff9e9f"/><path d="M-4 9h8l-4 4Z" fill="#263746" stroke="#263746" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 13q-2 8 -8 3M0 13q2 8 8 3" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-24 47L0 54L24 47V66L0 58L-24 66Z" fill="#8de6d6" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="56" r="5" fill="#69c4b4"/></g>
+<rect x="0" y="200" width="420" height="45" rx="0" fill="#bc836e"/>
+<path d="M0 205h420" fill="none" stroke="#dfa283" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="165" y="103" width="224" height="120" rx="16" fill="#cd9c46"/>
+<rect x="159" y="97" width="224" height="120" rx="16" fill="#fff9ec"/>
+<path d="M271 108v97" fill="none" stroke="#c5ba9f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="215" cy="119" r="15" fill="#e6dfce"/>
+<text x="215" y="126" font-size="20" fill="#263746" text-anchor="middle">1</text>
+<g transform="translate(215 171)"><path d="M0 -25L8 -9L26 -7L13 6L16 24L0 16L-16 24L-13 6L-26 -7L-8 -9Z" fill="#ffd349" stroke="#743f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-5" cy="0" r="2" fill="#263746"/><circle cx="5" cy="0" r="2" fill="#263746"/><path d="M-3 4q3 4 6 0" fill="none" stroke="#263746" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g>
+<circle cx="326" cy="119" r="15" fill="#e6dfce"/>
+<text x="326" y="126" font-size="20" fill="#263746" text-anchor="middle">2</text>
+<circle cx="326" cy="171" r="27" stroke="#9f9687" stroke-dasharray="4 5" fill="none" stroke-width="2"/>
+<g transform="translate(208 48)"><rect x="-50" y="-20" width="100" height="40" rx="9" fill="#fff9ec"/><text x="-26" y="9" font-size="24" fill="#263746" text-anchor="middle">1</text><path d="M-4 -13v26" fill="none" stroke="#998876" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(22 0) scale(.62)"><g transform="translate(0 0)"><path d="M0 -25L8 -9L26 -7L13 6L16 24L0 16L-16 24L-13 6L-26 -7L-8 -9Z" fill="#ffd349" stroke="#743f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-5" cy="0" r="2" fill="#263746"/><circle cx="5" cy="0" r="2" fill="#263746"/><path d="M-3 4q3 4 6 0" fill="none" stroke="#263746" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g></g></g>
+<path d="M275 32h57q14 0 14 14v9q0 14 -14 14h-42l-17 11 3 -12q-12 0 -12 -13V46q0 -14 11 -14" fill="#8de6d6" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 48l9 9 18 -19" fill="none" stroke="#263746" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M171 155l-10 -5M173 187l-9 6M252 151l8 -6M251 191l8 6" fill="none" stroke="#dc8f23" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M105 191l43 -21" fill="none" stroke="#ec8271" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="45" cy="196" r="14" fill="#fff9ec"/>
+<circle cx="151" cy="168" r="15" fill="#fff9ec"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>어라, 또 1번이네?</h2>
+        <p class="say">친구가 같은 쪽지를 다시 보냈어요. “1번 칸에 별이 벌써 있네!” 토끼가 수첩을 가리켰어요. “다 했어!”</p>
+        <p class="grown"><b>어른 말로</b>같은 번호로 같은 부탁이 오면 이미 남긴 결과를 확인하고 완료 소식만 다시 보내요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="같은 수첩의 1번 칸에는 별 한 개, 2번 칸에는 달 한 개가 붙어 있어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#253964"/>
+<circle cx="398" cy="44" r="87" fill="#2f4875"/>
+<path d="M15 61v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M96 23v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 21v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378 31v12m-6 -6h12" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 80v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M129 153v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M25 154v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M347 19v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 58v10m-5 -5h10" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270 16v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 177v8m-4 -4h8" fill="none" stroke="#f8d796" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(74 127)"><g transform="translate(-16 -18) rotate(-18)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><g transform="translate(16 -18) rotate(20)"><rect x="-12" y="-66" width="24" height="77" rx="13" fill="#fff9ec"/><rect x="-6" y="-56" width="12" height="50" rx="6" fill="#ff9e9f"/></g><rect x="-38" y="24" width="77" height="84" rx="34" fill="#ec8271"/><path d="M-42 7Q-38 -39 0 -35Q38 -39 42 7Q47 42 0 41Q-47 42 -42 7" fill="#fff9ec" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-15" cy="2" r="3.3" fill="#263746"/><circle cx="15" cy="2" r="3.3" fill="#263746"/><circle cx="-25" cy="14" r="6" fill="#ff9e9f"/><circle cx="25" cy="14" r="6" fill="#ff9e9f"/><path d="M-4 9h8l-4 4Z" fill="#263746" stroke="#263746" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 13q-2 8 -8 3M0 13q2 8 8 3" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-24 47L0 54L24 47V66L0 58L-24 66Z" fill="#8de6d6" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="56" r="5" fill="#69c4b4"/></g>
+<rect x="0" y="200" width="420" height="45" rx="0" fill="#bc836e"/>
+<path d="M0 205h420" fill="none" stroke="#dfa283" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="165" y="103" width="224" height="120" rx="16" fill="#cd9c46"/>
+<rect x="159" y="97" width="224" height="120" rx="16" fill="#fff9ec"/>
+<path d="M271 108v97" fill="none" stroke="#c5ba9f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="215" cy="119" r="15" fill="#e6dfce"/>
+<text x="215" y="126" font-size="20" fill="#263746" text-anchor="middle">1</text>
+<g transform="translate(215 171)"><path d="M0 -25L8 -9L26 -7L13 6L16 24L0 16L-16 24L-13 6L-26 -7L-8 -9Z" fill="#ffd349" stroke="#743f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-5" cy="0" r="2" fill="#263746"/><circle cx="5" cy="0" r="2" fill="#263746"/><path d="M-3 4q3 4 6 0" fill="none" stroke="#263746" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g>
+<circle cx="326" cy="119" r="15" fill="#e6dfce"/>
+<text x="326" y="126" font-size="20" fill="#263746" text-anchor="middle">2</text>
+<g transform="translate(326 171)"><path d="M3 -25A26 26 0 1 0 25 11Q-5 11 3 -25Z" fill="#8de6d6" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-16 2q4 5 8 0" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="10" r="3" fill="#ff9e9f"/></g>
+<g transform="translate(208 48)"><rect x="-50" y="-20" width="100" height="40" rx="9" fill="#fff9ec"/><text x="-26" y="9" font-size="24" fill="#263746" text-anchor="middle">2</text><path d="M-4 -13v26" fill="none" stroke="#998876" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(22 0) scale(.62)"><g transform="translate(0 0)"><path d="M3 -25A26 26 0 1 0 25 11Q-5 11 3 -25Z" fill="#8de6d6" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M-16 2q4 5 8 0" fill="none" stroke="#263746" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-14" cy="10" r="3" fill="#ff9e9f"/></g></g></g>
+<path d="M275 32h57q14 0 14 14v9q0 14 -14 14h-42l-17 11 3 -12q-12 0 -12 -13V46q0 -14 11 -14" fill="#8de6d6" stroke="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M292 48l9 9 18 -19" fill="none" stroke="#263746" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="45" cy="196" r="14" fill="#fff9ec"/>
+<circle cx="110" cy="186" r="15" fill="#fff9ec"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>이번엔 달이야</h2>
+        <p class="say">같은 친구가 맡긴 달 쪽지도 펼쳤어요. “이건 2번이구나!” 빈칸에 달을 쏙. 별 하나, 달 하나가 나란히 웃어요.</p>
+        <p class="grown"><b>어른 말로</b>같은 친구가 맡긴 일이라도 쪽지 번호가 다르면 따로 처리해요.</p>
+      </div>
+    </li>
+  </ol>
+
+  <section class="ask">
+    <h2>토끼라면 어떻게 할까요?</h2>
+    <p>1번 쪽지가 또 왔어요. 그런데 이번엔 꽃이 그려져 있어요. 별 위에 꽃을 붙일까요?</p>
+    <details>
+      <summary>토끼의 대답 듣기</summary>
+      <p>“1번에는 별을 붙였는데, 꽃은 어디에 붙일까?” 꽃 쪽지는 따로 두고 친구에게 물어볼래요.</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

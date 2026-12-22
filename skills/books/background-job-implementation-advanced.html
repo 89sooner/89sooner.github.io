@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>재고를 뺐는데 완료 통지가 사라졌다 · background-job-implementation 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>background-job-implementation</code></div>
+      <h1>재고를 뺐는데 완료 통지가 사라졌다</h1>
+      <p>창고 W에 같은 상품이 8개 있다. 출고 A의 3개를 차감한 직후 워커가 멈췄다. 큐는 A의 완료 통지를 받지 못했다. 같은 A를 다시 받아도 재고가 5개로 유지되게 하려면 어디서 중복을 막아야 할까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="한 품목의 재고가 출고 A 확정 후 8개에서 5개로 줄고 재전달 때는 5개를 유지한다. B를 반영하면 3개가 남는다.">
+<rect x="0" y="0" width="400" height="262" rx="0" fill="#142a43"/>
+<text x="24" y="37" font-size="18" fill="#79e5c1" text-anchor="start">STOCK  /  SKU 01</text>
+<text x="375" y="37" font-size="17" fill="#e8f3ff" text-anchor="end">창고 W</text>
+<path d="M24 55H376" fill="none" stroke="#7898ae" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="91" font-size="18" fill="#e8f3ff" text-anchor="start">시작</text>
+<text x="376" y="92" font-size="22" fill="#e8f3ff" text-anchor="end">8개</text>
+<rect x="110" y="74" width="21" height="21" rx="3" fill="#e8f3ff"/>
+<path d="M120 75v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="136" y="74" width="21" height="21" rx="3" fill="#e8f3ff"/>
+<path d="M146 75v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="162" y="74" width="21" height="21" rx="3" fill="#e8f3ff"/>
+<path d="M172 75v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="188" y="74" width="21" height="21" rx="3" fill="#e8f3ff"/>
+<path d="M198 75v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="214" y="74" width="21" height="21" rx="3" fill="#e8f3ff"/>
+<path d="M224 75v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="240" y="74" width="21" height="21" rx="3" fill="#e8f3ff"/>
+<path d="M250 75v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="266" y="74" width="21" height="21" rx="3" fill="#e8f3ff"/>
+<path d="M276 75v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="292" y="74" width="21" height="21" rx="3" fill="#e8f3ff"/>
+<path d="M302 75v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="138" font-size="18" fill="#e8f3ff" text-anchor="start">A 확정</text>
+<text x="376" y="139" font-size="22" fill="#ffbe7b" text-anchor="end">5개</text>
+<rect x="110" y="121" width="21" height="21" rx="3" fill="#ffbe7b"/>
+<path d="M120 122v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="136" y="121" width="21" height="21" rx="3" fill="#ffbe7b"/>
+<path d="M146 122v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="162" y="121" width="21" height="21" rx="3" fill="#ffbe7b"/>
+<path d="M172 122v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="188" y="121" width="21" height="21" rx="3" fill="#ffbe7b"/>
+<path d="M198 122v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="214" y="121" width="21" height="21" rx="3" fill="#ffbe7b"/>
+<path d="M224 122v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="240" y="121" width="21" height="21" rx="3" fill="#35516d"/>
+<rect x="266" y="121" width="21" height="21" rx="3" fill="#35516d"/>
+<rect x="292" y="121" width="21" height="21" rx="3" fill="#35516d"/>
+<text x="24" y="185" font-size="18" fill="#e8f3ff" text-anchor="start">A 재전달</text>
+<text x="376" y="186" font-size="22" fill="#79e5c1" text-anchor="end">5개</text>
+<rect x="110" y="168" width="21" height="21" rx="3" fill="#79e5c1"/>
+<path d="M120 169v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="136" y="168" width="21" height="21" rx="3" fill="#79e5c1"/>
+<path d="M146 169v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="162" y="168" width="21" height="21" rx="3" fill="#79e5c1"/>
+<path d="M172 169v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="188" y="168" width="21" height="21" rx="3" fill="#79e5c1"/>
+<path d="M198 169v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="214" y="168" width="21" height="21" rx="3" fill="#79e5c1"/>
+<path d="M224 169v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="240" y="168" width="21" height="21" rx="3" fill="#35516d"/>
+<rect x="266" y="168" width="21" height="21" rx="3" fill="#35516d"/>
+<rect x="292" y="168" width="21" height="21" rx="3" fill="#35516d"/>
+<text x="24" y="232" font-size="18" fill="#e8f3ff" text-anchor="start">B 확정</text>
+<text x="376" y="233" font-size="22" fill="#ffbe7b" text-anchor="end">3개</text>
+<rect x="110" y="215" width="21" height="21" rx="3" fill="#ffbe7b"/>
+<path d="M120 216v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="136" y="215" width="21" height="21" rx="3" fill="#ffbe7b"/>
+<path d="M146 216v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="162" y="215" width="21" height="21" rx="3" fill="#ffbe7b"/>
+<path d="M172 216v6" fill="none" stroke="#142a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="188" y="215" width="21" height="21" rx="3" fill="#35516d"/>
+<rect x="214" y="215" width="21" height="21" rx="3" fill="#35516d"/>
+<rect x="240" y="215" width="21" height="21" rx="3" fill="#35516d"/>
+<rect x="266" y="215" width="21" height="21" rx="3" fill="#35516d"/>
+<rect x="292" y="215" width="21" height="21" rx="3" fill="#35516d"/>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>원장에 새 행을 넣은 워커만 재고를 뺀다</h2>
+      <p>창고와 출고 ID를 복합 기본 키로 삼는다. 원장 삽입에 성공했다면 같은 트랜잭션에서 재고를 차감한다. 키가 이미 있다면 저장한 수량과 대조한다. 같은 수량이면 그대로 두고, 다르면 충돌 기록을 남긴다. 어느 경로든 DB가 확정된 뒤에만 큐에 완료를 알린다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 406" role="img" aria-label="큐에서 출고 요청을 받으면 원장에 고유 키로 삽입한다. 신규일 때만 차감하고 기존 키는 수량을 대조해 충돌을 격리한다. 트랜잭션이 확정된 뒤에만 큐에 완료를 알린다.">
+<g class="port" transform="translate(175 42)"><rect x="-125" y="-33" width="250" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">출고 큐</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">창고 · 출고 ID · 수량</text></g>
+<path d="M175 76v27l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="unit" transform="translate(175 139)"><rect x="-146" y="-33" width="292" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">DB 트랜잭션 시작</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">원장에 고유 키로 삽입 시도</text></g>
+<path d="M175 173v18H89v24l-6 -7m6 7l6 -7M175 191h86v24l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="end" transform="translate(89 251)"><rect x="-77" y="-33" width="154" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">신규 키</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">재고 차감</text></g>
+<g class="port" transform="translate(261 251)"><rect x="-79" y="-33" width="158" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">기존 키</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">수량이 다르면 격리</text></g>
+<path d="M89 285v20h172v-20M175 305v23l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="end" transform="translate(175 364)"><rect x="-114" y="-33" width="228" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">DB 확정</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">이후 큐에 완료 통지</text></g>
+<path d="M290 364H381V42h-78l7 -6m-7 6l7 6" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(374 210) rotate(-90)"><text x="0" y="0" font-size="16" fill="var(--wire)" text-anchor="middle">통지 유실 시 재전달</text></g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE stock (site TEXT PRIMARY KEY, units INTEGER CHECK(units &gt;= 0));
+CREATE TABLE ledger (site TEXT, job TEXT, units INTEGER, PRIMARY KEY(site, job));
+CREATE TABLE conflicts (site TEXT, job TEXT, units INTEGER,
+                        PRIMARY KEY(site, job, units));
+INSERT INTO stock VALUES ('W', 8);
+""")
+acks = []
+
+def remaining():
+    return db.execute("SELECT units FROM stock WHERE site='W'").fetchone()[0]
+
+def deliver(job, units, stop=None):
+    # 한 창고, 한 품목에 대한 양의 정수 수량을 받는다.
+    item = ("W", job, units)
+    with db:
+        added = db.execute(
+            "INSERT INTO ledger VALUES (?, ?, ?) "
+            "ON CONFLICT(site, job) DO NOTHING", item)
+        if added.rowcount == 1:
+            db.execute("UPDATE stock SET units = units - ? WHERE site='W'",
+                       (units,))
+        else:
+            prior = db.execute(
+                "SELECT units FROM ledger WHERE site=? AND job=?",
+                item[:2]).fetchone()[0]
+            if prior != units:
+                db.execute("INSERT INTO conflicts VALUES (?, ?, ?) "
+                           "ON CONFLICT DO NOTHING", item)
+        if stop == "before":
+            raise InterruptedError("확정 전")
+    if stop == "after":
+        return
+    acks.append((job, units))
+
+try:
+    deliver("A", 3, "before")
+except InterruptedError:
+    pass
+else:
+    raise AssertionError("확정 전 중단 실패")
+assert remaining() == 8 and not acks
+assert db.execute("SELECT count(*) FROM ledger").fetchone() == (0,)
+
+deliver("A", 3, "after")
+assert remaining() == 5 and not acks
+deliver("A", 3)
+assert remaining() == 5 and acks == [("A", 3)]
+deliver("A", 2)
+assert remaining() == 5
+deliver("B", 2)
+
+expected = [("W", "A", 3), ("W", "B", 2)]
+actual = list(db.execute("SELECT * FROM ledger ORDER BY job"))
+isolated = list(db.execute("SELECT * FROM conflicts"))
+assert actual == expected and remaining() == 3
+assert isolated == [("W", "A", 2)]
+assert acks == [("A", 3), ("A", 2), ("B", 2)]
+print("출고", len(actual), "잔여", remaining())
+print("격리", len(isolated), "완료 통지", len(acks))
+db.close()</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">출고 2 잔여 3
+격리 1 완료 통지 3</code>
+    <p>첫 시도는 확정 직전에 예외를 내서 원장과 재고를 함께 되돌린다. 두 번째는 확정 직후 통지를 생략한다. 세 번째로 받은 A는 이미 출고된 3개를 또 빼지 않는다. 이어서 A의 수량이 2개로 바뀐 요청은 격리하고, 새 출고 B의 2개만 차감한다.</p>
+    <p>완료 통지 3회에는 격리 기록을 확정한 뒤 큐에서 제거해도 된다고 알린 1회가 포함된다. 메모리 SQLite와 목록으로 재전달 순서를 재현했다. 실제 큐의 통지 유실이나 여러 워커의 동시 쓰기 경합은 별도 시험이 필요하다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$background-job-implementation 격리된 DB와 테스트 큐에서 출고 워커를 구현해 줘. 확정 전 중단, 확정 직후 통지 유실, 동시 재전달, 수량 충돌, 재시도 한도 초과를 시험해 줘. 정상 실행과 비교해 출고 ID별 원장과 재고, 완료 통지, 미처리·격리 건수를 알려 줘.</p>
+    <details>
+      <summary>택배사에 접수 요청을 보낸 직후 응답이 끊기면 어떻게 할까?</summary>
+      <p>로컬 원장만 읽어서는 택배사가 접수를 마쳤는지 알 수 없다. 출고 ID로 접수 상태를 조회한다. 조회에 늦게 반영될 수 있어 검색 결과가 비어 있어도 미접수로 단정할 수 없다. 결과가 불확실하면 택배사가 중복 접수를 막아 주는 유효 기간 안에서만 같은 키와 내용으로 정해진 횟수까지 다시 보낸다. 보장이 없으면 재전송을 보류한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="background-job-implementation-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

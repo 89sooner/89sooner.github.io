@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>발급 결과를 모를 때의 상태 전이 · external-api-integration 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>external-api-integration</code></div>
+      <h1>발급 결과를 모를 때의 상태 전이</h1>
+      <p>송장 발급 요청이 시간 초과로 끝났다. 배송사가 발급 직후 연결을 끊었다면 실제 발급은 이미 한 건이다. 이 배송사는 작업 키로 조회할 수 있지만 중복 발급 방지는 약속하지 않는다. 클라이언트는 어떤 근거로 발급을 확정할 수 있을까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="독립 실험마다 발급 요청 1회와 조회 1회, 실제 발급 1건이다. 조회에 성공하면 L31을 확정하고 실패하면 보류한다.">
+<rect x="0" y="0" width="400" height="268" rx="0" fill="#102e3a"/>
+<text x="202" y="38" fill="#e6f4ff" text-anchor="middle" font-size="19">S7  /  발급 직후 연결 끊김</text>
+<path d="M20 57h360M20 162h360" fill="none" stroke="#456073" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="107" fill="#e6f4ff" text-anchor="middle" font-size="36">1회</text>
+<text x="76" y="141" fill="#e6f4ff" text-anchor="middle" font-size="18">발급 요청</text>
+<text x="200" y="107" fill="#e6f4ff" text-anchor="middle" font-size="36">1회</text>
+<text x="200" y="141" fill="#e6f4ff" text-anchor="middle" font-size="18">결과 조회</text>
+<text x="324" y="107" fill="#80f0cf" text-anchor="middle" font-size="36">1건</text>
+<text x="324" y="141" fill="#e6f4ff" text-anchor="middle" font-size="18">실제 발급</text>
+<text x="75" y="221" fill="#e6f4ff" text-anchor="middle" font-size="19">조회</text>
+<path d="M106 214H132V191H161M132 214V237H161" fill="none" stroke="#e6f4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="161" cy="191" r="5" fill="#80f0cf"/>
+<circle cx="161" cy="237" r="5" fill="#ffbd86"/>
+<text x="264" y="197" fill="#80f0cf" text-anchor="middle" font-size="19">성공 → L31 확정</text>
+<text x="264" y="243" fill="#ffbd86" text-anchor="middle" font-size="19">실패 → 확인 보류</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>송장 번호가 확인될 때만 보류를 푼다</h2>
+      <p>처음 보내기 전에 작업 키와 요청 내용을 보류 상태로 기록한다. 같은 키에 다른 내용이 오면 거절한다. 발급 응답이 끊기면 해당 키로 한 번 조회한다. 이 계약에서 송장 번호는 공백이 아닌 문자를 포함한 문자열이다. 정상 응답이나 조회에서 유효한 번호를 얻으면 확정한다.</p>
+      <p>조회 목록에 늦게 반영되면 발급 직후에는 결과가 비어 있을 수 있다. 조회 실패와 형식 오류도 보류 상태를 유지한다. 이후 같은 요청이 들어오면 기록한 결과를 돌려준다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 436" role="img" aria-label="서버가 S7과 요청 내용을 저장한 뒤 배송사에 발급을 요청한다. 응답 유실 후 S7으로 조회해서 검증된 번호를 저장하거나 미확정 상태로 남긴다.">
+<g class="unit" transform="translate(200 42)">
+<rect x="-142" y="-34" width="284" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">우리 서버 · 전송 전 기록</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">작업 키 S7 + 요청 내용</text>
+</g>
+<path d="M200 76V112" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<g class="port" transform="translate(200 150)">
+<rect x="-134" y="-34" width="268" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">배송사 · 송장 발급</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">S7 요청으로 L31 생성</text>
+</g>
+<path d="M200 184V230" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 224l6 10 6-10Z" fill="var(--wire)"/>
+<text x="284" y="215" fill="var(--soft)" text-anchor="middle" font-size="17">응답 유실</text>
+<g class="port" transform="translate(200 268)">
+<rect x="-132" y="-34" width="264" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">클라이언트 · 결과 조회</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">S7으로 배송사에 질의</text>
+</g>
+<path d="M200 302V326H100V353" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M94 347l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 326H300V353" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M294 347l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(100 391)">
+<rect x="-92" y="-34" width="184" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">번호 확인</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">기존 L31 저장</text>
+</g>
+<g class="unit" transform="translate(300 391)">
+<rect x="-92" y="-34" width="184" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">조회 실패 · 지연</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">자동 발급 보류</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>배송사의 발급 기록과 서버의 판단을 대조한다</h2>
+    <p class="hint">가상 데이터만 사용하는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 각 실험은 새 대역과 빈 저장소에서 시작합니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">class Carrier:
+    """독립 실험마다 새로 만드는 배송사 대역."""
+
+    def __init__(self, mode):
+        self.mode = mode
+        self.calls = []
+        self.issued = []
+
+    def issue(self, key, parcel):
+        self.calls.append(("POST", key))
+        number = f"L{31 + len(self.issued)}"
+        self.issued.append((key, parcel, number))
+        if self.mode != "정상":
+            raise TimeoutError
+        return {"label": number}
+
+    def find(self, key):
+        self.calls.append(("GET", key))
+        if self.mode == "단절":
+            raise TimeoutError
+        if self.mode == "지연":
+            return None
+        if self.mode == "오류":
+            return {"label": 31}
+        for saved_key, _, number in self.issued:
+            if key == saved_key:
+                return {"label": number}
+        return None
+
+
+def submit(store, api, key, parcel):
+    if key in store:
+        original, result = store[key]
+        if original != parcel:
+            return "충돌"
+        return result
+
+    # 이 계약에서는 자동 재발급을 허용하지 않는다.
+    store[key] = (parcel, "보류")
+    try:
+        reply = api.issue(key, parcel)
+    except TimeoutError:
+        try:
+            reply = api.find(key)
+        except TimeoutError:
+            return "보류"
+
+    if isinstance(reply, dict):
+        number = reply.get("label")
+        if isinstance(number, str) and number.strip():
+            store[key] = (parcel, number)
+    return store[key][1]
+
+
+for mode, expected in [
+    ("정상", "L31"), ("복구", "L31"),
+    ("단절", "보류"), ("지연", "보류"), ("오류", "보류"),
+]:
+    api, store = Carrier(mode), {}
+    result = submit(store, api, "S7", "BOX")
+    assert result == expected
+    assert submit(store, api, "S7", "BOX") == expected
+    assert submit(store, api, "S7", "BAG") == "충돌"
+    assert store == {"S7": ("BOX", expected)}
+
+    calls = [("POST", "S7")]
+    if mode != "정상":
+        calls.append(("GET", "S7"))
+    assert api.calls == calls
+    assert api.issued == [("S7", "BOX", "L31")]
+    print(mode, len(api.calls), len(api.issued), result)</code></pre>
+    <div class="kicker">예상 출력 · 상황 / 전체 호출 수 / 실제 발급 건수 / 서버 기록</div>
+    <code class="result">정상 1 1 L31
+복구 2 1 L31
+단절 2 1 보류
+지연 2 1 보류
+오류 2 1 보류</code>
+    <p>복구와 단절 두 실험에서 배송사는 똑같이 한 건을 발급했다. 서버가 L31을 확인한 쪽은 복구 실험이다. 조회 반영이 늦거나 배송사가 번호를 숫자로 보낸 경우에도 서버는 보류한다. 검증문은 같은 키를 재사용해도 외부 호출이 늘지 않는지 확인한다.</p>
+    <p>이 예제의 메모리 저장소는 순차 호출만 다룬다. 실제 서버에서는 전송 전에 작업 키와 내용을 영속 저장소에 함께 기록하고 동시 요청 중 하나만 발급을 시작하게 한다. 재시작 후 남은 보류 건은 배송사 기록과 대조해야 한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$external-api-integration 배송사 송장 클라이언트를 구현해 줘. 로컬 대역에서 발급 직후 연결을 끊고 조회 성공, 반영 지연, 조회 실패를 재현해 줘. 재시작 뒤에도 작업 키와 요청 내용을 복원하고 결과가 불명확할 때는 자동 발급을 보류해 줘. 전체 호출 수와 실제 발급 건수, 저장 결과를 대조해 줘.</p>
+    <details>
+      <summary>배송사가 같은 키의 중복 발급을 막아 준다면?</summary>
+      <p>그 보장이 해당 작업과 요청 내용에 적용되는지, 보장 기간이 남았는지 확인한다. 조건을 모두 만족할 때만 같은 키와 내용으로 남은 시도 횟수와 시간 안에서 재전송한다. 보장이 만료되면 자동 재발급을 멈춘다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="external-api-integration-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

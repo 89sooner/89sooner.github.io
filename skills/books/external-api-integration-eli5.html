@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>뿌우! 내 배표는 어디에? · external-api-integration</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--mint);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">external-api-integration 스킬 · 다섯 살 버전</p>
+    <h1>뿌우! 내 배표는 어디에?</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="토끼는 배표 한 장을 부탁하려고 빨간 하트가 그려진 쪽지를 들고 부두에 왔어요.">
+<rect x="0" y="0" width="420" height="254" rx="0" fill="#a8dfec"/>
+<circle cx="364" cy="42" r="27" fill="#ffe597"/>
+<path d="M0 144Q53 66 125 143Q158 106 199 144Q253 44 344 134Q411 80 426 135V159H0Z" fill="#62bcb0"/>
+<rect x="0" y="144" width="420" height="110" rx="0" fill="#228a9c"/>
+<path d="M0 144H420M134 175h20M170 207h17M306 159h30M275 221h31M8 194h32M342 237h66" fill="none" stroke="#82d8d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 31q5-6 12 1q8-7 13-3M132 28q8-10 16 2q8-10 16-4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="217" width="161" height="23" rx="0" fill="#b77547"/>
+<rect x="0" y="217" width="164" height="8" rx="1" fill="#ffd895"/>
+<rect x="12" y="224" width="12" height="30" rx="2" fill="#885636"/>
+<rect x="122" y="224" width="12" height="30" rx="2" fill="#885636"/>
+<g transform="translate(278 167) scale(1.42)">
+<path d="M0-36v-61h23v61" fill="#ec6647"/>
+<rect x="-4" y="-100" width="32" height="8" rx="2" fill="#163748"/>
+<path d="M-60-19v-49h56v18h36v31Z" fill="#fffaf1"/>
+<rect x="-63" y="-72" width="63" height="7" rx="3" fill="#ec6647"/>
+<rect x="-52" y="-57" width="17" height="13" rx="3" fill="#163748"/>
+<rect x="-29" y="-57" width="17" height="13" rx="3" fill="#163748"/>
+<path d="M-89-30H85L56 0H-62Z" fill="#163748"/>
+<path d="M-72-10H65L52 3H-61Z" fill="#ec6647"/>
+<circle cx="-55" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="-34" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="-13" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="8" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="29" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="50" cy="-20" r="5" fill="#ffc95d"/>
+</g>
+<g transform="translate(79 124) scale(1.3)">
+<ellipse cx="0" cy="70" rx="40" ry="6" fill="#ac724c"/>
+<circle cx="-29" cy="47" r="12" fill="#fffaf1"/>
+<ellipse cx="0" cy="42" rx="28" ry="30" fill="#2d72af"/>
+<ellipse cx="-16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<ellipse cx="16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<path d="M-23 40l-3 9M24 41l12-6" fill="none" stroke="#fffaf1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-25 20L-53 41L-28 44L-14 29Z" fill="#ec6647"/>
+<g transform="translate(-17 -40) scale(1) rotate(-11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<g transform="translate(17 -40) scale(1) rotate(11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<rect x="-27" y="12" width="54" height="22" rx="11" fill="#ec6647"/>
+<ellipse cx="0" cy="0" rx="38" ry="28" fill="#fffaf1"/>
+<circle cx="-9" cy="1" r="3.6" fill="#163748"/>
+<circle cx="20" cy="1" r="3.6" fill="#163748"/>
+<ellipse cx="-21" cy="9" rx="6" ry="4" fill="#ffab93"/>
+<ellipse cx="29" cy="9" rx="5" ry="3" fill="#ffab93"/>
+<path d="M2 5l4 4 4-4Z" fill="#163748"/>
+<path d="M-1 12q4 6 7 0q4 6 7 0" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(119 162) scale(1) rotate(11)">
+<rect x="-26" y="-25" width="52" height="50" rx="6" fill="#fbe4dc"/>
+<g transform="translate(0 0) scale(1)">
+<path d="M0 16L-16 1C-27-12-10-24 0-11C10-24 27-12 16 1Z" fill="#ec6647"/>
+</g>
+</g>
+</svg>
+    </figure>
+    <p class="lead">할머니 섬으로 가는 배가 왔어요. 토끼는 기다란 귀를 쫑긋 세우고 매표소로 달려갔어요.</p>
+    <p class="grown"><b>어른 말로</b><code>external-api-integration</code> 우리 프로그램이 다른 회사에 일을 부탁하고 그 대답을 확인하게 만들어요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="토끼가 매표소 물개에게 빨간 하트 쪽지를 보여 주어요.">
+<rect x="0" y="0" width="420" height="254" rx="0" fill="#a8dfec"/>
+<circle cx="364" cy="42" r="27" fill="#ffe597"/>
+<path d="M0 144Q53 66 125 143Q158 106 199 144Q253 44 344 134Q411 80 426 135V159H0Z" fill="#62bcb0"/>
+<rect x="0" y="144" width="420" height="110" rx="0" fill="#228a9c"/>
+<path d="M0 144H420M134 175h20M170 207h17M306 159h30M275 221h31M8 194h32M342 237h66" fill="none" stroke="#82d8d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 31q5-6 12 1q8-7 13-3M132 28q8-10 16 2q8-10 16-4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="217" width="161" height="23" rx="0" fill="#b77547"/>
+<rect x="0" y="217" width="164" height="8" rx="1" fill="#ffd895"/>
+<rect x="12" y="224" width="12" height="30" rx="2" fill="#885636"/>
+<rect x="122" y="224" width="12" height="30" rx="2" fill="#885636"/>
+<rect x="269" y="15" width="12" height="197" rx="0" fill="#ae5d44"/>
+<rect x="405" y="15" width="12" height="197" rx="0" fill="#ae5d44"/>
+<g transform="translate(347 113) scale(1.12)">
+<ellipse cx="0" cy="45" rx="35" ry="49" fill="#779cab"/>
+<ellipse cx="0" cy="53" rx="25" ry="36" fill="#c6deda"/>
+<path d="M-26 36l-19-12M25 35l10 16" fill="none" stroke="#779cab" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="0" cy="0" rx="42" ry="34" fill="#779cab"/>
+<ellipse cx="-7" cy="12" rx="28" ry="19" fill="#dbe7dc"/>
+<ellipse cx="-8" cy="4" rx="7" ry="4" fill="#163748"/>
+<circle cx="-25" cy="-2" r="3.8" fill="#163748"/>
+<circle cx="11" cy="-2" r="3.8" fill="#163748"/>
+<path d="M-14 13q3 6 6 0q3 6 6 0M-28 12l-18-1m18 7-17 3M10 12l19-1m-19 7 17 4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-31-23Q-50-50-2-48Q40-50 26-23Z" fill="#fffaf1"/>
+<rect x="-34" y="-30" width="63" height="9" rx="4" fill="#163748"/>
+<ellipse cx="-15" cy="-21" rx="28" ry="5" fill="#163748"/>
+<circle cx="-3" cy="-37" r="5" fill="#ffc95d"/>
+</g>
+<rect x="269" y="166" width="148" height="88" rx="0" fill="#ffc95d"/>
+<rect x="260" y="162" width="164" height="13" rx="3" fill="#954530"/>
+<rect x="269" y="12" width="149" height="30" rx="2" fill="#fffaf1"/>
+<rect x="265" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="287" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="309" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="331" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="353" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="375" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="397" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="258" y="8" width="168" height="11" rx="4" fill="#163748"/>
+<ellipse cx="348" cy="212" rx="26" ry="26" fill="#fffaf1"/>
+<path d="M336 206l12 13 13-13M348 197v22" fill="none" stroke="#163748" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(87 130) scale(1.2)">
+<ellipse cx="0" cy="70" rx="40" ry="6" fill="#ac724c"/>
+<circle cx="-29" cy="47" r="12" fill="#fffaf1"/>
+<ellipse cx="0" cy="42" rx="28" ry="30" fill="#2d72af"/>
+<ellipse cx="-16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<ellipse cx="16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<path d="M-23 40l-3 9M24 41l12-6" fill="none" stroke="#fffaf1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-25 20L-53 41L-28 44L-14 29Z" fill="#ec6647"/>
+<g transform="translate(-17 -40) scale(1) rotate(-11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<g transform="translate(17 -40) scale(1) rotate(11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<rect x="-27" y="12" width="54" height="22" rx="11" fill="#ec6647"/>
+<ellipse cx="0" cy="0" rx="38" ry="28" fill="#fffaf1"/>
+<circle cx="-9" cy="1" r="3.6" fill="#163748"/>
+<circle cx="20" cy="1" r="3.6" fill="#163748"/>
+<ellipse cx="-21" cy="9" rx="6" ry="4" fill="#ffab93"/>
+<ellipse cx="29" cy="9" rx="5" ry="3" fill="#ffab93"/>
+<path d="M2 5l4 4 4-4Z" fill="#163748"/>
+<path d="M-1 12q4 6 7 0q4 6 7 0" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(158 135) scale(1) rotate(-10)">
+<rect x="-33" y="-32" width="66" height="64" rx="6" fill="#fffaf1"/>
+<g transform="translate(0 0) scale(1.2)">
+<path d="M0 16L-16 1C-27-12-10-24 0-11C10-24 27-12 16 1Z" fill="#ec6647"/>
+</g>
+</g>
+<path d="M204 128h43l-9-9m9 9-9 9" fill="none" stroke="#163748" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>하트 쪽지를 쏙!</h2>
+        <p class="say">“할머니 섬에 갈 거예요. 배표 한 장 주세요.” 토끼가 물개 아저씨에게 빨간 하트 쪽지를 보여 줬어요.</p>
+        <p class="grown"><b>어른 말로</b>우리 프로그램이 다른 회사에 부탁할 때, 이 부탁을 알아볼 수 있는 표시를 함께 보내요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="물개가 7번 배표를 준비했어요. 배에서 뿌우 소리가 나서 토끼는 대답을 놓쳤어요.">
+<rect x="0" y="0" width="420" height="254" rx="0" fill="#a8dfec"/>
+<circle cx="364" cy="42" r="27" fill="#ffe597"/>
+<path d="M0 144Q53 66 125 143Q158 106 199 144Q253 44 344 134Q411 80 426 135V159H0Z" fill="#62bcb0"/>
+<rect x="0" y="144" width="420" height="110" rx="0" fill="#228a9c"/>
+<path d="M0 144H420M134 175h20M170 207h17M306 159h30M275 221h31M8 194h32M342 237h66" fill="none" stroke="#82d8d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 31q5-6 12 1q8-7 13-3M132 28q8-10 16 2q8-10 16-4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="217" width="161" height="23" rx="0" fill="#b77547"/>
+<rect x="0" y="217" width="164" height="8" rx="1" fill="#ffd895"/>
+<rect x="12" y="224" width="12" height="30" rx="2" fill="#885636"/>
+<rect x="122" y="224" width="12" height="30" rx="2" fill="#885636"/>
+<rect x="269" y="15" width="12" height="197" rx="0" fill="#ae5d44"/>
+<rect x="405" y="15" width="12" height="197" rx="0" fill="#ae5d44"/>
+<g transform="translate(347 113) scale(1.12)">
+<ellipse cx="0" cy="45" rx="35" ry="49" fill="#779cab"/>
+<ellipse cx="0" cy="53" rx="25" ry="36" fill="#c6deda"/>
+<path d="M-26 36l-19-12M25 35l10 16" fill="none" stroke="#779cab" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="0" cy="0" rx="42" ry="34" fill="#779cab"/>
+<ellipse cx="-7" cy="12" rx="28" ry="19" fill="#dbe7dc"/>
+<ellipse cx="-8" cy="4" rx="7" ry="4" fill="#163748"/>
+<circle cx="-25" cy="-2" r="3.8" fill="#163748"/>
+<circle cx="11" cy="-2" r="3.8" fill="#163748"/>
+<path d="M-14 13q3 6 6 0q3 6 6 0M-28 12l-18-1m18 7-17 3M10 12l19-1m-19 7 17 4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-31-23Q-50-50-2-48Q40-50 26-23Z" fill="#fffaf1"/>
+<rect x="-34" y="-30" width="63" height="9" rx="4" fill="#163748"/>
+<ellipse cx="-15" cy="-21" rx="28" ry="5" fill="#163748"/>
+<circle cx="-3" cy="-37" r="5" fill="#ffc95d"/>
+</g>
+<rect x="269" y="166" width="148" height="88" rx="0" fill="#ffc95d"/>
+<rect x="260" y="162" width="164" height="13" rx="3" fill="#954530"/>
+<rect x="269" y="12" width="149" height="30" rx="2" fill="#fffaf1"/>
+<rect x="265" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="287" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="309" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="331" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="353" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="375" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="397" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="258" y="8" width="168" height="11" rx="4" fill="#163748"/>
+<ellipse cx="348" cy="212" rx="26" ry="26" fill="#fffaf1"/>
+<path d="M336 206l12 13 13-13M348 197v22" fill="none" stroke="#163748" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(196 170) scale(0.85)">
+<path d="M0-36v-61h23v61" fill="#ec6647"/>
+<rect x="-4" y="-100" width="32" height="8" rx="2" fill="#163748"/>
+<path d="M-60-19v-49h56v18h36v31Z" fill="#fffaf1"/>
+<rect x="-63" y="-72" width="63" height="7" rx="3" fill="#ec6647"/>
+<rect x="-52" y="-57" width="17" height="13" rx="3" fill="#163748"/>
+<rect x="-29" y="-57" width="17" height="13" rx="3" fill="#163748"/>
+<path d="M-89-30H85L56 0H-62Z" fill="#163748"/>
+<path d="M-72-10H65L52 3H-61Z" fill="#ec6647"/>
+<circle cx="-55" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="-34" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="-13" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="8" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="29" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="50" cy="-20" r="5" fill="#ffc95d"/>
+</g>
+<g transform="translate(315 167) scale(0.93) rotate(-7)">
+<rect x="-48" y="-29" width="96" height="58" rx="5" fill="#163748"/>
+<rect x="-46" y="-27" width="92" height="54" rx="4" fill="#ffc95d"/>
+<g transform="translate(-20 0) scale(0.8)">
+<path d="M0 16L-16 1C-27-12-10-24 0-11C10-24 27-12 16 1Z" fill="#ec6647"/>
+</g>
+<path d="M0-23v6M0-10v6M0 3v6M0 16v6" fill="none" stroke="#163748" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22" y="13" fill="#163748" text-anchor="middle" font-size="38">7</text>
+</g>
+<g transform="translate(67 149) scale(0.93)">
+<ellipse cx="0" cy="70" rx="40" ry="6" fill="#ac724c"/>
+<circle cx="-29" cy="47" r="12" fill="#fffaf1"/>
+<ellipse cx="0" cy="42" rx="28" ry="30" fill="#2d72af"/>
+<ellipse cx="-16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<ellipse cx="16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<path d="M-23 40l-3 9M24 41l12-6" fill="none" stroke="#fffaf1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-25 20L-53 41L-28 44L-14 29Z" fill="#ec6647"/>
+<g transform="translate(-17 -40) scale(1) rotate(-11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<g transform="translate(17 -40) scale(1) rotate(11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<rect x="-27" y="12" width="54" height="22" rx="11" fill="#ec6647"/>
+<ellipse cx="0" cy="0" rx="38" ry="28" fill="#fffaf1"/>
+<circle cx="-9" cy="1" r="3.6" fill="#163748"/>
+<circle cx="20" cy="1" r="3.6" fill="#163748"/>
+<ellipse cx="-21" cy="9" rx="6" ry="4" fill="#ffab93"/>
+<ellipse cx="29" cy="9" rx="5" ry="3" fill="#ffab93"/>
+<path d="M2 5l4 4 4-4Z" fill="#163748"/>
+<path d="M2 16q4-5 9 0M-17-7l8-4M18-11l8 4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M182 63l-9-24m26 22 9-21m6 33 19-14" fill="none" stroke="#ec6647" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="64" fill="#163748" text-anchor="middle" font-size="29">뿌우!</text>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>뿌우우! 뭐라고요?</h2>
+        <p class="say">“하트 손님, 7번 표가 나왔어!” 마침 배가 뿌우우! 토끼 귀에는 뱃고동 소리만 가득했어요.</p>
+        <p class="grown"><b>어른 말로</b>상대가 일을 마쳐도 우리 쪽에 대답이 도착하지 않을 수 있어요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="토끼는 하트 쪽지를 가리키며 표가 나왔는지 물어봐요. 물개가 장부에서 하트를 찾아요.">
+<rect x="0" y="0" width="420" height="254" rx="0" fill="#a8dfec"/>
+<circle cx="364" cy="42" r="27" fill="#ffe597"/>
+<path d="M0 144Q53 66 125 143Q158 106 199 144Q253 44 344 134Q411 80 426 135V159H0Z" fill="#62bcb0"/>
+<rect x="0" y="144" width="420" height="110" rx="0" fill="#228a9c"/>
+<path d="M0 144H420M134 175h20M170 207h17M306 159h30M275 221h31M8 194h32M342 237h66" fill="none" stroke="#82d8d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 31q5-6 12 1q8-7 13-3M132 28q8-10 16 2q8-10 16-4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="217" width="161" height="23" rx="0" fill="#b77547"/>
+<rect x="0" y="217" width="164" height="8" rx="1" fill="#ffd895"/>
+<rect x="12" y="224" width="12" height="30" rx="2" fill="#885636"/>
+<rect x="122" y="224" width="12" height="30" rx="2" fill="#885636"/>
+<rect x="269" y="15" width="12" height="197" rx="0" fill="#ae5d44"/>
+<rect x="405" y="15" width="12" height="197" rx="0" fill="#ae5d44"/>
+<g transform="translate(347 113) scale(1.12)">
+<ellipse cx="0" cy="45" rx="35" ry="49" fill="#779cab"/>
+<ellipse cx="0" cy="53" rx="25" ry="36" fill="#c6deda"/>
+<path d="M-26 36l-19-12M25 35l10 16" fill="none" stroke="#779cab" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="0" cy="0" rx="42" ry="34" fill="#779cab"/>
+<ellipse cx="-7" cy="12" rx="28" ry="19" fill="#dbe7dc"/>
+<ellipse cx="-8" cy="4" rx="7" ry="4" fill="#163748"/>
+<circle cx="-25" cy="-2" r="3.8" fill="#163748"/>
+<circle cx="11" cy="-2" r="3.8" fill="#163748"/>
+<path d="M-14 13q3 6 6 0q3 6 6 0M-28 12l-18-1m18 7-17 3M10 12l19-1m-19 7 17 4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-31-23Q-50-50-2-48Q40-50 26-23Z" fill="#fffaf1"/>
+<rect x="-34" y="-30" width="63" height="9" rx="4" fill="#163748"/>
+<ellipse cx="-15" cy="-21" rx="28" ry="5" fill="#163748"/>
+<circle cx="-3" cy="-37" r="5" fill="#ffc95d"/>
+</g>
+<rect x="269" y="166" width="148" height="88" rx="0" fill="#ffc95d"/>
+<rect x="260" y="162" width="164" height="13" rx="3" fill="#954530"/>
+<rect x="269" y="12" width="149" height="30" rx="2" fill="#fffaf1"/>
+<rect x="265" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="287" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="309" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="331" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="353" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="375" y="12" width="22" height="38" rx="8" fill="#fffaf1"/>
+<rect x="397" y="12" width="22" height="38" rx="8" fill="#ec6647"/>
+<rect x="258" y="8" width="168" height="11" rx="4" fill="#163748"/>
+<ellipse cx="348" cy="212" rx="26" ry="26" fill="#fffaf1"/>
+<path d="M336 206l12 13 13-13M348 197v22" fill="none" stroke="#163748" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(74 135) scale(1.13)">
+<ellipse cx="0" cy="70" rx="40" ry="6" fill="#ac724c"/>
+<circle cx="-29" cy="47" r="12" fill="#fffaf1"/>
+<ellipse cx="0" cy="42" rx="28" ry="30" fill="#2d72af"/>
+<ellipse cx="-16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<ellipse cx="16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<path d="M-23 40l-3 9M24 41l12-6" fill="none" stroke="#fffaf1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-25 20L-53 41L-28 44L-14 29Z" fill="#ec6647"/>
+<g transform="translate(-17 -40) scale(1) rotate(-11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<g transform="translate(17 -40) scale(1) rotate(11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<rect x="-27" y="12" width="54" height="22" rx="11" fill="#ec6647"/>
+<ellipse cx="0" cy="0" rx="38" ry="28" fill="#fffaf1"/>
+<circle cx="-9" cy="1" r="3.6" fill="#163748"/>
+<circle cx="20" cy="1" r="3.6" fill="#163748"/>
+<ellipse cx="-21" cy="9" rx="6" ry="4" fill="#ffab93"/>
+<ellipse cx="29" cy="9" rx="5" ry="3" fill="#ffab93"/>
+<path d="M2 5l4 4 4-4Z" fill="#163748"/>
+<path d="M-1 12q4 6 7 0q4 6 7 0" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(122 159) scale(1) rotate(-7)">
+<rect x="-30" y="-28" width="60" height="56" rx="6" fill="#fffaf1"/>
+<g transform="translate(0 0) scale(1)">
+<path d="M0 16L-16 1C-27-12-10-24 0-11C10-24 27-12 16 1Z" fill="#ec6647"/>
+</g>
+</g>
+<g transform="translate(236 100) scale(1) rotate(4)">
+<rect x="-61" y="-54" width="122" height="108" rx="9" fill="#1f6868"/>
+<rect x="-56" y="-49" width="112" height="98" rx="5" fill="#fffaf1"/>
+<path d="M-44-31h71m-71 61h84" fill="none" stroke="#8ab1ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-29 0) scale(0.85)">
+<path d="M0 16L-16 1C-27-12-10-24 0-11C10-24 27-12 16 1Z" fill="#ec6647"/>
+</g>
+<text x="21" y="14" fill="#163748" text-anchor="middle" font-size="36">7</text>
+</g>
+<text x="130" y="88" fill="#163748" text-anchor="middle" font-size="36">?</text>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>한 장 더 달라고 할까?</h2>
+        <p class="say">토끼가 잠깐 멈췄어요. “아저씨, 아까 하트 쪽지로 부탁한 표가 나왔나요?” 아저씨가 장부를 펼쳤어요.</p>
+        <p class="grown"><b>어른 말로</b>새로 부탁하기 전에 처음 보낸 표시로 결과를 찾아봐요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="빨간 하트와 숫자 7이 찍힌 배표 한 장을 들고 토끼가 배에 올라탔어요.">
+<rect x="0" y="0" width="420" height="254" rx="0" fill="#a8dfec"/>
+<circle cx="364" cy="42" r="27" fill="#ffe597"/>
+<path d="M0 144Q53 66 125 143Q158 106 199 144Q253 44 344 134Q411 80 426 135V159H0Z" fill="#62bcb0"/>
+<rect x="0" y="144" width="420" height="110" rx="0" fill="#228a9c"/>
+<path d="M0 144H420M134 175h20M170 207h17M306 159h30M275 221h31M8 194h32M342 237h66" fill="none" stroke="#82d8d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 31q5-6 12 1q8-7 13-3M132 28q8-10 16 2q8-10 16-4" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(198 214) scale(1.89)">
+<path d="M0-36v-61h23v61" fill="#ec6647"/>
+<rect x="-4" y="-100" width="32" height="8" rx="2" fill="#163748"/>
+<path d="M-60-19v-49h56v18h36v31Z" fill="#fffaf1"/>
+<rect x="-63" y="-72" width="63" height="7" rx="3" fill="#ec6647"/>
+<rect x="-52" y="-57" width="17" height="13" rx="3" fill="#163748"/>
+<rect x="-29" y="-57" width="17" height="13" rx="3" fill="#163748"/>
+<path d="M-89-30H85L56 0H-62Z" fill="#163748"/>
+<path d="M-72-10H65L52 3H-61Z" fill="#ec6647"/>
+<circle cx="-55" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="-34" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="-13" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="8" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="29" cy="-20" r="5" fill="#ffc95d"/>
+<circle cx="50" cy="-20" r="5" fill="#ffc95d"/>
+</g>
+<g transform="translate(282 99) scale(0.89)">
+<ellipse cx="0" cy="70" rx="40" ry="6" fill="#ac724c"/>
+<circle cx="-29" cy="47" r="12" fill="#fffaf1"/>
+<ellipse cx="0" cy="42" rx="28" ry="30" fill="#2d72af"/>
+<ellipse cx="-16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<ellipse cx="16" cy="66" rx="16" ry="7" fill="#fffaf1"/>
+<path d="M-23 40l-3 9M24 41l12-6" fill="none" stroke="#fffaf1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-25 20L-53 41L-28 44L-14 29Z" fill="#ec6647"/>
+<g transform="translate(-17 -40) scale(1) rotate(-11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<g transform="translate(17 -40) scale(1) rotate(11)">
+<ellipse cx="0" cy="0" rx="11" ry="36" fill="#fffaf1"/>
+<ellipse cx="0" cy="-5" rx="6" ry="24" fill="#f5a18b"/>
+</g>
+<rect x="-27" y="12" width="54" height="22" rx="11" fill="#ec6647"/>
+<ellipse cx="0" cy="0" rx="38" ry="28" fill="#fffaf1"/>
+<circle cx="-9" cy="1" r="3.6" fill="#163748"/>
+<circle cx="20" cy="1" r="3.6" fill="#163748"/>
+<ellipse cx="-21" cy="9" rx="6" ry="4" fill="#ffab93"/>
+<ellipse cx="29" cy="9" rx="5" ry="3" fill="#ffab93"/>
+<path d="M2 5l4 4 4-4Z" fill="#163748"/>
+<path d="M-1 12q4 6 7 0q4 6 7 0" fill="none" stroke="#163748" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(223 135) scale(0.8) rotate(-6)">
+<rect x="-48" y="-29" width="96" height="58" rx="5" fill="#163748"/>
+<rect x="-46" y="-27" width="92" height="54" rx="4" fill="#ffc95d"/>
+<g transform="translate(-20 0) scale(0.8)">
+<path d="M0 16L-16 1C-27-12-10-24 0-11C10-24 27-12 16 1Z" fill="#ec6647"/>
+</g>
+<path d="M0-23v6M0-10v6M0 3v6M0 16v6" fill="none" stroke="#163748" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22" y="13" fill="#163748" text-anchor="middle" font-size="38">7</text>
+</g>
+<path d="M180 218q15 8 30 0t30 0t30 0t30 0t30 0M22 237h102" fill="none" stroke="#adf1df" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>내 표는 딱 한 장</h2>
+        <p class="say">“하트 옆에 7이라고 적혀 있네. 자, 아까 만든 표야.” 토끼가 7번 표를 꼭 쥐고 배에 올랐어요.</p>
+        <p class="grown"><b>어른 말로</b>이미 만든 표가 있으면 그 표를 받아요. 같은 표를 두 번 만들지 않아요.</p>
+      </div>
+    </li>
+  </ol>
+  <section class="ask">
+    <h2>이번엔 내가 말해 볼래요</h2>
+    <p>만약 장부에 바닷물이 튀어서 하트 옆 숫자가 번졌다면요? 곧바로 새 표를 만들까요?</p>
+    <details>
+      <summary>친구의 대답 보기</summary>
+      <p>잠깐 기다려요. 아까 만든 표가 있을지도 몰라요. 물개 아저씨가 찾아볼 때까지 기다리면 두 장이 생길 걱정을 덜 수 있어요.</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

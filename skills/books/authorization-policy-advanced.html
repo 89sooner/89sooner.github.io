@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>작업 도중 사라진 내보내기 권한 · authorization-policy 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>authorization-policy</code></div>
+      <h1>작업 도중 사라진 내보내기 권한</h1>
+      <p>A점 직원이 주문 내역을 신청한 직후 담당 업무가 바뀌었다. 대기 중이던 작업은 10분 뒤에 시작한다. 신청 당시에는 내보낼 수 있었지만 지금은 권한이 없다. 파일은 어느 단계까지 만들어질까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="권한을 실행 전 회수하면 생성부터, 작업 중이면 공개부터, 완성 후이면 제공부터 각 건수가 0이다. 권한을 유지하면 모두 1건이다.">
+<rect x="0" y="0" width="400" height="268" rx="0" fill="#102e3a"/>
+<text x="76" y="38" fill="#e6f4ff" text-anchor="middle" font-size="18">회수 시점</text>
+<path d="M18 57h364M18 200h364" fill="none" stroke="#456073" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="190" y="38" fill="#e6f4ff" text-anchor="middle" font-size="18">생성</text>
+<text x="267" y="38" fill="#e6f4ff" text-anchor="middle" font-size="18">공개</text>
+<text x="344" y="38" fill="#e6f4ff" text-anchor="middle" font-size="18">제공</text>
+<text x="76" y="91" fill="#e6f4ff" text-anchor="middle" font-size="19">실행 전</text>
+<text x="190" y="92" fill="#ffbd86" text-anchor="middle" font-size="23">0</text>
+<text x="267" y="92" fill="#ffbd86" text-anchor="middle" font-size="23">0</text>
+<text x="344" y="92" fill="#ffbd86" text-anchor="middle" font-size="23">0</text>
+<text x="76" y="136" fill="#e6f4ff" text-anchor="middle" font-size="19">작업 중</text>
+<text x="190" y="137" fill="#80f0cf" text-anchor="middle" font-size="23">1</text>
+<text x="267" y="137" fill="#ffbd86" text-anchor="middle" font-size="23">0</text>
+<text x="344" y="137" fill="#ffbd86" text-anchor="middle" font-size="23">0</text>
+<text x="76" y="181" fill="#e6f4ff" text-anchor="middle" font-size="19">완성 후</text>
+<text x="190" y="182" fill="#80f0cf" text-anchor="middle" font-size="23">1</text>
+<text x="267" y="182" fill="#80f0cf" text-anchor="middle" font-size="23">1</text>
+<text x="344" y="182" fill="#ffbd86" text-anchor="middle" font-size="23">0</text>
+<text x="76" y="235" fill="#e6f4ff" text-anchor="middle" font-size="19">권한 유지</text>
+<text x="190" y="236" fill="#80f0cf" text-anchor="middle" font-size="23">1</text>
+<text x="267" y="236" fill="#80f0cf" text-anchor="middle" font-size="23">1</text>
+<text x="344" y="236" fill="#80f0cf" text-anchor="middle" font-size="23">1</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>판정 규칙은 공유하고 결과는 매번 갱신한다</h2>
+      <p>등록 시 서버가 확인한 작업 소유자와 대상 매장을 기록한다. 워커는 신청자의 현재 소속이 대상 매장과 같고 내보내기 권한이 남았을 때만 실행한다. 파일을 공개하기 직전에도 검사한다. 도중에 권한이 바뀌면 임시 파일을 지운다.</p>
+      <p>여기서 공개란 권한을 확인하는 API가 읽을 수 있는 위치에 완성본을 두는 일이다. 실제 제공 시에는 인증된 사용자가 소유자인지도 확인한다. 판단에 필요한 정보가 없으면 전송을 보류한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 436" role="img" aria-label="작업의 소유자와 매장을 현재 권한과 대조하는 함수를 워커와 파일 제공 API가 각자 호출한다. 권한이 없으면 워커는 실행이나 공개를 중단하고 API는 파일을 보내지 않는다.">
+<g class="unit" transform="translate(100 42)">
+<rect x="-91" y="-34" width="182" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">작업 정보</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">소유자와 매장</text>
+</g>
+<g class="unit" transform="translate(300 42)">
+<rect x="-91" y="-34" width="182" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">현재 권한</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">소속과 내보내기</text>
+</g>
+<path d="M100 76V96H200V112" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 106l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M300 76V96H200" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="port" transform="translate(200 150)">
+<rect x="-147" y="-34" width="294" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">공통 권한 판정</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">요청자와 대상의 일치 확인</text>
+</g>
+<path d="M200 184V211H100V234" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M94 228l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M200 211H300V234" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M294 228l6 10 6-10Z" fill="var(--wire)"/>
+<g class="end" transform="translate(100 272)">
+<rect x="-92" y="-34" width="184" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">워커</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">실행 전 · 공개 전</text>
+</g>
+<g class="end" transform="translate(300 272)">
+<rect x="-92" y="-34" width="184" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">파일 제공 API</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">요청마다 재검사</text>
+</g>
+<path d="M100 306v48" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M94 348l6 10 6-10Z" fill="var(--wire)"/>
+<path d="M300 306v48" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M294 348l6 10 6-10Z" fill="var(--wire)"/>
+<g class="unit" transform="translate(100 392)">
+<rect x="-92" y="-34" width="184" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">거절 시</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">중단 · 임시본 정리</text>
+</g>
+<g class="unit" transform="translate(300 392)">
+<rect x="-92" y="-34" width="184" height="68" rx="12" fill="none"/>
+<text x="0" y="-5" fill="var(--title)" text-anchor="middle" font-size="19">거절 시</text>
+<text x="0" y="20" fill="var(--sub)" text-anchor="middle" font-size="17">파일 제공 0건</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>회수 시점만 바꿔 네 번 비교한다</h2>
+    <p class="hint">가상 사용자와 메모리 저장소를 쓰는 독립 예제다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행한다. 각 실험은 새 작업 한 건으로 시작한다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">def run(revoke):
+    # 서버가 확인한 사용자별 (현재 매장, 내보내기 허용 여부)
+    access = {"U": ("A", True), "V": ("A", True)}
+    owner, store = "U", "A"
+
+    def allowed(user):
+        return user == owner and access.get(user) == (store, True)
+
+    def checkpoint(stage):
+        if stage == revoke:
+            access[owner] = (store, False)
+
+    assert allowed(owner)
+    files = {}
+    created = 0
+    checkpoint("실행 전")
+    if allowed(owner):
+        files["tmp"] = b"order_id"
+        created += 1
+        checkpoint("작업 중")
+        if allowed(owner):
+            files["ready"] = files.pop("tmp")
+        else:
+            del files["tmp"]
+
+    def download(user):
+        if not allowed(user):
+            return None
+        return files.get("ready")
+
+    checkpoint("완성 후")
+    assert "tmp" not in files
+    assert download("V") is None
+    sent = download(owner) is not None
+    access[owner] = ("B", True)
+    assert download(owner) is None
+    del access[owner]
+    assert download(owner) is None
+    return created, int("ready" in files), int(sent)
+
+
+expected = {
+    "실행 전": (0, 0, 0),
+    "작업 중": (1, 0, 0),
+    "완성 후": (1, 1, 0),
+    "유지": (1, 1, 1),
+}
+for stage, counts in expected.items():
+    actual = run(stage)
+    assert actual == counts
+    print(stage, *actual)</code></pre>
+    <div class="kicker">예상 출력 · 권한 회수 시점 / 임시본 생성 / 완성본 공개 / 소유자에게 제공</div>
+    <code class="result">실행 전 0 0 0
+작업 중 1 0 0
+완성 후 1 1 0
+유지 1 1 1</code>
+    <p>완성 후 회수한 경우에는 이미 만든 파일이 남지만 다운로드는 거절된다. 권한을 유지한 경우에만 세 값이 모두 1이다. 같은 매장의 다른 직원, 매장을 옮긴 소유자, 소속을 확인할 수 없는 사용자의 요청도 따로 검사한다.</p>
+    <p>예제는 순차 실행만 다룬다. 실제로 판정과 파일 공개 사이에 권한이 바뀔 수 있다. 권한 버전 확인과 공개 확정을 함께 처리할 수 있는지, 캐시가 회수 사실을 언제 반영하는지 확인한다. 동시 실행과 외부 저장소의 동작은 이 실험으로 보장할 수 없다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$authorization-policy 로컬 테스트에서 내보내기 작업의 소유자·매장·현재 권한을 검사해 줘. 등록 직후, 파일 생성 도중, 완성 후에 권한을 회수하고 권한 유지 사례와 비교해 줘. 임시본 정리와 실제 제공 건수, 별도 다운로드 경로의 확인 여부를 알려 줘.</p>
+    <details>
+      <summary>예전에 발급한 파일 링크도 바로 막힐까?</summary>
+      <p>그 링크가 같은 정책을 거치는지 확인한다. 저장소가 만료 전까지 별도로 제공한다면 남은 유효 기간과 검증하지 못한 범위를 보고한다. 이미 내려받은 사본은 서버 권한을 회수해도 사라지지 않는다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="authorization-policy-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

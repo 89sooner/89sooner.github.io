@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오류 두 번, 배송 조회 성공 한 건 · observability-instrumentation</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>observability-instrumentation</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>오류 두 번, 배송 조회 성공 한 건</h1>
+      <p>배송 조회를 한 번 눌렀는데 화면에는 ‘배송 완료’, 개발팀의 기록에는 ‘오류 2회’가 보입니다. 사용자가 두 번이나 실패한 걸까요? 배송사에 대신 물어본 프로그램이 몇 번 조회했는지부터 살펴봅시다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="휴대폰에서 배송 조회를 한 번 눌렀습니다. 배송사에 보낸 세 번의 요청 가운데 처음 둘에는 오류가, 마지막에는 배송 완료가 기록됐습니다." stroke-linecap="round" stroke-linejoin="round">
+<g class="wash-sky" stroke="var(--k)" stroke-width="3">
+<circle cx="220" cy="118" r="112" fill="var(--wash)" stroke="none"/>
+<rect x="25" y="22" width="128" height="206" rx="21" fill="var(--k)"/>
+<rect x="32" y="31" width="114" height="186" rx="16" fill="#fffaf1"/>
+<path d="M69 37h39" stroke-width="6"/>
+<path fill="var(--y)" d="m51 82 36-19 39 19v40l-39 19-36-19Z"/>
+<path d="m51 82 36 20 39-20M87 102v39m-18-68 39 19v13" fill="none"/>
+<circle cx="118" cy="124" r="17" fill="var(--m)"/>
+<path d="m110 124 5 6 11-13" fill="none" stroke-width="4"/>
+<rect x="44" y="158" width="90" height="37" rx="12" fill="var(--m)"/>
+<rect x="209" y="33" width="188" height="153" rx="13" fill="#FFFDF9"/>
+<path d="M285 186v18h-27v10h92v-10h-28v-18Z" fill="var(--b)"/>
+<path d="M209 62h188" fill="none"/>
+<circle cx="227" cy="48" r="5" fill="var(--r)"/>
+<circle cx="245" cy="48" r="5" fill="var(--y)"/>
+<circle cx="263" cy="48" r="5" fill="var(--m)"/>
+<path d="M161 106h32m-9-9 9 9-9 9" fill="none" stroke="var(--i)" stroke-width="4"/>
+<circle cx="237" cy="86" r="12" fill="var(--r)"/>
+<circle cx="237" cy="120" r="12" fill="var(--r)"/>
+<circle cx="237" cy="154" r="12" fill="var(--m)"/>
+<path d="m232 81 10 10m0-10-10 10m0 24 10 10m0-10-10 10m-1 29 5 5 8-10" fill="none"/>
+</g>
+<g fill="var(--k)" font-size="18">
+<text x="89" y="183" text-anchor="middle">배송 완료</text>
+<text x="260" y="92">1차　일시 오류</text>
+<text x="260" y="126">2차　일시 오류</text>
+<text x="260" y="160">3차　응답 도착</text>
+</g>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>어느 지점에서 셀까요?</h2>
+      <p>처리를 맡은 워커는 배송사에서 일시 오류가 오면 한 번 더 물어봅니다. 최대 세 번까지요. 물어볼 때마다 시도 수를 하나씩 올립니다. 세 번째에 받은 결과를 저장하고 작업의 성공을 확정할 때 비로소 성공 건수를 하나 올립니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" role="img" aria-label="작업 하나에 속한 세 시도를 추적 표시 T7로 잇습니다. 일시 오류가 두 번 난 뒤 응답을 저장해 최종 성공을 한 건 기록합니다." stroke-linecap="round" stroke-linejoin="round">
+<rect x="16" y="15" width="388" height="210" rx="19" fill="var(--soft)" stroke="var(--brand)" stroke-width="2"/>
+<text x="34" y="47" fill="var(--brand)" font-size="20">T7　배송 조회 한 건</text>
+<path d="M133 108h23m-8-8 8 8-8 8m110-8h23m-8-8 8 8-8 8" fill="none" stroke="var(--i)" stroke-width="3"/>
+<g fill="var(--r)" stroke="var(--k)" stroke-width="2">
+<rect x="35" y="70" width="98" height="74" rx="12"/>
+<rect x="160" y="70" width="98" height="74" rx="12"/>
+<rect x="285" y="70" width="98" height="74" rx="12" fill="var(--y)"/>
+</g>
+<g text-anchor="middle" fill="var(--k)" font-size="19">
+<text x="84" y="99">시도 1</text>
+<text x="84" y="126">오류</text>
+<text x="209" y="99">시도 2</text>
+<text x="209" y="126">오류</text>
+<text x="334" y="99">시도 3</text>
+<text x="334" y="126">응답</text>
+<path d="M334 144v31l-8-8m8 8 8-8" fill="none" stroke="var(--i)" stroke-width="3"/>
+<rect x="36" y="176" width="348" height="36" rx="11" fill="var(--m)" stroke="var(--k)" stroke-width="2"/>
+<text x="210" y="201">저장 완료　→　최종 성공 1건</text>
+</g>
+</svg>
+      <p class="takeaway">T7은 같은 요청에서 나온 기록을 찾는 연습용 표식입니다. 수많은 요청을 합산하는 지표에는 이 표식을 붙이지 않습니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="세 가지 기록을 읽는 순서">
+    <li><span>추적</span><b>한 요청의 경로 찾기</b></li>
+    <li><span>로그</span><b>각 시도의 결과 읽기</b></li>
+    <li><span>지표</span><b>단위별로 합산하기</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>다음 조회도 섞여 있어요</h2>
+      <p>작업 T8이 뒤이어 들어왔습니다. T7은 첫 두 번에 오류가 났지만 결국 성공합니다. T8은 첫 번째 시도에 성공합니다. 기록을 시간순으로만 읽으면 T8의 성공을 T7의 결과로 착각할 수 있습니다. 같은 표식을 찾아 한 건씩 확인해 보세요.</p>
+    </div>
+    <figure class="screen"><b>로컬 워커 두 개 · 가상 기록</b><code>T7  시도 1  일시 오류
+T8  시도 1  응답 도착
+<span>T8  저장 완료  성공</span>
+T7  시도 2  일시 오류
+T7  시도 3  응답 도착
+<span>T7  저장 완료  성공</span>
+
+외부 호출   4회
+일시 오류   2회
+작업 성공   2건
+작업 실패   0건</code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$observability-instrumentation 배송 조회 요청이 워커와 배송사 호출을 거치는 기록을 연결해 줘. 로컬 대역에서 두 번 오류 뒤 성공하는 작업과 한 번에 성공하는 작업을 함께 시험해 줘. 대역이 받은 호출 4회와 워커가 확정한 성공 2건을 계측값과 대조해 줘. 민감한 값은 기록하지 말고 지표 라벨에서 추적 ID와 주문 ID를 빼 줘.</p>
+  </section>
+  <details>
+    <summary>T7의 세 번째 시도도 오류로 끝난다면 어떻게 셀까요?</summary>
+    <p>두 작업의 외부 호출은 여전히 4회입니다. 일시 오류는 3회이고, 재시도 한도를 다 쓴 T7이 최종 실패로 확정되면 실패 1건입니다. 성공은 T8 한 건만 남습니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="observability-instrumentation-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

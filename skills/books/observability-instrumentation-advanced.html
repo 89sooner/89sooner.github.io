@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>재시도와 업무 확정을 따로 세는 법 · observability-instrumentation 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>observability-instrumentation</code></div>
+      <h1>재시도와 업무 확정을 따로 세는 법</h1>
+      <p>세 번의 외부 조회가 전부 일시 오류로 끝나면 어떤 수치가 올라갈까? 호출 오류는 3회다. 한도를 소진한 워커가 작업의 실패를 확정했다면 업무 실패는 1건이다. 이 두 값을 분리하려면 기록을 남길 위치부터 달라야 한다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="작업 A는 한 번에 성공한다. B는 두 번 오류 뒤 성공한다. C는 세 번 모두 오류로 끝나지만 작업 실패는 한 건이다." stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="420" height="246" fill="#10283B"/>
+<g fill="#F1F6FF" font-size="19">
+<text x="24" y="35">작업</text>
+<text x="114" y="35">배송사 호출</text>
+<text x="306" y="35">최종 결과</text>
+</g>
+<path d="M22 49H398M22 105H398M22 163H398" stroke="#547586" stroke-width="1.5"/>
+<g fill="#FFF" text-anchor="middle" font-size="23">
+<text x="43" y="86">A</text>
+<text x="43" y="143">B</text>
+<text x="43" y="202">C</text>
+</g>
+<g fill="#FFA589">
+<circle cx="106" cy="134" r="18"/>
+<circle cx="169" cy="134" r="18"/>
+<circle cx="106" cy="192" r="18"/>
+<circle cx="169" cy="192" r="18"/>
+<circle cx="232" cy="192" r="18"/>
+</g>
+<g fill="#7BDFCB">
+<circle cx="106" cy="77" r="18"/>
+<circle cx="232" cy="134" r="18"/>
+</g>
+<g fill="none" stroke="#10283B" stroke-width="4">
+<path d="m97 77 7 7 11-14m108 64 7 7 11-14"/>
+<path d="m99 127 14 14m0-14-14 14m63-14 14 14m0-14-14 14"/>
+<path d="m99 185 14 14m0-14-14 14m63-14 14 14m0-14-14 14m63-14 14 14m0-14-14 14"/>
+</g>
+<path d="M134 77h143l-8-8m8 8-8 8m-11 49h19l-8-8m8 8-8 8m-11 50h19l-8-8m8 8-8 8" stroke="#A7C5DA" fill="none" stroke-width="3"/>
+<g font-size="20" fill="#7BDFCB">
+<text x="302" y="84">성공 1건</text>
+<text x="302" y="141">성공 1건</text>
+<text x="302" y="199" fill="#FFA589">실패 1건</text>
+</g>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>호출마다 한 번, 확정할 때 한 번</h2>
+      <p>요청의 추적 문맥을 큐를 거쳐 워커에 전달한다. 워커에서 각 외부 호출의 결과를 관찰한다. 재시도할 수 있는 오류와 작업 자체의 최종 실패는 따로 센다. 마지막 시도가 성공해도 결과를 저장하지 못했다면 작업 성공을 기록할 수 없다.</p>
+      <p>로그의 추적 표식으로 관련 시도를 찾되 지표의 차원은 단계와 결과로 한정한다. 추적 ID를 라벨로 쓰면 새 요청이 들어올 때마다 지표의 조합이 늘어난다. 계측값은 로컬 대역의 수신 기록과 작업별 확정 상태에 각각 대조한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 418" role="img" aria-label="등록 시 받은 추적 문맥을 큐와 워커로 전달한다. 호출 결과는 시도마다, 최종 상태는 저장한 뒤 기록한다. 로그의 추적 표식은 지표 라벨에 넣지 않는다." stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke-width="2.5">
+<path d="M200 68v31l-6-7m6 7 6-7M200 165v24H99v29l-6-7m6 7 6-7M200 189h101v29l-6-7m6 7 6-7"/>
+<path d="M99 298v19h202v-19M200 317v29l-6-7m6 7 6-7"/>
+</g>
+<g class="unit">
+<rect x="52" y="4" width="296" height="64" rx="12"/>
+<rect x="52" y="101" width="296" height="64" rx="12"/>
+</g>
+<g class="port">
+<rect x="4" y="220" width="190" height="78" rx="12"/>
+<rect x="206" y="220" width="190" height="78" rx="12"/>
+</g>
+<g class="end">
+<rect x="15" y="348" width="370" height="66" rx="12"/>
+</g>
+<g text-anchor="middle" font-size="19" fill="var(--fg)">
+<text x="200" y="31">요청 등록 → 큐</text>
+<text x="200" y="54" fill="var(--soft)">추적 문맥 전달</text>
+<text x="200" y="128">배송 조회 워커</text>
+<text x="200" y="151" fill="var(--soft)">호출 최대 3회</text>
+<text x="99" y="249" fill="var(--blue)">대역 수신 기록</text>
+<text x="99" y="279">시도마다 1회</text>
+<text x="301" y="249" fill="var(--blue)">상태 저장 내역</text>
+<text x="301" y="279">확정 뒤 1건</text>
+<text x="200" y="375" fill="var(--teal)">로컬에서 대조</text>
+<text x="200" y="401">로그는 추적별 · 지표는 결과별</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>작업을 다시 받아도 증가분이 같을까?</h2>
+    <p class="hint">Python 3.10 이상에서 아래 코드를 example.py로 저장하고 <code>python3 example.py</code>를 실행한다. 합성 입력과 표준 라이브러리만 쓴다. 출력은 작업명, 외부 호출 수, 일시 오류 수, 최종 성공 건수, 최종 실패 건수 순서다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">from collections import Counter
+from contextvars import ContextVar
+
+trace = ContextVar("trace", default=None)
+events, calls, final = [], [], {}
+counts = Counter()
+
+def carrier(job, reply):
+    calls.append(job)
+    return reply
+
+def observe(stage, result):
+    events.append((trace.get(), stage, result))
+    counts[stage, result] += 1
+
+def worker(job, parent, replies):
+    token = trace.set(parent)
+    try:
+        if job in final:
+            return
+        for n in range(3):
+            result = carrier(job, replies[n])
+            observe("call", result)
+            if result == "ok":
+                break
+        final[job] = "done" if result == "ok" else "failed"
+        observe("job", final[job])
+    finally:
+        trace.reset(token)
+
+for key, replies, expected in [
+    ("A", ["ok"], (1, 0, 1, 0)),
+    ("B", ["retry", "retry", "ok"], (3, 2, 1, 0)),
+    ("C", ["retry"] * 3, (3, 3, 0, 1)),
+]:
+    parent = "trace-" + key
+    before = counts.copy()
+    start = len(events)
+    worker(key, parent, replies)
+    assert trace.get() is None
+    snapshot = (len(events), len(calls), counts.copy())
+    worker(key, parent, replies)  # 이미 확정한 작업의 재전달
+    assert trace.get() is None
+    assert snapshot == (len(events), len(calls), counts)
+    seen = events[start:]
+    assert {row[0] for row in seen} == {parent}
+    assert len(seen) == calls.count(key) + 1
+    delta = counts - before
+    errors = delta["call", "retry"]
+    total = errors + delta["call", "ok"]
+    done, failed = delta["job", "done"], delta["job", "failed"]
+    assert total == calls.count(key)
+    assert done == int(final[key] == "done")
+    assert (total, errors, done, failed) == expected
+    print(key, total, errors, done, failed)
+
+assert set(counts) == {
+    ("call", "ok"), ("call", "retry"),
+    ("job", "done"), ("job", "failed")
+}</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">A 1 0 1 0
+B 3 2 1 0
+C 3 3 0 1</code>
+    <p>세 작업이 같은 카운터를 쓰므로 시작 전 수치를 빼서 각 작업의 증가분을 구한다. 이미 확정된 작업을 다시 넘기면 호출과 결과 기록은 늘지 않는다. 이때도 추적 문맥을 해제해 다음 작업과 섞이지 않게 한다.</p>
+    <p>예제는 한 프로세스에서 순서대로 처리한다. 메모리 사전은 재시작과 동시 처리에 대한 보장을 제공하지 않는다. 실제 큐에서는 저장 직후 중단, 추적 문맥 전파, 수집기 장애를 별도로 시험한다. 수집이 끊겨도 업무를 재실행하지 않는다. 표본 추출이나 전송 유실이 있는 지표만으로 실제 완료 수를 확정할 수 없다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$observability-instrumentation 배송 조회 워커에 요청부터 외부 호출까지 추적 문맥을 전달해 줘. 합성 데이터와 로컬 수집기로 첫 성공, 두 번 오류 뒤 성공, 세 번 모두 오류인 작업을 검증해 줘. 대역의 실제 호출과 확정 상태를 지표 증가분에 대조해 줘. 수집기 장애가 업무 결과나 재시도 횟수에 영향을 주지 않는지도 확인해 줘.</p>
+    <details>
+      <summary>완료까지 10초가 걸렸다면 워커가 10초 동안 일했을까?</summary>
+      <p>등록 후 시작까지 8초, 시작 후 완료까지 2초인 경우와 대기 2초, 실행 8초인 경우를 분리한다. 서로 다른 호스트의 단조 시각을 직접 빼지 않는다. 시계가 맞지 않거나 시각이 빠진 기록은 따로 집계한다. 두 구간을 가짜 시계로 먼저 검증한 뒤 실제 측정값으로 지연의 원인을 좁힌다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="observability-instrumentation-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

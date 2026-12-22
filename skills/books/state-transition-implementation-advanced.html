@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주문 한 행, 두 요청, 예약 한 건 · state-transition-implementation 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>state-transition-implementation</code></div>
+      <h1>주문 한 행, 두 요청, 예약 한 건</h1>
+      <p>취소와 출고가 같은 주문의 결제 완료 상태를 읽었다. 이 가게는 먼저 확정한 쪽의 후속 작업만 예약한다. 취소는 환불 예약으로, 출고는 발송 예약으로 이어진다. 두 요청의 번호가 서로 다를 때 무엇으로 충돌을 막을까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="취소를 먼저 확정한 경우 환불 예약만 한 건, 출고를 먼저 확정한 경우 발송 예약만 한 건이다. 예약 등록이 실패하면 두 예약 모두 없다.">
+<rect x="0" y="0" width="400" height="262" rx="0" fill="#142a43"/>
+<text x="22" y="37" font-size="20" fill="#79e5c1" text-anchor="start">주문 17</text>
+<text x="375" y="37" font-size="17" fill="#e8f3ff" text-anchor="end">결제 완료  ·  버전 4</text>
+<path d="M24 55H376" fill="none" stroke="#7898ae" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="89" font-size="17" fill="#e8f3ff" text-anchor="start">먼저 확정</text>
+<text x="221" y="89" font-size="17" fill="#e8f3ff" text-anchor="middle">환불 예약</text>
+<text x="330" y="89" font-size="17" fill="#e8f3ff" text-anchor="middle">발송 예약</text>
+<text x="24" y="129" font-size="17" fill="#e8f3ff" text-anchor="start">취소</text>
+<rect x="180" y="106" width="82" height="36" rx="8" fill="#79e5c1"/>
+<text x="221" y="130" font-size="19" fill="#263746" text-anchor="middle">1건</text>
+<rect x="289" y="106" width="82" height="36" rx="8" fill="#35516d"/>
+<text x="330" y="130" font-size="19" fill="#e8f3ff" text-anchor="middle">0건</text>
+<text x="24" y="180" font-size="17" fill="#e8f3ff" text-anchor="start">출고</text>
+<rect x="180" y="157" width="82" height="36" rx="8" fill="#35516d"/>
+<text x="221" y="181" font-size="19" fill="#e8f3ff" text-anchor="middle">0건</text>
+<rect x="289" y="157" width="82" height="36" rx="8" fill="#79e5c1"/>
+<text x="330" y="181" font-size="19" fill="#263746" text-anchor="middle">1건</text>
+<text x="24" y="231" font-size="17" fill="#e8f3ff" text-anchor="start">등록 실패로 복구</text>
+<rect x="180" y="208" width="82" height="36" rx="8" fill="#35516d"/>
+<text x="221" y="232" font-size="19" fill="#e8f3ff" text-anchor="middle">0건</text>
+<rect x="289" y="208" width="82" height="36" rx="8" fill="#35516d"/>
+<text x="330" y="232" font-size="19" fill="#e8f3ff" text-anchor="middle">0건</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>저장할 때 상태와 버전을 다시 검사한다</h2>
+      <p>두 요청이 모두 버전 4를 읽어도 ‘결제 완료이고 버전이 4’인 행만 바꿀 수 있다. 한 행을 바꾼 쪽만 같은 트랜잭션에서 환불이나 발송을 예약한다. 예약이 실패하면 주문 변경도 되돌린다.</p>
+      <p>변경한 행이 없으면 저장된 요청 번호와 확정한 동작을 대조한다. 둘 다 같으면 원래 확정한 결과를 재사용한다. 취소한 주문에 뒤늦게 출고를 요청하면 충돌로 처리한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 412" role="img" aria-label="두 연결이 같은 주문 버전을 읽고 갱신을 시도한다. 한 행을 바꾼 연결만 후속 작업을 등록하고 함께 확정한다. 변경이 없으면 기존 명령과 상태를 비교한다.">
+<g class="port" transform="translate(104 43)"><rect x="-86" y="-33" width="172" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">연결 A · 취소</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">버전 4 읽기</text></g>
+<g class="port" transform="translate(296 43)"><rect x="-86" y="-33" width="172" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">연결 B · 출고</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">버전 4 읽기</text></g>
+<path d="M104 77v18h192V77M200 95v23l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="unit" transform="translate(200 154)"><rect x="-149" y="-33" width="298" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">각자 조건부 갱신</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">결제 완료이고 버전이 4인가?</text></g>
+<path d="M200 188v18H103v24l-6 -7m6 7l6 -7M200 206h97v24l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="unit" transform="translate(103 266)"><rect x="-86" y="-33" width="172" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">1행 변경</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">후속 작업 등록</text></g>
+<g class="unit" transform="translate(297 266)"><rect x="-86" y="-33" width="172" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">0행 변경</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">명령·상태 비교</text></g>
+<path d="M103 300v31l-6 -7m6 7l6 -7M297 300v31l-6 -7m6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="end" transform="translate(103 367)"><rect x="-86" y="-33" width="172" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">함께 확정</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">실패 시 함께 복구</text></g>
+<g class="port" transform="translate(297 367)"><rect x="-86" y="-33" width="172" height="66" rx="10" fill="var(--box)"/><text x="0" y="-4" font-size="17" fill="var(--title)" text-anchor="middle">재전송 또는 충돌</text><text x="0" y="20" font-size="16" fill="var(--sub)" text-anchor="middle">추가 예약 없음</text></g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>코드로 확인하기</h2>
+    <p class="hint">가상 데이터를 쓰는 독립 예제입니다. 코드를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행하세요. 표준 라이브러리만 씁니다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Barrier
+
+jobs = {"취소": "환불", "출고": "발송"}
+
+def run(path, first, second, parallel=False):
+    def connect():
+        return closing(sqlite3.connect(path, timeout=3))
+
+    with connect() as db:
+        db.executescript("""
+        CREATE TABLE orders (id INTEGER PRIMARY KEY, state TEXT,
+                             ver INTEGER, request TEXT);
+        CREATE TABLE pending (id INTEGER PRIMARY KEY, job TEXT NOT NULL);
+        INSERT INTO orders VALUES (17, '결제 완료', 4, NULL);
+        """)
+
+    def snapshot():
+        with connect() as db:
+            row = db.execute("SELECT * FROM orders WHERE id=17").fetchone()
+            return row, list(db.execute("SELECT * FROM pending"))
+
+    def apply(db, req, action, version, fail=False):
+        job = jobs[action]
+        with db:
+            result = db.execute("""
+                UPDATE orders SET state=?, ver=ver+1, request=?
+                WHERE id=17 AND state='결제 완료' AND ver=?
+            """, (action, req, version))
+            if result.rowcount == 0:
+                old = db.execute(
+                    "SELECT request, state FROM orders WHERE id=17"
+                ).fetchone()
+                return "재전송" if old == (req, action) else "충돌"
+            db.execute("INSERT INTO pending VALUES (17, ?)",
+                       (None if fail else job,))
+        return "확정"
+
+    # 예약 저장만 실패시켜 주문도 함께 복구되는지 확인한다.
+    with connect() as db:
+        try:
+            apply(db, "X", "취소", 4, fail=True)
+        except sqlite3.IntegrityError:
+            pass
+        else:
+            raise AssertionError("예약 실패를 재현하지 못함")
+    assert snapshot() == ((17, "결제 완료", 4, None), [])
+
+    gate = Barrier(2, timeout=5)
+    def attempt(cmd):
+        with connect() as db:
+            v = db.execute("SELECT ver FROM orders WHERE id=17").fetchone()[0]
+            assert v == 4
+            gate.wait()
+            return apply(db, *cmd, v)
+
+    if parallel:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(attempt, (first, second)))
+    else:
+        with connect() as a, connect() as b:
+            sql = "SELECT ver FROM orders WHERE id=17"
+            va, vb = a.execute(sql).fetchone()[0], b.execute(sql).fetchone()[0]
+            assert va == vb == 4
+            outcomes = [apply(a, *first, va), apply(b, *second, vb)]
+        assert outcomes == ["확정", "충돌"]
+
+    assert sorted(outcomes) == sorted(["확정", "충돌"])
+    req, action = (first, second)[outcomes.index("확정")]
+    expected = ((17, action, 5, req), [(17, jobs[action])])
+    assert snapshot() == expected
+    with connect() as db:
+        again = apply(db, req, action, 4)
+        assert again == "재전송"
+    assert snapshot() == expected
+
+a, b = ("A", "취소"), ("B", "출고")
+with TemporaryDirectory() as folder:
+    for name, x, y in [("취소 우선", a, b), ("출고 우선", b, a), ("동시", a, b)]:
+        run(Path(folder) / name, x, y, parallel=name == "동시")
+        print(name, "확정 1 충돌 1 예약 1")</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">취소 우선 확정 1 충돌 1 예약 1
+출고 우선 확정 1 충돌 1 예약 1
+동시 확정 1 충돌 1 예약 1</code>
+    <p>각 시험에서 먼저 예약 열에 빈 값인 NULL을 넣어 등록을 실패시킨다. 별도 연결로 읽었을 때 주문은 결제 완료, 예약은 0건이어야 한다. 그다음 두 연결이 같은 버전을 읽은 뒤 취소 우선과 출고 우선을 각각 재현한다. 마지막 시험은 두 스레드가 모두 읽을 때까지 기다린 뒤 함께 출발한다. 누가 이기든 확정한 쪽의 예약만 한 건 남아야 한다. 같은 요청을 다시 보내도 저장 내용은 그대로다.</p>
+    <p>이 예시는 주문 하나가 한 번만 바뀌는 경우다. 상태가 여러 번 바뀐다면 마지막 요청 번호만으로 지난 결정을 알 수 없어 별도 처리 이력이 필요하다. SQLite는 쓰기를 한 번에 하나씩 처리한다. 실제 서비스와 같은 DB의 잠금과 격리 방식은 별도로 시험해야 한다. 예약 한 건이 외부 발송 한 번을 보장하지는 않는다.</p>
+    <p>완료 통지 3회에는 격리 기록을 확정한 뒤 큐에서 제거해도 된다고 알린 1회가 포함된다. 메모리 SQLite와 목록으로 재전달 순서를 재현했다. 실제 큐의 통지 유실이나 여러 워커의 동시 쓰기 경합은 별도 시험이 필요하다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$state-transition-implementation 같은 주문을 취소하거나 출고하는 두 연결이 같은 버전을 읽게 해 줘. 격리된 DB에서 각 요청이 먼저 확정되는 경우와 동시 실행, 예약 실패, 재전송을 시험해 줘. 주문과 예약을 별도 연결로 읽어 거절된 쪽의 변경과 예약이 모두 0건인지 확인해 줘. 실제 발송이나 환불은 하지 마.</p>
+    <details>
+      <summary>예약에 고유 키만 지정해도 충분할까?</summary>
+      <p>고유 키는 두 번째 예약을 막아도 어떤 상태 변경이 허용되는지는 판단하지 못한다. 출고 뒤에 취소로 덮어쓰고 중복 예약 오류만 무시하면 주문과 예약이 엇갈린다. 상태 변경 조건을 검사하고 예약과 한 번에 확정해야 한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="state-transition-implementation-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

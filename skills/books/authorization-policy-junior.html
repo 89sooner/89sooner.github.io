@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한 건만 보이는데 총 세 건? · authorization-policy</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>authorization-policy</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>한 건만 보이는데 총 세 건?</h1>
+      <p>별빵집 직원이 한 쪽에 주문 두 건씩 보는 화면을 열었습니다. 첫 쪽에는 1번 하나뿐이고 다음 쪽에는 3번이 보입니다. 화면 위에는 총 세 건이라고 쓰여 있어요. 2번은 어디로 갔을까요?</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="별빵집의 주문 화면에는 총 세 건이라고 쓰여 있지만 두 건씩 보여 주는 첫 페이지에 주문이 한 건뿐입니다.">
+<rect x="0" y="0" width="420" height="254" rx="0" fill="#dceef4"/>
+<rect x="0" y="199" width="420" height="55" rx="0" fill="#d1a16f"/>
+<rect x="184" y="155" width="50" height="61" rx="5" fill="#163748"/>
+<rect x="132" y="211" width="150" height="12" rx="6" fill="#163748"/>
+<rect x="55" y="13" width="310" height="173" rx="10" fill="#163748"/>
+<rect x="64" y="22" width="292" height="146" rx="4" fill="#fffaf1"/>
+<text x="135" y="54" fill="#163748" text-anchor="middle" font-size="20">별빵집 주문</text>
+<text x="299" y="54" fill="#a33420" text-anchor="middle" font-size="20">총 3건</text>
+<path d="M80 72H340" fill="none" stroke="#aec5c9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="84" y="86" width="252" height="60" rx="8" fill="#f7e3b7"/>
+<g transform="translate(122 116) scale(1)">
+<circle cx="0" cy="0" r="20" fill="#163748"/>
+<path d="M0-16 5-5 16-5 7 3 10 15 0 8-10 15-7 3-16-5-5-5Z" fill="#ffc95d"/>
+</g>
+<text x="187" y="122" fill="#163748" text-anchor="middle" font-size="21">1번</text>
+<g transform="translate(275 122) scale(1.25)">
+<ellipse cx="0" cy="0" rx="32" ry="15" fill="#ca6527"/>
+<ellipse cx="0" cy="-4" rx="31" ry="12" fill="#f4ab4e"/>
+<path d="M-11-12l-6 9M3-13l-6 9M17-11l-6 9" fill="none" stroke="#fff2b4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(126 203) scale(0.9)">
+<g transform="translate(-70 7) scale(1.3)">
+<ellipse cx="0" cy="0" rx="32" ry="15" fill="#ca6527"/>
+<ellipse cx="0" cy="-4" rx="31" ry="12" fill="#f4ab4e"/>
+<path d="M-11-12l-6 9M3-13l-6 9M17-11l-6 9" fill="none" stroke="#fff2b4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(-45 16) scale(1.15)">
+<ellipse cx="0" cy="0" rx="32" ry="15" fill="#ca6527"/>
+<ellipse cx="0" cy="-4" rx="31" ry="12" fill="#f4ab4e"/>
+<path d="M-11-12l-6 9M3-13l-6 9M17-11l-6 9" fill="none" stroke="#fff2b4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<rect x="313" y="177" width="85" height="54" rx="6" fill="#fae292"/>
+<text x="355" y="212" fill="#163748" text-anchor="middle" font-size="19">1 / 2쪽</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>고른 다음에 세어야 해요</h2>
+      <p>2번은 달빵집 주문이었어요. 서버가 두 가게의 주문을 함께 세고 두 건씩 나눈 다음, 화면에서만 달빵집 주문을 숨겼어요. 다른 매장의 주문이 있다는 사실까지 드러났죠.</p>
+      <p>서버에서 현재 소속을 확인하고 그 매장의 주문만 먼저 고릅니다. 그 결과로 건수를 세고 쪽을 나눕니다. 이제 첫 쪽에 1번과 3번이 함께 나옵니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 268" role="img" aria-label="세 주문 중 달빵집 2번을 빼고 별빵집 1번과 3번만 고른 뒤 두 건으로 집계합니다.">
+<rect x="0" y="0" width="420" height="268" rx="0" fill="#ebf4ed"/>
+<rect x="38" y="18" width="104" height="61" rx="7" fill="#fffaf1"/>
+<g transform="translate(68 48) scale(0.94)">
+<circle cx="0" cy="0" r="20" fill="#163748"/>
+<path d="M0-16 5-5 16-5 7 3 10 15 0 8-10 15-7 3-16-5-5-5Z" fill="#ffc95d"/>
+</g>
+<text x="112" y="55" fill="#163748" text-anchor="middle" font-size="20">1번</text>
+<rect x="158" y="18" width="104" height="61" rx="7" fill="#fffaf1"/>
+<g transform="translate(188 48) scale(0.94)">
+<circle cx="0" cy="0" r="20" fill="#163748"/>
+<path d="M3-14A14 14 0 1 0 14 4A12 12 0 0 1 3-14Z" fill="#ffc95d"/>
+</g>
+<text x="232" y="55" fill="#163748" text-anchor="middle" font-size="20">2번</text>
+<rect x="278" y="18" width="104" height="61" rx="7" fill="#fffaf1"/>
+<g transform="translate(308 48) scale(0.94)">
+<circle cx="0" cy="0" r="20" fill="#163748"/>
+<path d="M0-16 5-5 16-5 7 3 10 15 0 8-10 15-7 3-16-5-5-5Z" fill="#ffc95d"/>
+</g>
+<text x="352" y="55" fill="#163748" text-anchor="middle" font-size="20">3번</text>
+<path d="M90 80V119H330V80M210 80v39" fill="none" stroke="#163748" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="120" y="99" width="180" height="42" rx="8" fill="#163748"/>
+<text x="210" y="127" fill="#fffaf1" text-anchor="middle" font-size="19">별빵집만 고르기</text>
+<path d="M210 142v35l-8-9m8 9 8-9" fill="none" stroke="#12665d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23" y="185" width="374" height="65" rx="10" fill="#fffaf1"/>
+<g transform="translate(59 217) scale(1)">
+<circle cx="0" cy="0" r="20" fill="#163748"/>
+<path d="M0-16 5-5 16-5 7 3 10 15 0 8-10 15-7 3-16-5-5-5Z" fill="#ffc95d"/>
+</g>
+<text x="109" y="224" fill="#163748" text-anchor="middle" font-size="20">1번</text>
+<g transform="translate(168 217) scale(1)">
+<circle cx="0" cy="0" r="20" fill="#163748"/>
+<path d="M0-16 5-5 16-5 7 3 10 15 0 8-10 15-7 3-16-5-5-5Z" fill="#ffc95d"/>
+</g>
+<text x="218" y="224" fill="#163748" text-anchor="middle" font-size="20">3번</text>
+<text x="322" y="226" fill="#12665d" text-anchor="middle" font-size="25">총 2건</text>
+</svg>
+      <p class="takeaway">목록의 주문 번호, 전체 건수, 상세 화면에서 열 수 있는 주문 번호를 같이 확인하세요.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="별빵집 직원의 주문 목록을 만드는 순서">
+    <li><span>소속 확인</span><b>별빵집</b></li>
+    <li><span>범위 제한</span><b>1번과 3번</b></li>
+    <li><span>집계와 표시</span><b>총 2건 · 1쪽</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>볼 수 있으면 바꿀 수도 있나요?</h2>
+      <p>직원은 자기 매장 주문을 읽을 수 있고, 관리자는 자기 매장 주문을 수정할 수도 있습니다. 이 규칙을 공통 함수에 적고 목록·상세·수정에서 사용합니다. 수정 버튼을 숨겨도 서버에서 주문의 실제 소속과 사용자의 역할을 다시 확인합니다.</p>
+    </div>
+    <figure class="screen"><b>가상 주문 1번 · 별빵집</b><code>요청자          조회  수정
+별빵집 직원     허용  거절
+별빵집 관리자   허용  허용
+달빵집 관리자   거절  거절
+소속 없음       거절  거절
+<span>거절된 수정의 저장 건수 0건</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$authorization-policy 두 빵집의 가상 주문 세 건으로 직원과 관리자의 조회·수정 범위를 구현해 줘. 매장별 목록과 총건수, 상세 응답을 기대표와 대조해 줘. 허용한 수정은 한 건, 거절한 수정은 0건 저장됐는지 확인해 줘.</p>
+  </section>
+  <details>
+    <summary>별빵집 직원이 달빵집으로 옮기면 예전 주문 파일도 받을 수 있을까요?</summary>
+    <p>이 사례에서는 받을 수 없어요. 파일을 만들 때와 다운로드할 때도 지금 어느 매장에 속해 있는지, 파일을 받을 권한이 있는지 다시 확인해야 합니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="authorization-policy-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

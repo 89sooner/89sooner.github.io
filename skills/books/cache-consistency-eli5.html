@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>취소한 주문이 왜 또 보일까? · cache-consistency</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--mint);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">cache-consistency 스킬 · 다섯 살 버전</p>
+    <h1>취소한 주문이 왜 또 보일까?</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="7쪽에는 케이크 주문, 8쪽에는 취소 그림이 있어요. 토끼가 어느 쪽을 보여 줘야 할까요?">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#c9e7de"/>
+<rect x="0" y="181" width="420" height="64" rx="0" fill="#e9b982"/>
+<path d="M0 187H420" fill="none" stroke="#fae2af" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="42" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="84" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="126" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="168" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="210" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="252" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="294" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="336" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="378" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<g transform="translate(89 169) scale(1.03) rotate(0)">
+<ellipse cx="0" cy="67" rx="67" ry="11" fill="#95572c24"/>
+<ellipse cx="0" cy="26" rx="45" ry="45" fill="#293248"/>
+<ellipse cx="0" cy="26" rx="42" ry="42" fill="#658eda"/>
+<path d="M-25 9L25 52" fill="none" stroke="#ffe188" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="31" width="43" height="30" rx="6" fill="#da7f51"/>
+<rect x="0" y="30" width="46" height="16" rx="4" fill="#ffcb64"/>
+<circle cx="23" cy="45" r="4" fill="#293248"/>
+<ellipse cx="-25" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<ellipse cx="24" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<path d="M-32 -50Q-63 -124 -29 -117Q-14 -116 -11 -57M9 -56Q17 -129 41 -115Q54 -102 30 -45" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-29 -96L-23 -65M32 -97L23 -64" fill="none" stroke="#ffab98" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-52 -27C-51 -80 54 -79 54 -27C55 4 30 13 0 13S-52 4 -52 -27Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-17" cy="-28" r="5" fill="#293248"/>
+<circle cx="21" cy="-28" r="5" fill="#293248"/>
+<ellipse cx="-33" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="38" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="2" cy="-20" rx="4" ry="3" fill="#293248"/>
+<ellipse cx="2" cy="-9" rx="5" ry="6" fill="#293248"/>
+<path d="M-35 14Q-63 43 -38 47M31 15Q54 29 49 10Q56 -6 66 6Q80 47 37 49" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(272 0) scale(1) rotate(0)">
+<path d="M-24 78H14M-24 71H5" fill="none" stroke="#293248" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(245 140) scale(1.08) rotate(-8)">
+<rect x="-57" y="-71" width="119" height="150" rx="10" fill="#744a5426"/>
+<path d="M-49 -72H49Q58 -72 58 -63V62Q58 72 48 72H-47Q-58 72 -58 62V-62Q-58 -72 -49 -72Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-48" y="-62" width="96" height="34" rx="8" fill="#ffcb64"/>
+<text x="0" y="-37" font-size="23" fill="#293248" text-anchor="middle">7쪽</text>
+<g transform="translate(0 11) scale(0.89) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<text x="0" y="61" font-size="19" fill="#293248" text-anchor="middle">주문</text>
+</g>
+<g transform="translate(339 136) scale(1.07) rotate(8)">
+<rect x="-57" y="-71" width="119" height="150" rx="10" fill="#744a5426"/>
+<path d="M-49 -72H49Q58 -72 58 -63V62Q58 72 48 72H-47Q-58 72 -58 62V-62Q-58 -72 -49 -72Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-48" y="-62" width="96" height="34" rx="8" fill="#74dac5"/>
+<text x="0" y="-37" font-size="23" fill="#293248" text-anchor="middle">8쪽</text>
+<g transform="translate(0 11) scale(0.89) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<path d="M-30 -15L30 35M30 -15L-30 35" fill="none" stroke="#a4314e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="0" y="61" font-size="19" fill="#293248" text-anchor="middle">취소</text>
+</g>
+<text x="157" y="80" font-size="43" fill="#293248" text-anchor="middle">?</text>
+<g transform="translate(142 135) scale(0.64) rotate(0)">
+<path d="M-11 0Q0 0 0 -16Q0 0 11 0Q0 0 0 15Q0 0 -11 0Z" fill="#ffcb64" stroke="#b6612f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
+    </figure>
+    <p class="lead">딩동! 토끼가 케이크 주문 쪽지를 가져왔어요. 그런데 가게 책에는 벌써 가위표가 쳐져 있네요.</p>
+  </header>
+  <ol class="pages">
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="가게 책 7쪽에 딸기 케이크가 한 조각 있어요. 토끼가 똑같이 그린 작은 쪽지도 보여요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#fce9b9"/>
+<rect x="0" y="181" width="420" height="64" rx="0" fill="#e9b982"/>
+<path d="M0 187H420" fill="none" stroke="#fae2af" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="42" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="84" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="126" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="168" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="210" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="252" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="294" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="336" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="378" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<g transform="translate(100 125) scale(1.06) rotate(0)">
+<rect x="-79" y="-64" width="158" height="134" rx="11" fill="#79536b"/>
+<rect x="-72" y="-59" width="71" height="121" rx="6" fill="#fff9e9"/>
+<rect x="1" y="-59" width="71" height="121" rx="6" fill="#fff9e9"/>
+<path d="M0 -55V64" fill="none" stroke="#9b8294" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-36 0) scale(0.68) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<rect x="8" y="-51" width="57" height="38" rx="7" fill="#ffcb64"/>
+<text x="36" y="-24" font-size="21" fill="#293248" text-anchor="middle">7쪽</text>
+<text x="36" y="20" font-size="20" fill="#293248" text-anchor="middle">주문</text>
+<path d="M15 38H56M15 47H48" fill="none" stroke="#dba885" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(269 169) scale(0.99) rotate(0)">
+<ellipse cx="0" cy="67" rx="67" ry="11" fill="#95572c24"/>
+<ellipse cx="0" cy="26" rx="45" ry="45" fill="#293248"/>
+<ellipse cx="0" cy="26" rx="42" ry="42" fill="#658eda"/>
+<path d="M-25 9L25 52" fill="none" stroke="#ffe188" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="31" width="43" height="30" rx="6" fill="#da7f51"/>
+<rect x="0" y="30" width="46" height="16" rx="4" fill="#ffcb64"/>
+<circle cx="23" cy="45" r="4" fill="#293248"/>
+<ellipse cx="-25" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<ellipse cx="24" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<path d="M-32 -50Q-63 -124 -29 -117Q-14 -116 -11 -57M9 -56Q17 -129 41 -115Q54 -102 30 -45" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-29 -96L-23 -65M32 -97L23 -64" fill="none" stroke="#ffab98" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-52 -27C-51 -80 54 -79 54 -27C55 4 30 13 0 13S-52 4 -52 -27Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-17" cy="-28" r="5" fill="#293248"/>
+<circle cx="21" cy="-28" r="5" fill="#293248"/>
+<ellipse cx="-33" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="38" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="2" cy="-20" rx="4" ry="3" fill="#293248"/>
+<path d="M-6 -11Q0 -4 9 -11" fill="none" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-35 14Q-63 43 -38 47M31 15Q54 29 49 10Q56 -6 66 6Q80 47 37 49" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(363 151) scale(0.79) rotate(5)">
+<rect x="-57" y="-71" width="119" height="150" rx="10" fill="#744a5426"/>
+<path d="M-49 -72H49Q58 -72 58 -63V62Q58 72 48 72H-47Q-58 72 -58 62V-62Q-58 -72 -49 -72Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-48" y="-62" width="96" height="34" rx="8" fill="#ffcb64"/>
+<text x="0" y="-37" font-size="23" fill="#293248" text-anchor="middle">7쪽</text>
+<g transform="translate(0 11) scale(0.89) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<text x="0" y="61" font-size="19" fill="#293248" text-anchor="middle">주문</text>
+</g>
+<path d="M193 92H212L204 83M212 92L204 101" fill="none" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+      </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>한 조각 주세요!</h2>
+        <p class="say">여우가 딸기 케이크를 주문했어요. 토끼는 가게 책 7쪽을 보고 주문을 쪽지에 그렸어요.</p>
+        <p class="grown"><b>어른 말로</b>가게 책에 적힌 주문을 복사해 두면 같은 주문을 다시 확인할 때 빨리 보여 줄 수 있어요. 이렇게 따로 보관하는 곳을 캐시라고 해요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="케이크에 가위표가 그려진 8쪽이 펼쳐져 있어요. 토끼가 아직 7쪽 쪽지를 들고 달리고 있어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#d5e7fc"/>
+<rect x="0" y="181" width="420" height="64" rx="0" fill="#e9b982"/>
+<path d="M0 187H420" fill="none" stroke="#fae2af" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="42" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="84" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="126" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="168" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="210" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="252" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="294" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="336" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="378" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<g transform="translate(107 129) scale(1.15) rotate(0)">
+<rect x="-79" y="-64" width="158" height="134" rx="11" fill="#79536b"/>
+<rect x="-72" y="-59" width="71" height="121" rx="6" fill="#fff9e9"/>
+<rect x="1" y="-59" width="71" height="121" rx="6" fill="#fff9e9"/>
+<path d="M0 -55V64" fill="none" stroke="#9b8294" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-36 0) scale(0.68) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<path d="M-59 -20L-13 20M-13 -20L-59 20" fill="none" stroke="#a4314e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="-51" width="57" height="38" rx="7" fill="#74dac5"/>
+<text x="36" y="-24" font-size="21" fill="#293248" text-anchor="middle">8쪽</text>
+<text x="36" y="20" font-size="20" fill="#293248" text-anchor="middle">취소</text>
+<path d="M15 38H56M15 47H48" fill="none" stroke="#dba885" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M225 183H420" fill="none" stroke="#ce884c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(318 172) scale(0.84) rotate(0)">
+<ellipse cx="0" cy="67" rx="67" ry="11" fill="#95572c24"/>
+<ellipse cx="0" cy="26" rx="45" ry="45" fill="#293248"/>
+<ellipse cx="0" cy="26" rx="42" ry="42" fill="#658eda"/>
+<path d="M-25 9L25 52" fill="none" stroke="#ffe188" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="31" width="43" height="30" rx="6" fill="#da7f51"/>
+<rect x="0" y="30" width="46" height="16" rx="4" fill="#ffcb64"/>
+<circle cx="23" cy="45" r="4" fill="#293248"/>
+<ellipse cx="-25" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<ellipse cx="24" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<path d="M-32 -50Q-63 -124 -29 -117Q-14 -116 -11 -57M9 -56Q17 -129 41 -115Q54 -102 30 -45" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-29 -96L-23 -65M32 -97L23 -64" fill="none" stroke="#ffab98" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-52 -27C-51 -80 54 -79 54 -27C55 4 30 13 0 13S-52 4 -52 -27Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-17" cy="-28" r="5" fill="#293248"/>
+<circle cx="21" cy="-28" r="5" fill="#293248"/>
+<ellipse cx="-33" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="38" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="2" cy="-20" rx="4" ry="3" fill="#293248"/>
+<path d="M-6 -11Q0 -4 9 -11" fill="none" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-35 14Q-63 43 -38 47M31 15Q54 29 49 10Q56 -6 66 6Q80 47 37 49" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(376 143) scale(0.59) rotate(8)">
+<rect x="-57" y="-71" width="119" height="150" rx="10" fill="#744a5426"/>
+<path d="M-49 -72H49Q58 -72 58 -63V62Q58 72 48 72H-47Q-58 72 -58 62V-62Q-58 -72 -49 -72Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-48" y="-62" width="96" height="34" rx="8" fill="#ffcb64"/>
+<text x="0" y="-37" font-size="23" fill="#293248" text-anchor="middle">7쪽</text>
+<g transform="translate(0 11) scale(0.89) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<text x="0" y="61" font-size="19" fill="#293248" text-anchor="middle">주문</text>
+</g>
+<path d="M225 126H249M210 141H240M219 157H251" fill="none" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(206 72) scale(0.73) rotate(0)">
+<path d="M-11 0Q0 0 0 -16Q0 0 11 0Q0 0 0 15Q0 0 -11 0Z" fill="#ffcb64" stroke="#b6612f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
+      </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>잠깐, 취소할게요!</h2>
+        <p class="say">여우가 가게에 전화를 걸었어요. “오늘은 못 가요.” 가게 책 8쪽에 큼직하게 가위표를 쳤어요. 토끼는 아직 오는 길이에요.</p>
+        <p class="grown"><b>어른 말로</b>주문을 취소하면 가게 책의 최신 쪽수가 7에서 8로 바뀌어요. 먼저 그린 쪽지는 아직 7쪽 그대로예요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="왼쪽 쪽지에는 7쪽 주문, 오른쪽 책에는 8쪽 취소라고 적혀 있어요. 토끼가 깜짝 놀랐어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#e8defa"/>
+<rect x="0" y="181" width="420" height="64" rx="0" fill="#e9b982"/>
+<path d="M0 187H420" fill="none" stroke="#fae2af" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="42" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="84" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="126" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="168" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="210" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="252" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="294" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="336" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="378" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<g transform="translate(69 137) scale(1.15) rotate(-3)">
+<rect x="-57" y="-71" width="119" height="150" rx="10" fill="#744a5426"/>
+<path d="M-49 -72H49Q58 -72 58 -63V62Q58 72 48 72H-47Q-58 72 -58 62V-62Q-58 -72 -49 -72Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-48" y="-62" width="96" height="34" rx="8" fill="#ffcb64"/>
+<text x="0" y="-37" font-size="23" fill="#293248" text-anchor="middle">7쪽</text>
+<g transform="translate(0 11) scale(0.89) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<text x="0" y="61" font-size="19" fill="#293248" text-anchor="middle">주문</text>
+</g>
+<g transform="translate(190 170) scale(0.88) rotate(0)">
+<ellipse cx="0" cy="67" rx="67" ry="11" fill="#95572c24"/>
+<ellipse cx="0" cy="26" rx="45" ry="45" fill="#293248"/>
+<ellipse cx="0" cy="26" rx="42" ry="42" fill="#658eda"/>
+<path d="M-25 9L25 52" fill="none" stroke="#ffe188" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="31" width="43" height="30" rx="6" fill="#da7f51"/>
+<rect x="0" y="30" width="46" height="16" rx="4" fill="#ffcb64"/>
+<circle cx="23" cy="45" r="4" fill="#293248"/>
+<ellipse cx="-25" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<ellipse cx="24" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<path d="M-32 -50Q-63 -124 -29 -117Q-14 -116 -11 -57M9 -56Q17 -129 41 -115Q54 -102 30 -45" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-29 -96L-23 -65M32 -97L23 -64" fill="none" stroke="#ffab98" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-52 -27C-51 -80 54 -79 54 -27C55 4 30 13 0 13S-52 4 -52 -27Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-17" cy="-28" r="5" fill="#293248"/>
+<circle cx="21" cy="-28" r="5" fill="#293248"/>
+<ellipse cx="-33" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="38" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="2" cy="-20" rx="4" ry="3" fill="#293248"/>
+<ellipse cx="2" cy="-9" rx="5" ry="6" fill="#293248"/>
+<path d="M-35 14Q-63 43 -38 47M31 15Q54 29 49 10Q56 -6 66 6Q80 47 37 49" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(329 134) scale(1.02) rotate(0)">
+<rect x="-79" y="-64" width="158" height="134" rx="11" fill="#79536b"/>
+<rect x="-72" y="-59" width="71" height="121" rx="6" fill="#fff9e9"/>
+<rect x="1" y="-59" width="71" height="121" rx="6" fill="#fff9e9"/>
+<path d="M0 -55V64" fill="none" stroke="#9b8294" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-36 0) scale(0.68) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<path d="M-59 -20L-13 20M-13 -20L-59 20" fill="none" stroke="#a4314e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="-51" width="57" height="38" rx="7" fill="#74dac5"/>
+<text x="36" y="-24" font-size="21" fill="#293248" text-anchor="middle">8쪽</text>
+<text x="36" y="20" font-size="20" fill="#293248" text-anchor="middle">취소</text>
+<path d="M15 38H56M15 47H48" fill="none" stroke="#dba885" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="240" y="70" font-size="37" fill="#293248" text-anchor="middle">?</text>
+</svg>
+      </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>옛날 쪽지가 왔네?</h2>
+        <p class="say">토끼가 뒤늦게 도착했어요. “이상하다. 내 쪽지엔 케이크가 있는데?” 책과 쪽지의 숫자를 나란히 놓고 읽어 봐요.</p>
+        <p class="grown"><b>어른 말로</b>캐시를 비운 뒤에도 예전 주문을 읽은 사람이 뒤늦게 그 결과를 채울 수 있어요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="토끼 옆 알림판에 가위표를 그린 8쪽 쪽지 한 장만 걸렸어요.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#b6e8da"/>
+<rect x="0" y="181" width="420" height="64" rx="0" fill="#e9b982"/>
+<path d="M0 187H420" fill="none" stroke="#fae2af" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="42" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="84" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="126" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="168" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="210" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="252" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="294" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<rect x="336" y="-15" width="42" height="49" rx="15" fill="#fff3d4"/>
+<rect x="378" y="-15" width="42" height="49" rx="15" fill="#ff9d95"/>
+<g transform="translate(102 166) scale(1.04) rotate(0)">
+<ellipse cx="0" cy="67" rx="67" ry="11" fill="#95572c24"/>
+<ellipse cx="0" cy="26" rx="45" ry="45" fill="#293248"/>
+<ellipse cx="0" cy="26" rx="42" ry="42" fill="#658eda"/>
+<path d="M-25 9L25 52" fill="none" stroke="#ffe188" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2" y="31" width="43" height="30" rx="6" fill="#da7f51"/>
+<rect x="0" y="30" width="46" height="16" rx="4" fill="#ffcb64"/>
+<circle cx="23" cy="45" r="4" fill="#293248"/>
+<ellipse cx="-25" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<ellipse cx="24" cy="62" rx="19" ry="9" fill="#fff9e9"/>
+<path d="M-32 -50Q-63 -124 -29 -117Q-14 -116 -11 -57M9 -56Q17 -129 41 -115Q54 -102 30 -45" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-29 -96L-23 -65M32 -97L23 -64" fill="none" stroke="#ffab98" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-52 -27C-51 -80 54 -79 54 -27C55 4 30 13 0 13S-52 4 -52 -27Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-17" cy="-28" r="5" fill="#293248"/>
+<circle cx="21" cy="-28" r="5" fill="#293248"/>
+<ellipse cx="-33" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="38" cy="-16" rx="9" ry="5" fill="#ffb8ab"/>
+<ellipse cx="2" cy="-20" rx="4" ry="3" fill="#293248"/>
+<path d="M-6 -11Q0 -4 9 -11" fill="none" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-35 14Q-63 43 -38 47M31 15Q54 29 49 10Q56 -6 66 6Q80 47 37 49" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="193" y="47" width="197" height="175" rx="13" fill="#996240"/>
+<rect x="200" y="54" width="183" height="161" rx="10" fill="#406568"/>
+<g transform="translate(290 136) scale(0.94) rotate(0)">
+<rect x="-57" y="-71" width="119" height="150" rx="10" fill="#744a5426"/>
+<path d="M-49 -72H49Q58 -72 58 -63V62Q58 72 48 72H-47Q-58 72 -58 62V-62Q-58 -72 -49 -72Z" fill="#fff9e9" stroke="#293248" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-48" y="-62" width="96" height="34" rx="8" fill="#74dac5"/>
+<text x="0" y="-37" font-size="23" fill="#293248" text-anchor="middle">8쪽</text>
+<g transform="translate(0 11) scale(0.89) rotate(0)">
+<ellipse cx="0" cy="22" rx="43" ry="8" fill="#c7d5ec"/>
+<rect x="-34" y="-10" width="68" height="31" rx="5" fill="#dfa35d"/>
+<rect x="-34" y="2" width="68" height="8" rx="2" fill="#f47a73"/>
+<path d="M-35 -10Q-34 -16 -28 -16H27Q35 -16 35 -10V-4Q29 3 22 -3Q14 -9 8 -3Q2 3 -6 -3Q-12 -9 -20 -3Q-27 3 -35 -3Z" fill="#fff9e9" stroke="#e6c397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(-5 -23) scale(0.9) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+<g transform="translate(12 -19) scale(0.6) rotate(0)">
+<path d="M-13 -3C-15 -19 13 -19 13 -3Q12 8 0 16Q-12 8 -13 -3Z" fill="#f56b62" stroke="#b43e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-12 -14L-3 -12L-2 -19L4 -12L12 -15L4 -6L-1 -10L-6 -6Z" fill="#479457" stroke="#388653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-6" cy="-2" r="1.5" fill="#fff9e9"/>
+<circle cx="4" cy="-4" r="1.5" fill="#fff9e9"/>
+<circle cx="0" cy="6" r="1.5" fill="#fff9e9"/>
+</g>
+</g>
+<path d="M-30 -15L30 35M30 -15L-30 35" fill="none" stroke="#a4314e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="0" y="61" font-size="19" fill="#293248" text-anchor="middle">취소</text>
+</g>
+<circle cx="290" cy="72" r="7" fill="#f56b62"/>
+<g transform="translate(201 94) scale(0.9) rotate(0)">
+<path d="M-11 0Q0 0 0 -16Q0 0 11 0Q0 0 0 15Q0 0 -11 0Z" fill="#ffcb64" stroke="#b6612f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(365 153) scale(0.9) rotate(0)">
+<path d="M-11 0Q0 0 0 -16Q0 0 11 0Q0 0 0 15Q0 0 -11 0Z" fill="#ffcb64" stroke="#b6612f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(160 63) scale(0.72) rotate(0)">
+<path d="M-11 0Q0 0 0 -16Q0 0 11 0Q0 0 0 15Q0 0 -11 0Z" fill="#ffcb64" stroke="#b6612f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
+      </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>8쪽 쪽지만 걸어요</h2>
+        <p class="say">토끼는 7쪽 쪽지를 가방에 넣고 8쪽을 새로 그려 걸었어요. “딸기 케이크 주문은 몇 개지?” “하나도 없어!”</p>
+        <p class="grown"><b>어른 말로</b>지금 책의 쪽수로만 쪽지를 찾으면 늦게 온 7쪽 주문은 보이지 않아요. 손님에게는 취소 한 건만 보여요.</p>
+      </div>
+    </li>
+  </ol>
+  <section class="ask">
+    <h2>토끼랑 골라 봐요</h2>
+    <p>책이 8쪽까지 왔어요. 다른 토끼가 7쪽 쪽지를 또 가져오면 알림판에 걸어도 될까요?</p>
+    <details>
+      <summary>토끼의 대답 듣기</summary>
+      <p>“7쪽은 이미 지나갔어. 책이랑 똑같은 8쪽을 걸어 두자. 그래야 취소한 케이크를 또 만들지 않지!”</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>파일 속 중복과 원장 재등록을 구분하는 법 · bulk-import-implementation 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>bulk-import-implementation</code></div>
+      <h1>파일 속 중복과 원장 재등록을 구분하는 법</h1>
+      <p>같은 키가 두 번 등장해도 판단은 시점에 따라 달라진다. 이번 파일 안에서 두 행이 한 주문을 가리키면 둘 다 거절한다. 이전에 적용했던 파일을 다시 받았다면 원장에 이미 있는 금액과 대조한다. 두 규칙을 한 번의 중복 검사로 처리하면 무엇을 놓칠까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 266" role="img" aria-label="정산표 백 행을 점 하나씩으로 표시했다. 97행을 승인하고 중복 2행과 금액 오류 1행을 거절한다.">
+<rect x="0" y="0" width="420" height="266" rx="0" fill="#11283d"/>
+<text x="27" y="40" fill="#fffdf1" text-anchor="start" font-size="22">정산표 100행</text>
+<circle cx="32" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="70" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="89" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="108" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="127" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="146" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="165" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="184" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="203" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="184" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="203" cy="222" r="6.9" fill="#a0e2c3"/>
+<circle cx="32" cy="241" r="6.9" fill="#a0e2c3"/>
+<circle cx="51" cy="241" r="6.9" fill="#a0e2c3"/>
+<circle cx="70" cy="241" r="6.9" fill="#a0e2c3"/>
+<circle cx="89" cy="241" r="6.9" fill="#a0e2c3"/>
+<circle cx="108" cy="241" r="6.9" fill="#a0e2c3"/>
+<circle cx="127" cy="241" r="6.9" fill="#a0e2c3"/>
+<circle cx="146" cy="241" r="6.9" fill="#a0e2c3"/>
+<circle cx="165" cy="241" r="6.9" fill="#ff9992"/>
+<circle cx="184" cy="241" r="6.9" fill="#ff9992"/>
+<circle cx="203" cy="241" r="6.9" fill="#fed268"/>
+<path d="M239 66v39" stroke="#a0e2c3" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="260" y="79" fill="#fffdf1" text-anchor="start" font-size="18">승인</text>
+<text x="260" y="105" fill="#a0e2c3" text-anchor="start" font-size="22">97행</text>
+<path d="M239 131v39" stroke="#ff9992" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="260" y="144" fill="#fffdf1" text-anchor="start" font-size="18">중복</text>
+<text x="260" y="170" fill="#ff9992" text-anchor="start" font-size="22">2행</text>
+<path d="M239 196v39" stroke="#fed268" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="260" y="209" fill="#fffdf1" text-anchor="start" font-size="18">금액 오류</text>
+<text x="260" y="235" fill="#fed268" text-anchor="start" font-size="22">1행</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>파일에서는 빈도를 세고 원장에서는 값을 비교한다</h2>
+      <p>한 매장의 하루치 원화 정산표에 주문당 한 행만 허용한다. 업무 키는 매장·정산일·주문 번호다. 통화 열처럼 필수인 열이 없으면 파일 전체를 거절한다. 형식이 맞으면 파일을 끝까지 읽어 각 키의 빈도를 구한다. 98번째 행과 100번째 행이 같은 키라면 둘 다 거절한다. 99번째 행은 금액이 0원이라 거절한다.</p>
+      <p>승인한 97행을 적용하기 직전에 권한과 파일 버전, 검증 규칙이 그대로인지 확인한다. 저장 시에는 복합 기본 키로 중복 삽입을 막는다. 이미 존재하는 키라면 금액이 같을 때만 동일한 건으로 처리한다. 금액이 다르면 충돌을 보고하고 원장을 보존한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 415" role="img" aria-label="한 파일의 전체 키 빈도를 확인해 3행은 거절한다. 승인한 97행을 원장에 넣을 때 이미 존재하는 키는 내용이 같은지 대조한다.">
+<g class="unit">
+<rect x="15" y="12" width="370" height="56" rx="14" fill="var(--box)"/>
+<text x="200.0" y="46.0" fill="var(--title)" text-anchor="middle" font-size="19">범위 고정 · 한 매장의 하루치 파일</text>
+</g>
+<g class="port">
+<rect x="15" y="105" width="370" height="56" rx="14" fill="var(--box)"/>
+<text x="200.0" y="139.0" fill="var(--title)" text-anchor="middle" font-size="19">전체 키 집계 · 금액 검사</text>
+</g>
+<g class="unit">
+<rect x="12" y="212" width="148" height="69" rx="14" fill="var(--box)"/>
+<text x="86.0" y="252.5" fill="var(--title)" text-anchor="middle" font-size="19">거절 3행</text>
+</g>
+<g class="port">
+<rect x="190" y="212" width="198" height="69" rx="14" fill="var(--box)"/>
+<text x="289.0" y="252.5" fill="var(--title)" text-anchor="middle" font-size="19">승인 97행</text>
+</g>
+<g class="end">
+<rect x="190" y="328" width="198" height="72" rx="14" fill="var(--box)"/>
+<text x="289.0" y="370.0" fill="var(--title)" text-anchor="middle" font-size="19">원장에 적용</text>
+</g>
+<g class="unit">
+<rect x="12" y="328" width="148" height="72" rx="14" fill="var(--box)"/>
+<text x="86.0" y="370.0" fill="var(--title)" text-anchor="middle" font-size="19">동일 · 충돌</text>
+</g>
+<path d="M200 68v35l-7-8m7 8 7-8M200 161v25H86v24l-7-8m7 8 7-8M200 186h89v24l-7-8m7 8 7-8M289 281v45l-7-8m7 8 7-8M190 364h-28l7-7m-7 7 7 7" stroke="var(--wire)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="171" y="311" fill="var(--soft)" text-anchor="middle" font-size="18">명시적 적용</text>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>같은 주문, 같은 금액일 때만 건너뛴다</h2>
+    <p class="hint">Python 3.10 이상에서 아래 코드를 example.py로 저장하고 <code>python3 example.py</code>를 실행한다. 헤더와 통화를 확인한 합성 입력을 가정한다. SQLite는 메모리 안에서만 동작한다. 출력의 세 수는 각각 신규 저장, 기존과 동일, 내용 충돌 건수다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">import sqlite3
+from collections import Counter
+
+db = sqlite3.connect(":memory:")
+db.execute("""
+    CREATE TABLE ledger (
+        shop TEXT NOT NULL, day TEXT NOT NULL,
+        ref TEXT NOT NULL, amount INTEGER NOT NULL,
+        PRIMARY KEY(shop, day, ref)
+    )
+""")
+
+def preview(rows):
+    counts = Counter(key for key, amount in rows)
+    passed, rejected = [], {}
+    for n, (key, amount) in enumerate(rows, 1):
+        if counts[key] &gt; 1:
+            rejected[n] = "duplicate"
+        elif type(amount) is not int or amount &lt;= 0:
+            rejected[n] = "amount"
+        else:
+            passed.append((key, amount))
+    return passed, rejected
+
+def apply(approved):
+    added = same = conflict = 0
+    with db:
+        for key, amount in approved:
+            cursor = db.execute("""
+                INSERT INTO ledger VALUES (?, ?, ?, ?)
+                ON CONFLICT(shop, day, ref) DO NOTHING
+            """, (*key, amount))
+            if cursor.rowcount == 1:
+                added += 1
+                continue
+            old, = db.execute("""
+                SELECT amount FROM ledger
+                WHERE shop=? AND day=? AND ref=?
+            """, key).fetchone()
+            if old == amount:
+                same += 1
+            else:
+                conflict += 1
+    return added, same, conflict
+
+def row(ref, amount):
+    return ("A", "2026-05-01", ref), amount
+
+rows = [row(str(n), 500) for n in range(1, 97)]
+rows += [row("001", 700), row("X", 800),
+         row("Y", 0), row("X", 900)]
+passed, rejected = preview(rows)
+assert rejected == {
+    98: "duplicate", 99: "amount", 100: "duplicate"
+}
+assert len(passed) == 97 and db.total_changes == 0
+first = apply(passed)
+repeat = apply(passed)
+changed = apply([row("001", 900)])
+assert first == (97, 0, 0)
+assert repeat == (0, 97, 0)
+assert changed == (0, 0, 1)
+saved = dict(db.execute("SELECT ref, amount FROM ledger"))
+assert len(saved) == 97 and {"X", "Y"}.isdisjoint(saved)
+assert saved["001"] == 700 and saved["1"] == 500
+db.close()
+print("first", first)
+print("repeat", repeat)
+print("changed", changed)</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">first (97, 0, 0)
+repeat (0, 97, 0)
+changed (0, 0, 1)</code>
+    <p>처음 승인된 행을 다시 적용해도 총 97건을 유지한다. 001번의 금액을 900원으로 바꾸면 충돌 한 건을 기록하고 원장의 700원은 그대로 둔다. 번호가 1인 별도 주문의 금액은 500원이다.</p>
+    <p>예제는 한 연결에서 순차 실행한다. 여러 워커의 동시 적용, 파일 변경, 권한 회수와 재시작은 별도로 검증해야 한다. 부분 적용이 허용되면 묶음별 저장과 처리 기록을 같은 트랜잭션에서 확정하고 재개 시 원장과 대조한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$bulk-import-implementation 부분 적용이 가능한 정산 파일에서 업무 키와 처리 결과를 기록해 줘. 별도 합성 파일에 정상 100행을 넣고 40행 확정 직후 중단해 줘. $background-job-implementation 같은 작업을 다시 전달해서 재개 시 신규 60건, 재실행 시 신규 0건인지 로컬 원장에서 확인해 줘.</p>
+    <details>
+      <summary>전체 파일의 첫 40행부터 먼저 저장해도 될까?</summary>
+      <p>첫 행과 마지막 행의 키가 같을 수 있다. 중복 그룹을 모두 거절하는 규칙이라면 파일 전체를 먼저 검사한다. 대용량 파일에서는 임시 테이블에 키와 행 위치를 모아 집계한다. 확인이 끝난 승인분에 한해 묶음별 저장을 시작한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="bulk-import-implementation-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

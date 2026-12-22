@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A점의 새 배송비, B점의 원래 배송비 · feature-flag-implementation</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>feature-flag-implementation</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>A점의 새 배송비, B점의 원래 배송비</h1>
+      <p>두 빵집이 같은 주문 앱을 써요. 이번 주에는 A점만 배송비를 1,000원 내리기로 했어요. 수아는 앱에서 A점을 골랐다가 B점으로 바꿨어요. 같은 장바구니라면 배송비도 그대로일까요?</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 256" role="img" aria-label="앱에 보이는 두 빵집의 배송비가 달라요. A점은 2,000원이고 B점은 3,000원입니다." text-anchor="middle">
+<rect width="420" height="256" fill="#d8ecfd"/>
+<path d="M0 185H420V256H0Z" fill="#8dcdb7"/>
+<path d="M0 204H420V256H0Z" fill="#53687b"/>
+<path d="M0 233H420" stroke="#fbeab2" stroke-width="5" stroke-dasharray="22 25"/>
+<g transform="translate(109 24)" stroke="#19354a" stroke-width="3">
+<rect x="-76" y="34" width="152" height="138" fill="#fffbed"/>
+<rect x="-40" y="0" width="80" height="43" rx="10" fill="#146158"/>
+<text x="0" y="27" font-size="21" fill="white" stroke="none">A점</text>
+<path d="M-75 38H75L87 71v3q-14 23-29 1-14 22-29 0-14 22-29 0-14 22-29 0-14 22-29 0-14 22-29-1v-3Z" fill="#6ddbc1"/>
+<path d="M-50 40h25l-4 33q-14 22-29 0ZM0 40h25l4 33q-14 22-29 0ZM50 40h24l11 33q-12 22-27 0Z" stroke="none" fill="#fff7dc"/>
+<rect x="-66" y="100" width="132" height="51" rx="6" fill="#f4f2e9"/>
+<circle cx="-52" cy="125" r="4" fill="#6ddbc1" stroke="none"/>
+<text x="6" y="134" fill="#146158" font-size="25" stroke="none">2,000원</text>
+<path d="M-84 171h168" stroke-width="6"/>
+</g>
+<g transform="translate(311 24)" stroke="#19354a" stroke-width="3">
+<rect x="-76" y="34" width="152" height="138" fill="#fffbed"/>
+<rect x="-40" y="0" width="80" height="43" rx="10" fill="#913f22"/>
+<text x="0" y="27" font-size="21" fill="white" stroke="none">B점</text>
+<path d="M-75 38H75L87 71v3q-14 23-29 1-14 22-29 0-14 22-29 0-14 22-29 0-14 22-29 0-14 22-29-1v-3Z" fill="#ffbb72"/>
+<path d="M-50 40h25l-4 33q-14 22-29 0ZM0 40h25l4 33q-14 22-29 0ZM50 40h24l11 33q-12 22-27 0Z" stroke="none" fill="#fff7dc"/>
+<rect x="-66" y="100" width="132" height="51" rx="6" fill="#f4f2e9"/>
+<circle cx="-52" cy="125" r="4" fill="#ffbb72" stroke="none"/>
+<text x="6" y="134" fill="#913f22" font-size="25" stroke="none">3,000원</text>
+<path d="M-84 171h168" stroke-width="6"/>
+</g>
+<g transform="translate(151 165)" stroke="#19354a" stroke-width="3">
+<rect x="0" y="0" width="80" height="50" fill="#f3c989" rx="5"/>
+<path d="M32 2h16v19l-8-6-8 6Z" fill="#fffbed" stroke="none"/>
+<path d="M80 12h20l19 21v18H80Z" fill="#f98975"/>
+<path d="M87 19h10l12 14H87Z" stroke="none" fill="#fffbed"/>
+<circle cx="23" cy="52" r="10" fill="#fffbed" stroke-width="7"/>
+<circle cx="95" cy="52" r="10" fill="#fffbed" stroke-width="7"/>
+</g>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>어느 매장에서 주문하나요?</h2>
+      <p>새 기능을 어디서 켤지 정하는 설정을 <strong>기능 플래그</strong>라고 해요. 여기선 매장이 기준이에요. 서버는 먼저 수아가 그 매장의 견적을 볼 수 있는지 확인해요. 그다음 A점이면 새 요금, B점이면 원래 요금을 선택해요.</p>
+      <p>A점의 답이 늦게 오면 어떻게 할까요? 화면에서 B점을 보는 중이라면 A점 가격은 표시하지 않아요. 매장을 바꿀 때마다 새 견적을 요청해요.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 248" role="img" aria-label="A점에서 B점으로 옮겼다가 A점으로 돌아오면 2,000원, 3,000원, 2,000원 순서로 견적이 나옵니다." text-anchor="middle">
+<rect width="420" height="248" fill="#e7f4f0"/>
+<g fill="#163548" font-size="20">
+<text x="210" y="36">수아의 매장 선택 순서</text>
+<path d="M70 97H350" fill="none" stroke="#56727f" stroke-width="3"/>
+<path d="M146 88l12 9-12 9m140-18 12 9-12 9" fill="none" stroke="#19354a" stroke-width="4"/>
+</g>
+<g fill="#163548" stroke="#19354a" stroke-width="3">
+<circle cx="70" cy="97" r="34" fill="#6ddbc1"/>
+<circle cx="210" cy="97" r="34" fill="#ffbb72"/>
+<circle cx="350" cy="97" r="34" fill="#6ddbc1"/>
+</g>
+<g fill="#19354a" font-size="22">
+<text x="70" y="105">A점</text><text x="210" y="105">B점</text><text x="350" y="105">A점</text>
+<text x="70" y="166">2,000원</text><text x="210" y="166">3,000원</text><text x="350" y="166">2,000원</text>
+</g>
+<path d="M27 207h86M167 207h86M307 207h86" fill="none" stroke="#fff" stroke-width="42"/>
+<g font-size="19" fill="#146158"><text x="70" y="214">새 요금</text><text x="210" y="214" fill="#913f22">원래 요금</text><text x="350" y="214">새 요금</text></g>
+</svg>
+      <p class="takeaway">같은 사람이 주문해도 매장이 바뀌면 배송비가 달라져요. A점으로 돌아와도 새 요금이 맞는지 확인해 보세요.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="B점의 배송비를 결정하는 순서">
+    <li><span>조회 권한</span><b>허용</b></li>
+    <li><span>현재 매장</span><b>B점</b></li>
+    <li><span>배송비</span><b>3,000원</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>스위치를 끈 뒤에 확인할 것</h2>
+      <p>수아는 배송비 2,000원으로 주문을 확정했어요. 바로 뒤에 가게에서 할인 행사를 멈췄어요. 다음 견적부터는 원래 요금이 나와야 해요. 이미 결제한 주문의 영수증은 그대로 두고요.</p>
+      <p>이 가게는 설정을 읽지 못할 때도 원래 요금을 써요. 반면 조회 권한을 확인할 수 없으면 가격 계산을 시작하지 않아요.</p>
+    </div>
+    <figure class="screen"><b>가상 기록 · A점</b><code>10:00　새 요금 적용   2,000원
+10:01　주문 확정      2,000원
+10:02　행사 중단
+10:03　새 견적        3,000원
+<span>10:04　앞선 영수증    2,000원</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$feature-flag-implementation 로컬에서 A점만 배송비를 2,000원으로 바꾸고 B점은 3,000원을 유지해 줘. A점에서 새 요금으로 주문을 확정한 뒤 기능을 끄고 새 견적과 앞선 영수증을 비교해 줘. 조회 권한이 없는 경우도 확인해 줘.</p>
+  </section>
+  <details>
+    <summary>새 기능을 켠 A점이라면 누구에게나 견적을 보여 줄까요?</summary>
+    <p>조회 권한이 있어야 해요. A점에서 할인한다고 해서 주문을 볼 수 있는 사람까지 늘어나지는 않아요.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="feature-flag-implementation-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

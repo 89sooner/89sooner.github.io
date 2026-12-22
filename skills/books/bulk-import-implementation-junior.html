@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>다섯 줄을 읽고 두 건만 등록한 까닭 · bulk-import-implementation</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>bulk-import-implementation</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>다섯 줄을 읽고 두 건만 등록한 까닭</h1>
+      <p>정산표를 열었더니 2번 주문이 두 번 나옵니다. 한 줄에는 900원, 다른 줄에는 800원이라고 적혀 있어요. 먼저 나온 줄부터 원장에 적으면 나중에 발견한 800원은 어떻게 해야 할까요?</p>
+    </div>
+    <figure class="pic">
+<svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270" role="img" aria-label="정산표 미리보기 화면에서 2번 주문의 서로 다른 금액 두 건과 3번 주문의 0원이 표시됩니다. 아직 저장한 주문은 없습니다.">
+<rect x="0" y="0" width="420" height="270" rx="0" fill="#d5edf5"/>
+<rect x="0" y="212" width="420" height="58" rx="0" fill="#b4cdd2"/>
+<rect x="25" y="19" width="368" height="194" rx="17" fill="#11283d"/>
+<rect x="32" y="26" width="354" height="180" rx="12" fill="#fffdf1"/>
+<path d="M171 213v17h-32v10h141v-10h-32v-17" stroke="#11283d" stroke-width="3" fill="#75a1b2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="26" width="354" height="37" rx="12" fill="#e6e7fa"/>
+<rect x="32" y="49" width="354" height="15" rx="0" fill="#e6e7fa"/>
+<circle cx="49" cy="45" r="5" fill="#e55055"/>
+<circle cx="66" cy="45" r="5" fill="#F2B32B"/>
+<circle cx="83" cy="45" r="5" fill="#0d766c"/>
+<text x="225" y="52" fill="#26354c" text-anchor="middle" font-size="20">정산표 미리보기</text>
+<text x="97" y="91" fill="#26354c" text-anchor="middle" font-size="18">주문</text>
+<text x="201" y="91" fill="#26354c" text-anchor="middle" font-size="18">금액</text>
+<text x="319" y="91" fill="#26354c" text-anchor="middle" font-size="18">상태</text>
+<path d="M48 99h324M145 75v120M254 75v120" stroke="#9ca0a7" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="48" y="104" width="90" height="28" rx="7" fill="#ff9992"/>
+<text x="96" y="124" fill="#26354c" text-anchor="middle" font-size="18">2</text>
+<text x="198" y="124" fill="#26354c" text-anchor="middle" font-size="18">900원</text>
+<text x="318" y="124" fill="#26354c" text-anchor="middle" font-size="18">중복</text>
+<rect x="48" y="135" width="90" height="28" rx="7" fill="#fed268"/>
+<text x="96" y="155" fill="#26354c" text-anchor="middle" font-size="18">3</text>
+<text x="198" y="155" fill="#26354c" text-anchor="middle" font-size="18">0원</text>
+<text x="318" y="155" fill="#26354c" text-anchor="middle" font-size="18">금액 오류</text>
+<rect x="48" y="166" width="90" height="28" rx="7" fill="#ff9992"/>
+<text x="96" y="186" fill="#26354c" text-anchor="middle" font-size="18">2</text>
+<text x="198" y="186" fill="#26354c" text-anchor="middle" font-size="18">800원</text>
+<text x="318" y="186" fill="#26354c" text-anchor="middle" font-size="18">중복</text>
+<path d="M43 118h-8v62h8" stroke="#26354c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="298" y="221" width="103" height="36" rx="16" fill="#a0e2c3"/>
+<text x="350" y="245" fill="#26354c" text-anchor="middle" font-size="17">저장 0건</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>같은 번호를 끝까지 찾아요</h2>
+      <p>한 매장의 하루치 정산표예요. 여기서는 한 주문에 한 줄, 금액은 1원 이상이어야 합니다. 같은 번호가 두 번 나오면 두 줄을 모두 빼고 담당자에게 확인을 부탁해요. 3번 주문도 금액이 0원이라 따로 둡니다. 나머지 두 줄은 저장해도 된다고 표시해요.</p>
+    </div>
+    <figure class="pic">
+<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="주문 번호 001과 1은 따로 승인합니다. 2번이 두 번 나온 두 행과 0원이 적힌 3번 행은 거절합니다.">
+<text x="210" y="32" fill="var(--i)" text-anchor="middle" font-size="22">미리보기 5행</text>
+<rect x="17" y="54" width="69" height="54" rx="10" fill="#a0e2c3"/>
+<text x="51" y="89" fill="#26354c" text-anchor="middle" font-size="23">001</text>
+<rect x="96" y="54" width="69" height="54" rx="10" fill="#a0e2c3"/>
+<text x="130" y="89" fill="#26354c" text-anchor="middle" font-size="23">1</text>
+<rect x="175" y="54" width="69" height="54" rx="10" fill="#ff9992"/>
+<text x="209" y="89" fill="#26354c" text-anchor="middle" font-size="23">2</text>
+<rect x="254" y="54" width="69" height="54" rx="10" fill="#fed268"/>
+<text x="288" y="89" fill="#26354c" text-anchor="middle" font-size="23">3</text>
+<rect x="333" y="54" width="69" height="54" rx="10" fill="#ff9992"/>
+<text x="367" y="89" fill="#26354c" text-anchor="middle" font-size="23">2</text>
+<path d="M51 108v22h79v-22M90 130v29l-7-8m7 8 7-8M209 108v22h158v-22M288 108v51l-7-8m7 8 7-8" stroke="var(--i)" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="163" width="150" height="72" rx="13" fill="#a0e2c3"/>
+<rect x="180" y="163" width="224" height="72" rx="13" fill="#ffe5cf"/>
+<text x="91" y="191" fill="#26354c" text-anchor="middle" font-size="21">승인 2행</text>
+<text x="91" y="218" fill="#26354c" text-anchor="middle" font-size="18">001과 1</text>
+<text x="292" y="191" fill="#26354c" text-anchor="middle" font-size="21">거절 3행</text>
+<text x="292" y="218" fill="#26354c" text-anchor="middle" font-size="17">중복 2행 · 금액 오류 1행</text>
+</svg>
+      <p class="takeaway">주문 번호는 글자로 읽어요. 001을 숫자로 바꾸면 앞의 0 두 개가 사라져서 다른 주문인 1과 섞입니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="파일을 등록하는 순서">
+    <li><span>검사</span><b>전체 5행 읽기</b></li>
+    <li><span>미리보기</span><b>거절 이유 확인</b></li>
+    <li><span>적용</span><b>승인한 2행만 저장</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>등록 버튼을 두 번 눌렀어요</h2>
+      <p>미리보기만 열었을 때는 원장이 비어 있습니다. 담당자가 적용을 누르면 처음 두 건이 들어가요. 잠시 뒤 같은 파일을 다시 올려도 이미 저장한 주문과 금액이 같으면 건너뜁니다. 금액이 바뀌었다면 충돌로 표시하고 원래 금액을 지켜요.</p>
+    </div>
+    <figure class="screen"><b>연습용 정산표 · 헤더 제외</b><code>1행  001  500원   승인
+2행    1  700원   승인
+3행    2  900원   중복
+4행    3    0원   금액 오류
+5행    2  800원   중복
+
+미리보기   신규 0건
+첫 적용    신규 2건
+재등록     신규 0건
+<span>최종 원장  2건  1,200원</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$bulk-import-implementation 정산 CSV를 미리 검사하고 승인한 행만 등록해 줘. 주문 번호 001과 1은 구분하고, 중복된 두 행과 금액이 0원인 한 행은 번호와 사유를 표시해 줘. 로컬에서 합성 파일 5행으로 미리보기, 첫 적용, 재등록 순서대로 신규 저장이 0건, 2건, 0건인지 검증해 줘.</p>
+  </section>
+  <details>
+    <summary>통화 열이 통째로 빠진 표라면 두 건은 저장해도 될까요?</summary>
+    <p>이 정산표에서는 통화 열이 필수예요. 금액이 어느 통화인지 알 수 없으니 파일 전체를 거절하고 한 건도 저장하지 않아요. 통화 열을 채운 파일로 다시 미리보기를 열어 주세요.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="bulk-import-implementation-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

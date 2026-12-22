@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>요금 전환 뒤에도 견적을 지키는 법 · feature-flag-implementation 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details,.result{break-inside:avoid}
+ .source,.run .kicker{break-after:avoid}
+ .source{min-height:auto}
+ pre{line-height:1.48}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>feature-flag-implementation</code></div>
+      <h1>요금 전환 뒤에도 견적을 지키는 법</h1>
+      <p>A점에서 새 배송비를 끄고 다시 견적을 요청했다. 설정에는 중단으로 표시되는데 가격은 여전히 2,000원이다. 서버가 매장과 장바구니만으로 이전 견적을 찾아주고 있었다. 어떤 조건을 확인해야 이전 견적을 다시 쓸 수 있을까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+<svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 292" role="img" aria-label="기능을 끄고 켜고 다시 끄면 A점 신규 견적은 3천 원, 2천 원, 3천 원이다. B점 신규 견적은 모두 3천 원이다. 행사 중 확정한 A점 주문은 2천 원을 유지한다." text-anchor="middle">
+<rect width="410" height="292" fill="#102e3a"/>
+<rect x="183" y="13" width="96" height="194" rx="16" fill="#244c55"/>
+<path d="M18 58H392M18 220H392" fill="none" stroke="#66838b" stroke-width="1.5"/>
+<g fill="#eefbff" font-size="19">
+<text x="44" y="43">견적</text><text x="122" y="43">끔</text><text x="231" y="43">A점 켬</text><text x="339" y="43">다시 끔</text>
+<text x="44" y="112">A점</text><text x="44" y="178">B점</text>
+</g>
+<g fill="none" stroke-width="3">
+<path d="M122 97L231 123 339 97" stroke="#7ce2c5"/>
+<path d="M122 188H339" stroke="#ffce8b"/>
+</g>
+<g fill="#8ff7d5" font-size="22">
+<circle cx="122" cy="97" r="5"/><circle cx="231" cy="123" r="5"/><circle cx="339" cy="97" r="5"/>
+<text x="122" y="87">3,000</text><text x="231" y="108">2,000</text><text x="339" y="87">3,000</text>
+</g>
+<g fill="#ffce8b" font-size="22">
+<circle cx="122" cy="188" r="5"/><circle cx="231" cy="188" r="5"/><circle cx="339" cy="188" r="5"/>
+<text x="122" y="174">3,000</text><text x="231" y="174">3,000</text><text x="339" y="174">3,000</text>
+</g>
+<text x="205" y="264" fill="#eefbff" font-size="19">행사 중 확정한 A점 주문은 2,000원 유지</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>캐시를 읽기 전에 요금 버전을 결정한다</h2>
+      <p>서버에서 조회 권한과 매장을 확인한다. 권한이 불명확하면 중단한다. 허용된 요청에서는 강제 중단을 먼저 검사한다. 설정을 읽지 못했을 때도 기존 요금으로 복귀하기로 정했다. 중단과 장애의 금액은 같아도 사유는 구분한다.</p>
+      <p>요청마다 버전을 한 번 결정한다. 기존 견적 키에 매장과 요금 버전을 반영해 같은 조건의 값만 읽고 쓴다. 가격표 자체가 달라질 때도 버전을 갱신한다. 결제 당시의 금액은 주문에 따로 보관한다.</p>
+    </div>
+    <figure class="map">
+<svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 468" role="img" aria-label="서버가 권한을 검사하고 허용한 요청만 매장별 설정을 평가한다. 기존 요금과 신규 요금 중 하나를 선택한 뒤 같은 매장과 선택한 요금 버전의 견적만 재사용한다." text-anchor="middle">
+<path d="M110 80v43m103-78h55m-8-7 8 7-8 7M102 111l8 9 8-9M205 198v25H101v33m104-33h104v33m-216-12 8 10 8-10m192 0 8 10 8-10M101 330v26h208v-26M205 356v30m-8-11 8 10 8-10" fill="none" stroke="var(--wire)" stroke-width="3" stroke-linejoin="round"/>
+<g class="port" transform="translate(110 45)">
+<rect x="-103" y="-36" width="206" height="72" rx="12"/>
+<text y="-4" font-size="20" fill="var(--title)">견적 요청</text>
+<text y="21" font-size="17" fill="var(--sub)">현재 권한과 매장</text>
+</g>
+<g class="unit" transform="translate(335 45)">
+<rect x="-66" y="-36" width="132" height="72" rx="12"/>
+<text y="-4" font-size="20" fill="var(--title)">거절</text>
+<text y="21" font-size="17" fill="var(--sub)">계산 0회</text>
+</g>
+<g class="port" transform="translate(205 161)">
+<rect x="-178" y="-36" width="356" height="72" rx="12"/>
+<text y="-4" font-size="20" fill="var(--title)">허용된 요청만 설정 확인</text>
+<text y="21" font-size="17" fill="var(--sub)">강제 중단 → 설정 상태 → 대상 매장</text>
+</g>
+<g class="unit" transform="translate(101 293)">
+<rect x="-92" y="-36" width="184" height="72" rx="12"/>
+<text y="-4" font-size="20" fill="var(--title)">기존 요금 v1</text>
+<text y="21" font-size="17" fill="var(--sub)">중단·오류·대상 밖</text>
+</g>
+<g class="end" transform="translate(309 293)">
+<rect x="-92" y="-36" width="184" height="72" rx="12"/>
+<text y="-4" font-size="20" fill="var(--title)">신규 요금 v2</text>
+<text y="21" font-size="17" fill="var(--sub)">정상 허용된 A점</text>
+</g>
+<g class="end" transform="translate(205 424)">
+<rect x="-178" y="-36" width="356" height="72" rx="12"/>
+<text y="-4" font-size="20" fill="var(--title)">견적 캐시</text>
+<text y="21" font-size="17" fill="var(--sub)">입력 조건 + 매장 + 선택한 요금 버전</text>
+</g>
+</svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>6번의 견적 요청에서 3번만 계산한다</h2>
+    <p class="hint">메모리에서 가상 매장 두 곳과 같은 장바구니를 사용한다. 빈 집합은 행사가 꺼진 경우이고 <code>None</code>은 설정을 읽지 못한 경우다. 파일을 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>를 실행한다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">cache = {}
+calls = []
+
+
+def quote(shop, allowed, targets, stop=False):
+    if allowed is not True:
+        return None, "denied"
+    if stop:
+        why = "stopped"
+    elif targets is None:
+        why = "unavailable"
+    elif shop in targets:
+        why = "enabled"
+    else:
+        why = "default"
+
+    version = 2 if why == "enabled" else 1
+    # 장바구니와 배송지는 이 실험에서 일정하다.
+    key = (shop, version)
+    if key not in cache:
+        calls.append(key)
+        cache[key] = 2000 if version == 2 else 3000
+    return cache[key], why
+
+
+a_only = {"A"}
+for shop, expected in [
+    ("A", [3000, 2000, 3000]),
+    ("B", [3000, 3000, 3000]),
+]:
+    history = []
+    for targets in (set(), a_only, set()):
+        fee, reason = quote(shop, True, targets)
+        history.append(fee)
+    assert history == expected
+    print(shop, *history)
+
+assert calls == [("A", 1), ("A", 2), ("B", 1)]
+paid, reason = quote("A", True, a_only)
+assert (paid, reason) == (2000, "enabled")
+
+assert quote("A", False, a_only) == (None, "denied")
+assert quote("A", None, None) == (None, "denied")
+stopped = quote("A", True, a_only, stop=True)
+failed = quote("A", True, None)
+assert stopped == (3000, "stopped")
+assert failed == (3000, "unavailable")
+assert len(calls) == 3
+print("중단", stopped[0], "오류", failed[0])
+print("확정", paid, "계산", len(calls))</code></pre>
+    <div class="kicker">예상 출력 · 배송비는 원 단위, 계산은 실제 실행 횟수</div>
+    <code class="result">A 3000 2000 3000
+B 3000 3000 3000
+중단 3000 오류 3000
+확정 2000 계산 3</code>
+    <p>A점은 두 버전, B점은 기존 버전만 계산했다. 일단 세 값이 저장되면 강제 중단과 설정 장애 때도 A점의 기존 요금을 그대로 쓴다. 캐시가 채워진 뒤 권한이 사라지면 두 버전 모두 읽지 않는다.</p>
+    <p>예제에서는 설정 변경을 즉시 읽고 순서대로 처리한다. 실제 서비스에서는 중단 신호가 각 서버에 도달하는 시간과 이미 시작한 요청의 처리 규칙을 확인해야 한다. 이 실험만으로 여러 서버의 동시 전환을 보장할 수 없다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$feature-flag-implementation 로컬에서 A점만 새 배송비를 켰다가 끄고, B점과 비교해 줘. 권한 거절, 강제 중단, 설정 장애를 따로 확인해 줘. $cache-consistency 매장과 요금 버전을 견적 키에 반영하고 기능을 끈 뒤 늦게 저장된 신규 견적이 다음 조회에 섞이지 않는지 검증해 줘. 확정 주문은 보존해 줘.</p>
+    <details>
+      <summary>중단한 직후 신규 계산이 끝나면 어디에 저장할까?</summary>
+      <p>해당 요청이 시작할 때 선택한 v2 키에만 쓴다. 새로 들어온 요청은 중단 신호를 확인한 뒤 v1 키를 사용한다. 응답을 화면에 표시할 때도 현재 요청과 매장이 일치하는지 확인한다.</p>
+    </details>
+  </div>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="feature-flag-implementation-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

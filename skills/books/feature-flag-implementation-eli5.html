@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>우리 가게만 먼저 켜 볼까? · feature-flag-implementation</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--blue);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">feature-flag-implementation 스킬 · 다섯 살 버전</p>
+    <h1>우리 가게만 먼저 켜 볼까?</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="별 가게에는 노래하는 분홍 종이, 달 가게에는 늘 쓰던 노란 종이 있어요. 두 가게 사이로 토끼가 폴짝 뛰어왔어요." stroke-linecap="round" stroke-linejoin="round">
+<path fill="#BAE7F5" d="M0 0H420V246H0Z"/>
+<path d="M0 147Q72 106 208 151T420 125V247H0Z" fill="#ACD898"/>
+<path d="M0 218q209-62 420-11v39H0Z" fill="#FFF1C4"/>
+<path d="M135 44q-3-13 11-12 10-26 31-5 15-4 16 17Z" fill="#FFFDF6"/><g transform="translate(97 128) scale(1)" stroke="#382F48" stroke-width="3">
+<rect x="-73" y="-36" width="146" height="106" rx="6" fill="#FFF7DB"/>
+<rect x="-58" y="-23" width="116" height="54" rx="3" fill="#B1D9ED"/>
+<path d="M-81-31-62-65H62L81-31V-23q-13 19-27 0-13 19-27 0-13 19-27 0-13 19-27 0-13 19-27 0-13 19-27 0Z" fill="#F79684"/>
+<path d="M-54-24v-7l14-34m13 41v-7l6-34M27-24v-7l-6-34M54-24v-7L40-65M0-24v-7" fill="none"/>
+<path fill="#D1905E" d="M-76 29H76V41H-76Z"/>
+<g transform="translate(0 -69)">
+<circle r="32" fill="#FFFDF7"/>
+<path fill="#FFD862" d="M0-24 8-8 25-6 13 7 16 23 0 15-16 23-13 7-25-6-8-8Z"/>
+</g>
+</g><g transform="translate(97 138) scale(0.72)" stroke="#382F48" stroke-width="3">
+<circle cx="0" cy="-34" r="7" fill="#FFF5BF"/>
+<circle cx="0" cy="19" r="8" fill="#EF8760"/>
+<path d="M-34 15q10-2 10-22a24 24 0 0 1 48 0q0 20 10 22v4h-68Z" fill="#F597AC"/>
+<path d="M-29 11h58M-14-6q0-8 6-11" fill="none"/>
+<path d="M45-33v-32l25-7v30" fill="none" stroke-width="5"/>
+<ellipse cx="39" cy="-33" rx="8" ry="6" fill="#EF8FAB"/>
+<ellipse cx="64" cy="-42" rx="8" ry="6" fill="#EF8FAB"/>
+</g><g transform="translate(323 128) scale(1)" stroke="#382F48" stroke-width="3">
+<rect x="-73" y="-36" width="146" height="106" rx="6" fill="#FFF7DB"/>
+<rect x="-58" y="-23" width="116" height="54" rx="3" fill="#B1D9ED"/>
+<path d="M-81-31-62-65H62L81-31V-23q-13 19-27 0-13 19-27 0-13 19-27 0-13 19-27 0-13 19-27 0-13 19-27 0Z" fill="#AC9CE8"/>
+<path d="M-54-24v-7l14-34m13 41v-7l6-34M27-24v-7l-6-34M54-24v-7L40-65M0-24v-7" fill="none"/>
+<path fill="#D1905E" d="M-76 29H76V41H-76Z"/>
+<g transform="translate(0 -69)">
+<circle r="32" fill="#FFFDF7"/>
+<path fill="#F6EEAE" d="M6-23A23 23 0 1 0 23 8Q-7 9 6-23Z"/>
+</g>
+</g><g transform="translate(323 138) scale(0.72)" stroke="#382F48" stroke-width="3">
+<circle cx="0" cy="-34" r="7" fill="#FFF5BF"/>
+<circle cx="0" cy="19" r="8" fill="#EF8760"/>
+<path d="M-34 15q10-2 10-22a24 24 0 0 1 48 0q0 20 10 22v4h-68Z" fill="#FFCB50"/>
+<path d="M-29 11h58M-14-6q0-8 6-11" fill="none"/>
+</g><g transform="translate(210 168) scale(0.95)" stroke="#382F48" stroke-width="3">
+<ellipse cx="0" cy="68" rx="44" ry="6" fill="#382F48" opacity=".12" stroke="none"/>
+<path d="M-27 49q-17 20 0 20h16L0 48l11 21h16q17 0 0-20Z" fill="#FFF8EE"/>
+<path d="M-22 10q-20 32-11 47 30 8 66 0 8-21-11-47Z" fill="#74CFBD"/>
+<path d="M-29 24q-28 12-12 23 10 2 17-7M29 24q28 12 12 23-10 2-17-7" fill="#FFF8EE"/>
+<path d="M-30-30Q-52-82-32-81-17-80-12-38q12-3 24 0Q17-80 32-81q20-1-2 51C63 6 30 22 0 22S-63 6-30-30Z" fill="#FFF8EE"/>
+<path d="M-24-44-31-68M24-44 31-68" stroke="#FFB0AB" stroke-width="8"/>
+<circle cx="-16" cy="-11" r="3.5" fill="#382F48"/><circle cx="16" cy="-11" r="3.5" fill="#382F48"/>
+<g stroke="none" fill="#FAADA3"><ellipse cx="-27" cy="-1" rx="6" ry="4"/><ellipse cx="27" cy="-1" rx="6" ry="4"/></g>
+<path d="M-2-6h4L0-4Z" fill="#382F48"/>
+<path fill="#ED7777" d="M-6 0q6 2 12 0Q0 17-6 0Z"/>
+<path d="M-13 33h26v8q-13 12-26 0Z" fill="#FFF3C4"/>
+</g>
+</svg>
+    </figure>
+    <p class="lead">빵이 다 구워지면 땡! 오늘은 노래하는 새 종이 왔어요. 어디서 먼저 울려 볼까요?</p>
+    <p class="grown"><b>어른 말로</b><code>feature-flag-implementation</code> 새 기능을 일부 가게에서 먼저 쓰고 필요할 때 끌 수 있게 만들어요.</p>
+  </header>
+
+  <ol class="pages">
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="두두가 별 그림이 있는 쪽지를 들었어요." stroke-linecap="round" stroke-linejoin="round">
+<path fill="#FCE7BF" d="M0 0H420V246H0Z"/>
+<path fill="#E0B083" d="M0 177Q140 155 420 182V246H0Z"/><g transform="translate(92 133) scale(1.22)" stroke="#382F48" stroke-width="3">
+<ellipse cx="0" cy="68" rx="44" ry="6" fill="#382F48" opacity=".12" stroke="none"/>
+<path d="M-27 49q-17 20 0 20h16L0 48l11 21h16q17 0 0-20Z" fill="#FFF8EE"/>
+<path d="M-22 10q-20 32-11 47 30 8 66 0 8-21-11-47Z" fill="#74CFBD"/>
+<path d="M-29 24q-28 12-12 23 10 2 17-7M29 24q28 12 12 23-10 2-17-7" fill="#FFF8EE"/>
+<path d="M-30-30Q-52-82-32-81-17-80-12-38q12-3 24 0Q17-80 32-81q20-1-2 51C63 6 30 22 0 22S-63 6-30-30Z" fill="#FFF8EE"/>
+<path d="M-24-44-31-68M24-44 31-68" stroke="#FFB0AB" stroke-width="8"/>
+<circle cx="-16" cy="-11" r="3.5" fill="#382F48"/><circle cx="16" cy="-11" r="3.5" fill="#382F48"/>
+<g stroke="none" fill="#FAADA3"><ellipse cx="-27" cy="-1" rx="6" ry="4"/><ellipse cx="27" cy="-1" rx="6" ry="4"/></g>
+<path d="M-2-6h4L0-4Z" fill="#382F48"/>
+<path fill="#ED7777" d="M-6 0q6 2 12 0Q0 17-6 0Z"/>
+<path d="M-13 33h26v8q-13 12-26 0Z" fill="#FFF3C4"/>
+</g><g transform="translate(285 115) scale(1.2)" stroke="#382F48" stroke-width="3">
+<path fill="#FFDA72" d="M-56-36H56V36H-56Z"/>
+<rect x="-47" y="-27" width="94" height="54" rx="6" fill="#FFF7D6"/>
+<path d="M19-9H38M19 1H38M19 11H32"/>
+<g transform="translate(-19 0) scale(.77)"><path fill="#FFD862" d="M0-24 8-8 25-6 13 7 16 23 0 15-16 23-13 7-25-6-8-8Z"/></g>
+</g><path d="M192 71v18m-9-9h18M343 59v20m-10-10h20M361 181v20m-10-10h20M161 164v16m-8-8h16" stroke-width="5" stroke="#927044"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>별이 반짝!</h2>
+        <p class="say">토끼 두두가 쪽지를 펼쳤어요. “별 가게에서 먼저 노래 종을 써 보자.” 쪽지와 똑같은 별을 찾아볼까요?</p>
+        <p class="grown"><b>어른 말로</b>새 기능을 먼저 써 볼 곳을 정해요. 여기서는 가게에 붙은 그림으로 구별해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="별 가게에서 두두가 빵 한 판을 꺼내자 노래 종이 울려요." stroke-linecap="round" stroke-linejoin="round">
+<path fill="#F4D5E6" d="M0 0H420V246H0Z"/>
+<path fill="#DFAC7C" d="M0 177Q140 155 420 182V246H0Z"/><g transform="translate(100 124) scale(1.12)" stroke="#382F48" stroke-width="3">
+<ellipse cx="0" cy="68" rx="44" ry="6" fill="#382F48" opacity=".12" stroke="none"/>
+<path d="M-27 49q-17 20 0 20h16L0 48l11 21h16q17 0 0-20Z" fill="#FFF8EE"/>
+<path d="M-22 10q-20 32-11 47 30 8 66 0 8-21-11-47Z" fill="#74CFBD"/>
+<path d="M-29 24q-28 12-12 23 10 2 17-7M29 24q28 12 12 23-10 2-17-7" fill="#FFF8EE"/>
+<path d="M-30-30Q-52-82-32-81-17-80-12-38q12-3 24 0Q17-80 32-81q20-1-2 51C63 6 30 22 0 22S-63 6-30-30Z" fill="#FFF8EE"/>
+<path d="M-24-44-31-68M24-44 31-68" stroke="#FFB0AB" stroke-width="8"/>
+<path fill="none" d="M-22-9q5-8 10 0M12-9q5-8 10 0"/>
+<g stroke="none" fill="#FAADA3"><ellipse cx="-27" cy="-1" rx="6" ry="4"/><ellipse cx="27" cy="-1" rx="6" ry="4"/></g>
+<path d="M-2-6h4L0-4Z" fill="#382F48"/>
+<path d="M-7 0q7 9 14 0" fill="none"/>
+<path d="M-13 33h26v8q-13 12-26 0Z" fill="#FFF3C4"/>
+</g><g transform="translate(199 49) scale(1.15)" stroke="#382F48" stroke-width="3">
+<path fill="#FFD862" d="M0-24 8-8 25-6 13 7 16 23 0 15-16 23-13 7-25-6-8-8Z"/>
+</g><g transform="translate(287 123) scale(1.44)" stroke="#382F48" stroke-width="3">
+<circle cx="0" cy="-34" r="7" fill="#FFF5BF"/>
+<circle cx="0" cy="19" r="8" fill="#EF8760"/>
+<path d="M-34 15q10-2 10-22a24 24 0 0 1 48 0q0 20 10 22v4h-68Z" fill="#F597AC"/>
+<path d="M-29 11h58M-14-6q0-8 6-11" fill="none"/>
+<path d="M45-33v-32l25-7v30" fill="none" stroke-width="5"/>
+<ellipse cx="39" cy="-33" rx="8" ry="6" fill="#EF8FAB"/>
+<ellipse cx="64" cy="-42" rx="8" ry="6" fill="#EF8FAB"/>
+</g><g transform="translate(276 199) scale(1)" stroke="#382F48" stroke-width="3">
+<rect x="-85" y="-13" width="170" height="24" rx="8" fill="#ADE6DD"/>
+<path fill="#FFC66F" d="M-72-8q0-37 21-34 13-22 34-5 25-19 41 3 22-13 31 4 20 7 17 32Z"/>
+<path d="M-45-42q13 5 13 17m17-23q13 5 13 17m25-13q13 5 13 17" fill="none"/>
+</g>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>따르릉, 도레미!</h2>
+        <p class="say">별 가게에서 빵이 다 구워졌어요. 두두가 분홍 종을 켰더니 짧은 노래가 흘러나왔어요.</p>
+        <p class="grown"><b>어른 말로</b>켜고 끌 수 있는 설정을 기능 플래그라고 해요. 새 빵이 나올 때마다 별 가게에서만 노래가 나와요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="달 그림 아래 노란 종에서 맑은 소리가 나요. 두두가 귀를 쫑긋 세웠어요." stroke-linecap="round" stroke-linejoin="round">
+<path fill="#C9D8FA" d="M0 0H420V246H0Z"/>
+<path fill="#B4A2DA" d="M0 177Q140 155 420 182V246H0Z"/><g transform="translate(67 53) scale(1.4)" stroke="#382F48" stroke-width="3">
+<path fill="#F6EEAE" d="M6-23A23 23 0 1 0 23 8Q-7 9 6-23Z"/>
+</g><g transform="translate(137 138) scale(1.5)" stroke="#382F48" stroke-width="3">
+<circle cx="0" cy="-34" r="7" fill="#FFF5BF"/>
+<circle cx="0" cy="19" r="8" fill="#EF8760"/>
+<path d="M-34 15q10-2 10-22a24 24 0 0 1 48 0q0 20 10 22v4h-68Z" fill="#FFCB50"/>
+<path d="M-29 11h58M-14-6q0-8 6-11" fill="none"/>
+</g><g transform="translate(303 127) scale(1.22)" stroke="#382F48" stroke-width="3">
+<ellipse cx="0" cy="68" rx="44" ry="6" fill="#382F48" opacity=".12" stroke="none"/>
+<path d="M-27 49q-17 20 0 20h16L0 48l11 21h16q17 0 0-20Z" fill="#FFF8EE"/>
+<path d="M-22 10q-20 32-11 47 30 8 66 0 8-21-11-47Z" fill="#74CFBD"/>
+<path d="M-29 24q-28 12-12 23 10 2 17-7M29 24q28 12 12 23-10 2-17-7" fill="#FFF8EE"/>
+<path d="M-30-30Q-52-82-32-81-17-80-12-38q12-3 24 0Q17-80 32-81q20-1-2 51C63 6 30 22 0 22S-63 6-30-30Z" fill="#FFF8EE"/>
+<path d="M-24-44-31-68M24-44 31-68" stroke="#FFB0AB" stroke-width="8"/>
+<circle cx="-16" cy="-11" r="3.5" fill="#382F48"/><circle cx="16" cy="-11" r="3.5" fill="#382F48"/>
+<g stroke="none" fill="#FAADA3"><ellipse cx="-27" cy="-1" rx="6" ry="4"/><ellipse cx="27" cy="-1" rx="6" ry="4"/></g>
+<path d="M-2-6h4L0-4Z" fill="#382F48"/>
+<ellipse cx="0" cy="3" rx="4" ry="5" fill="#382F48"/>
+<path d="M-13 33h26v8q-13 12-26 0Z" fill="#FFF3C4"/>
+</g><path d="M71 114l-22-11M67 132H40M205 112l22-10M211 131h21" stroke="#4D4473" stroke-width="6"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>달 가게는 땡!</h2>
+        <p class="say">두두가 달 가게에 들렀어요. “여긴 달 그림이네.” 노란 종이 땡! 별 가게로 돌아가니 다시 도레미!</p>
+        <p class="grown"><b>어른 말로</b>같은 손님이 옮겨 가도 가게마다 정해 둔 소리가 나야 해요.</p>
+      </div>
+    </li>
+    <li class="page">
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" role="img" aria-label="별 가게에서 노래 종 스위치를 끄자 두두가 노란 종을 들고 웃어요." stroke-linecap="round" stroke-linejoin="round">
+<path fill="#D4F2D1" d="M0 0H420V246H0Z"/>
+<path fill="#D8A267" d="M0 177Q140 155 420 182V246H0Z"/><g transform="translate(94 129) scale(1.24)" stroke="#382F48" stroke-width="3">
+<ellipse cx="0" cy="68" rx="44" ry="6" fill="#382F48" opacity=".12" stroke="none"/>
+<path d="M-27 49q-17 20 0 20h16L0 48l11 21h16q17 0 0-20Z" fill="#FFF8EE"/>
+<path d="M-22 10q-20 32-11 47 30 8 66 0 8-21-11-47Z" fill="#74CFBD"/>
+<path d="M-29 24q-28 12-12 23 10 2 17-7M29 24q28 12 12 23-10 2-17-7" fill="#FFF8EE"/>
+<path d="M-30-30Q-52-82-32-81-17-80-12-38q12-3 24 0Q17-80 32-81q20-1-2 51C63 6 30 22 0 22S-63 6-30-30Z" fill="#FFF8EE"/>
+<path d="M-24-44-31-68M24-44 31-68" stroke="#FFB0AB" stroke-width="8"/>
+<path fill="none" d="M-22-9q5-8 10 0M12-9q5-8 10 0"/>
+<g stroke="none" fill="#FAADA3"><ellipse cx="-27" cy="-1" rx="6" ry="4"/><ellipse cx="27" cy="-1" rx="6" ry="4"/></g>
+<path d="M-2-6h4L0-4Z" fill="#382F48"/>
+<path d="M-7 0q7 9 14 0" fill="none"/>
+<path d="M-13 33h26v8q-13 12-26 0Z" fill="#FFF3C4"/>
+</g><g transform="translate(280 74) scale(1)" stroke="#382F48" stroke-width="3">
+<rect x="-79" y="-42" width="158" height="84" rx="21" fill="#FFFDF5"/>
+<rect x="-57" y="-25" width="114" height="50" rx="25" fill="#F19F8C"/>
+<circle cx="-31" r="18" fill="#FFFDF5"/>
+<path d="M14-10 34 10M14 10 34-10" stroke-width="5"/>
+</g><g transform="translate(198 177) scale(1.13)" stroke="#382F48" stroke-width="3">
+<path fill="#FFD862" d="M0-24 8-8 25-6 13 7 16 23 0 15-16 23-13 7-25-6-8-8Z"/>
+</g><g transform="translate(300 181) scale(1.2)" stroke="#382F48" stroke-width="3">
+<circle cx="0" cy="-34" r="7" fill="#FFF5BF"/>
+<circle cx="0" cy="19" r="8" fill="#EF8760"/>
+<path d="M-34 15q10-2 10-22a24 24 0 0 1 48 0q0 20 10 22v4h-68Z" fill="#FFCB50"/>
+<path d="M-29 11h58M-14-6q0-8 6-11" fill="none"/>
+</g><path d="M347 156l11-11M352 174h19" stroke="#3D6059" stroke-width="5"/>
+</svg>
+    </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>이제 다시 땡!</h2>
+        <p class="say">“어머, 노래가 자꾸 길어져!” 별 가게 주인이 분홍 종을 껐어요. 다음 빵이 나올 땐 노란 종이 땡!</p>
+        <p class="grown"><b>어른 말로</b>새 기능을 멈추면 다음 차례부터 익숙한 방법을 써요. 이미 나간 빵은 그대로예요.</p>
+      </div>
+    </li>
+  </ol>
+  <section class="ask">
+    <h2>내일 아침에 울릴 종은?</h2>
+    <p>새 쪽지가 빗물에 젖어 그림이 다 지워졌어요. 두두라면 어떤 종을 쓸까요?</p>
+    <details>
+      <summary>두두의 대답 보기</summary>
+      <p>“어느 가게에서 새 종을 쓸지 읽을 수가 없어. 그림이 보일 때까지 두 가게 모두 늘 쓰던 노란 종으로 땡!”</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+  </footer>
+</main>
+</body>
+</html>

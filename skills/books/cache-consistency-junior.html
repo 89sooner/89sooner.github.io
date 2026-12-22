@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지운 주문이 목록에 돌아왔다 · cache-consistency</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>cache-consistency</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>지운 주문이 목록에 돌아왔다</h1>
+      <p>딸기 케이크 주문 17을 취소했습니다. 상담원이 원본을 열어 보니 취소가 맞습니다. 그런데 고객이 결제 목록을 새로 고쳐도 주문이 한 건 남아 있습니다. 두 화면은 언제 읽은 정보를 보여 주고 있을까요?</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="같은 주문 17이 컴퓨터의 원본 화면에는 취소 확정, 휴대폰 주문 목록에는 결제 한 건으로 나옵니다.">
+<rect x="0" y="0" width="420" height="245" rx="0" fill="#ccdedf"/>
+<rect x="0" y="180" width="420" height="65" rx="0" fill="#e5b889"/>
+<rect x="18" y="26" width="240" height="152" rx="14" fill="#293248"/>
+<rect x="27" y="35" width="222" height="132" rx="7" fill="#1d4058"/>
+<rect x="113" y="176" width="51" height="21" rx="2" fill="#293248"/>
+<rect x="88" y="194" width="104" height="8" rx="4" fill="#293248"/>
+<circle cx="43" cy="49" r="4" fill="#f56b62"/>
+<circle cx="56" cy="49" r="4" fill="#ffcb64"/>
+<circle cx="69" cy="49" r="4" fill="#74dac5"/>
+<text x="137" y="80" font-size="19" fill="#fff9e9" text-anchor="middle">주문 17  ·  원본</text>
+<path d="M41 93H234" fill="none" stroke="#64979d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="49" y="108" width="174" height="42" rx="9" fill="#74dac5"/>
+<text x="136" y="136" font-size="22" fill="#293248" text-anchor="middle">취소 확정</text>
+<rect x="274" y="16" width="127" height="214" rx="20" fill="#293248"/>
+<rect x="281" y="24" width="113" height="198" rx="15" fill="#fff9e9"/>
+<rect x="320" y="29" width="35" height="6" rx="3" fill="#293248"/>
+<text x="338" y="65" font-size="18" fill="#293248" text-anchor="middle">주문 목록</text>
+<rect x="288" y="80" width="99" height="89" rx="9" fill="#ffde96"/>
+<text x="338" y="109" font-size="18" fill="#293248" text-anchor="middle">주문 17</text>
+<text x="338" y="145" font-size="22" fill="#293248" text-anchor="middle">결제</text>
+<text x="338" y="197" font-size="19" fill="#293248" text-anchor="middle">총 1건</text>
+<rect x="173" y="165" width="65" height="65" rx="24" fill="#e7a170"/>
+<circle cx="204" cy="191" r="37" fill="#fff9e9"/>
+<circle cx="204" cy="191" r="32" fill="#db5d4f"/>
+<text x="204" y="205" font-size="39" fill="#fff9e9" text-anchor="middle">?</text>
+</svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>처음 읽은 번호를 끝까지 붙여요</h2>
+      <p>자주 찾는 목록을 따로 보관하는 곳을 캐시라고 합니다. 취소할 때 캐시를 지워도, 취소 전에 읽은 목록이 늦게 도착해 그 빈자리를 채울 수 있습니다.</p>
+      <p>주문이 바뀔 때마다 원본에 적은 번호도 함께 올려 봅시다. 결제 목록을 읽은 시점의 번호가 7이면 저장할 때도 7번 칸에 넣습니다. 취소를 확정하고 8번으로 바뀌면 새 요청은 8번 칸만 봅니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 245" role="img" aria-label="결제 목록을 읽을 때는 버전 7입니다. 취소로 버전이 8이 된 뒤에도 늦게 저장한 목록은 버전 7에 남습니다. 새로 열 때는 8만 확인합니다.">
+<path d="M38 32V222" fill="none" stroke="var(--i)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="38" cy="32" r="17" fill="#ffcb64"/>
+<text x="38" y="39" font-size="19" fill="#293248" text-anchor="middle">1</text>
+<text x="73" y="39" font-size="20" fill="var(--i)" text-anchor="start">결제 목록 읽기</text>
+<rect x="267" y="13" width="122" height="38" rx="10" fill="#ffcb64"/>
+<text x="328" y="39" font-size="19" fill="#293248" text-anchor="middle">버전 7</text>
+<circle cx="38" cy="92" r="17" fill="#74dac5"/>
+<text x="38" y="99" font-size="19" fill="#293248" text-anchor="middle">2</text>
+<text x="73" y="99" font-size="20" fill="var(--i)" text-anchor="start">취소 확정</text>
+<rect x="267" y="73" width="122" height="38" rx="10" fill="#74dac5"/>
+<text x="328" y="99" font-size="19" fill="#293248" text-anchor="middle">버전 8</text>
+<circle cx="38" cy="152" r="17" fill="#ffcb64"/>
+<text x="38" y="159" font-size="19" fill="#293248" text-anchor="middle">3</text>
+<text x="73" y="159" font-size="20" fill="var(--i)" text-anchor="start">늦은 저장</text>
+<rect x="267" y="133" width="122" height="38" rx="10" fill="#ffcb64"/>
+<text x="328" y="159" font-size="19" fill="#293248" text-anchor="middle">버전 7</text>
+<circle cx="38" cy="212" r="17" fill="#74dac5"/>
+<text x="38" y="219" font-size="19" fill="#293248" text-anchor="middle">4</text>
+<text x="73" y="219" font-size="20" fill="var(--i)" text-anchor="start">목록 다시 열기</text>
+<rect x="267" y="193" width="122" height="38" rx="10" fill="#74dac5"/>
+<text x="328" y="219" font-size="19" fill="#293248" text-anchor="middle">버전 8</text>
+<path d="M227 32h13q8 0 8 8v104l-7 -7m7 7 7 -7" fill="none" stroke="var(--i)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+      <p class="takeaway">화살표를 따라가 보세요. 1번에서 읽은 목록이 3번에서 뒤늦게 저장됩니다. 4번에서 8번 칸이 비어 있다면 최신 원본에서 목록을 다시 가져옵니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="취소한 주문 한 건을 다시 확인한 결과">
+    <li><span>취소 전</span><b>결제 1건</b></li>
+    <li><span>취소 후</span><b>결제 0건</b></li>
+    <li><span>다시 열어도</span><b>결제 0건</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>빈 목록인데 총 1건이라고요?</h2>
+      <p>주문 목록과 총건수를 따로 저장한다면 두 곳 모두에 같은 버전과 상태 조건을 적용하세요. 결제와 취소를 번갈아 열어서 어떤 주문이 나오는지 확인합니다. 캐시에 저장한 결과를 다시 쓰면 ‘적중’입니다. 실제로 적중했을 때도 답이 같은지 보세요.</p>
+    </div>
+    <figure class="screen"><b>취소 직후 테스트 기록</b><code>조회    주문 번호     총건수
+결제    없음          0건
+취소    17            1건
+<span>결제    없음          0건
+        버전 8 캐시 적중</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$cache-consistency 로컬에서 주문 한 건을 결제 목록에서 읽고 캐시 저장 직전에 멈춰 줘. 주문 취소를 확정한 뒤 옛 목록을 저장해도 다음 조회에서 결제 0건과 취소 1건이 유지되게 해 줘. 실제 캐시 적중 때도 주문 번호와 총건수를 원본과 대조해 줘.</p>
+  </section>
+  <details>
+    <summary>주문 취소를 저장하던 중 오류가 나면 어떻게 될까요?</summary>
+    <p>취소한 기록과 버전 변경을 함께 되돌립니다. 원본이 버전 7로 남아 있다면 결제 목록과 총건수에도 주문 한 건이 그대로 남아야 합니다.</p>
+  </details>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="cache-consistency-eli5.html">다섯 살 버전 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

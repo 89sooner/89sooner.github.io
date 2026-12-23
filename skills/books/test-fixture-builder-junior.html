@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연습용 정산 파일에 다섯 줄을 넣은 이유 · test-fixture-builder 초급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>test-fixture-builder</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>연습용 정산 파일에 다섯 줄을 넣은 이유</h1>
+      <p>정산 파일 등록을 고치고 있습니다. 정상 주문 하나만 올리면 잘 되는데, 같은 번호가 멀리 떨어져 두 번 나오면 어떨까요? 실제 주문을 가져오지 않고 다섯 줄로 연습해 봅니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 286" role="img" aria-label="다섯 줄의 정산 파일에서 두 번째와 네 번째 줄에 같은 주문 번호가 표시됩니다." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="286" rx="0" fill="#FFE4B0" stroke="none" stroke-width="3"/><path d="M0 216H420V286H0Z" fill="#CCA47F" stroke="none" stroke-width="3"/><path d="M0 216H420" fill="none" stroke="#22334B" stroke-width="3"/><rect x="169" y="195" width="68" height="53" rx="4" fill="#91A7CB" stroke="#22334B" stroke-width="3"/><rect x="132" y="240" width="142" height="12" rx="6" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><rect x="46" y="28" width="314" height="185" rx="15" fill="#22334B" stroke="#22334B" stroke-width="3"/><rect x="57" y="39" width="292" height="153" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><circle cx="202" cy="202" r="4" fill="#FFD063" stroke="none" stroke-width="3"/><rect x="77" y="49" width="245" height="23" rx="5" fill="#74D8BB" stroke="none" stroke-width="3"/><text x="201" y="66" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">001     1200</text><rect x="77" y="76" width="245" height="23" rx="5" fill="#FFD063" stroke="none" stroke-width="3"/><text x="201" y="93" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">002      500</text><rect x="77" y="103" width="245" height="23" rx="5" fill="#FF916B" stroke="none" stroke-width="3"/><text x="201" y="120" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">003       -1</text><rect x="77" y="130" width="245" height="23" rx="5" fill="#FFD063" stroke="none" stroke-width="3"/><text x="201" y="147" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">002      500</text><rect x="77" y="157" width="245" height="23" rx="5" fill="#74D8BB" stroke="none" stroke-width="3"/><text x="201" y="174" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">1        800</text><path d="M307 87H374V141H307" fill="none" stroke="#22334B" stroke-width="4"/><circle cx="374" cy="114" r="18" fill="#FFD063" stroke="#22334B" stroke-width="3"/><text x="374" y="120" text-anchor="middle" font-size="23" style="font-weight:700" fill="#22334B">×</text><g transform="translate(79 216) scale(0.85) rotate(-10)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M0 -19L6 -6L20 -5L9 5L12 18L0 11L-12 18L-9 5L-20 -5L-6 -6Z" fill="#FFD063" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(0.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+      </svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>맞는 답부터 따로 적어요</h2>
+      <p>같은 매장에서 주문 번호가 겹치면 해당 번호의 줄을 전부 제외하고 금액은 양의 정수만 받기로 했습니다. 정상 주문은 따로 저장할 수 있어요.</p>
+      <p>매장 A의 2행과 4행은 같은 주문 002입니다. 3행은 금액이 음수예요. 1행의 001과 5행의 1은 서로 다른 이름이므로 둘 다 남습니다. 행 번호는 머리글 다음부터 셉니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" role="img" aria-label="매장 A의 다섯 행 중 001과 1만 남습니다. 002는 두 행 모두 중복이고 003은 음수입니다." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="12" y="15" width="177" height="46" rx="9" fill="#74D8BB" stroke="#22334B" stroke-width="2"/><text x="100" y="45" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">001　1,200원</text><g transform="translate(197 38) scale(1) rotate(-90)"><path d="M0 0v28m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <text x="322" y="45" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--ink)">승인</text><rect x="12" y="70" width="177" height="46" rx="9" fill="#FFD063" stroke="#22334B" stroke-width="2"/><text x="100" y="100" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">002　500원</text><g transform="translate(197 93) scale(1) rotate(-90)"><path d="M0 0v28m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <text x="322" y="100" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--ink)">중복으로 제외</text><rect x="12" y="125" width="177" height="46" rx="9" fill="#FF916B" stroke="#22334B" stroke-width="2"/><text x="100" y="155" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">003　−1원</text><g transform="translate(197 148) scale(1) rotate(-90)"><path d="M0 0v28m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <text x="322" y="155" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--ink)">금액 오류</text><rect x="12" y="180" width="177" height="46" rx="9" fill="#FFD063" stroke="#22334B" stroke-width="2"/><text x="100" y="210" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">002　500원</text><g transform="translate(197 203) scale(1) rotate(-90)"><path d="M0 0v28m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <text x="322" y="210" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--ink)">중복으로 제외</text><rect x="12" y="235" width="177" height="46" rx="9" fill="#74D8BB" stroke="#22334B" stroke-width="2"/><text x="100" y="265" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">1　800원</text><g transform="translate(197 258) scale(1) rotate(-90)"><path d="M0 0v28m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <text x="322" y="265" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--ink)">승인</text>
+      </svg>
+      <p class="takeaway">중복을 파일 전체에서 먼저 찾습니다. 2행을 읽자마자 저장하면 4행에서 발견할 중복을 놓칠 수 있습니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="사례의 세 가지 관찰">
+    <li><span>입력</span><b>5행</b></li>
+    <li><span>제외</span><b>3행</b></li>
+    <li><span>승인</span><b>2행 · 2,000원</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>멈춘 순간도 연습 자료예요</h2>
+      <p>첫 정상 주문이 확정된 직후 멈췄다고 가정합니다. 이미 저장된 주문과 다시 시작할 때 추가할 주문을 분리하세요. 같은 파일을 한 번 더 올릴 때는 새 주문이 없어야 합니다.</p>
+    </div>
+    <figure class="screen"><b>빈 원장에서 시작한 기대표</b><code>시점       신규   누적 금액
+확정 직후   1건   1,200원
+재개        1건   2,000원
+<span>재실행      0건   2,000원</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$test-fixture-builder 같은 매장의 중복 주문은 전부 제외하고 양의 정수 금액만 받는 연습용 CSV 다섯 행을 만들어 줘. 첫 정상 행 저장 직후의 상태와 재개·재실행 기대표를 따로 작성해 줘. 실제 등록은 하지 마.</p>
+  </section>
+  <details>
+    <summary>마지막 합계가 2,000원이면 정산이 맞을까요?</summary>
+    <p>두 주문의 금액을 맞바꿔도 합계는 같습니다. 매장과 주문 번호를 함께 사용해서 각 금액을 기대표와 대조하세요.</p>
+  </details>
+  <p>이어서 읽기 · <a href="bulk-import-implementation-junior.html">파일 등록하기</a></p>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="test-fixture-builder-eli5.html">다섯 살 버전</a></p>
+  </footer>
+</main>
+</body>
+</html>

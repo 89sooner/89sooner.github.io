@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>합계가 같은 두 원장을 구별하는 입력 · test-fixture-builder 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture g rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>test-fixture-builder</code></div>
+      <h1>합계가 같은 두 원장을 구별하는 입력</h1>
+      <p>두 정산 결과가 모두 2건에 2,000원이다. 주문 001과 1의 금액만 서로 바뀌었다. 저장 구현에서 만든 자료를 그대로 기대표로 쓰면 같은 실수가 양쪽에 남는다. 작은 입력으로 이 차이를 어떻게 드러낼까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+      <svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 290" role="img" aria-label="두 표에 001과 1의 금액이 뒤바뀌어도 총합은 모두 2,000원이다." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="290" rx="15" fill="#132F44" stroke="none" stroke-width="3"/><path d="M20 56h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 78h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 100h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 122h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 144h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 166h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 188h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 210h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 232h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 254h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 276h380" fill="none" stroke="#2A465A" stroke-width="1"/><text x="210" y="36" text-anchor="middle" font-size="18" style="font-weight:700" fill="#CEF1F8">매장 A  ·  두 주문의 금액</text><text x="125" y="86" text-anchor="middle" font-size="18" style="font-weight:700" fill="#FFFEF5">기대표</text><text x="309" y="86" text-anchor="middle" font-size="18" style="font-weight:700" fill="#FFFEF5">대조군</text><rect x="48" y="102" width="143" height="98" rx="12" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><rect x="232" y="102" width="143" height="98" rx="12" fill="#FF916B" stroke="#22334B" stroke-width="3"/><path d="M193 126l38 49M193 175l38 -49" fill="none" stroke="#FFFEF5" stroke-width="3"/><text x="118" y="133" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">001   1200</text><text x="118" y="180" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">1    800</text><text x="303" y="133" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">001    800</text><text x="303" y="180" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">1   1200</text><text x="210" y="250" text-anchor="middle" font-size="22" style="font-weight:700" fill="#FFFEF5">2,000원   =   2,000원</text>
+      </svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>입력·사전 상태·기대표를 분리한다</h2>
+      <p>매장과 문자열 주문 번호가 복합 키다. 양의 정수 금액만 허용한다. 파일 안에 같은 키가 여러 번 나오면 해당 그룹을 모두 제외한다. 정상 행은 부분 확정할 수 있다.</p>
+      <p>독립적으로 계산한 기대표에는 유효한 두 키와 각 금액을 넣는다. 입력의 두 번째와 네 번째 행은 같은 주문 002다. 세 번째 행은 금액이 음수다. 001과 1은 분리한다.</p>
+      <p>첫 행 확정 직전이라면 재개 시 두 건을 추가한다. 확정 직후라면 한 건만 추가한다. 이미 들어 있는 값과 다른 금액이 들어오는 경우는 충돌 정책이 필요하므로 동일 자료 재실행과 구분한다.</p>
+    </div>
+    <figure class="map">
+      <svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 400" role="img" aria-label="합성 입력은 5행이다. 기대표를 별도로 정하고 첫 확정 전후의 사전 상태를 나눠 키별 금액을 비교한다." stroke-linecap="round" stroke-linejoin="round">
+        <path d="M103 79v15H316v19M103 94v19" fill="none" stroke="var(--wire)" stroke-width="3"/><path d="M103 185v35M316 185v35" fill="none" stroke="var(--wire)" stroke-width="3"/><path d="M210 292v28" fill="none" stroke="var(--wire)" stroke-width="3"/><path d="M316 79h99v177h-27" fill="none" stroke="var(--wire)" stroke-width="3"/><g class="unit"><rect x="9" y="7" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="103.0" y="37" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">입력 5행</text><text x="103.0" y="62" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">승인 2 · 제외 3</text></g>
+        <g class="port"><rect x="221" y="7" width="190" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="316.0" y="37" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">독립 기대표</text><text x="316.0" y="62" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">매장과 번호별 금액</text></g>
+        <g class="unit"><rect x="9" y="113" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="103.0" y="143" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">첫 확정 전</text><text x="103.0" y="168" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">기존 0 · 추가 2</text></g>
+        <g class="unit"><rect x="221" y="113" width="190" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="316.0" y="143" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">첫 확정 후</text><text x="316.0" y="168" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">기존 1 · 추가 1</text></g>
+        <g class="end"><rect x="32" y="220" width="356" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="210.0" y="250" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">최종 상태와 재실행</text><text x="210.0" y="275" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">두 키 유지 · 재실행 추가 0건</text></g>
+        <g class="port"><rect x="32" y="320" width="356" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="210.0" y="350" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">금액을 맞바꾼 대조군</text><text x="210.0" y="375" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">합계 일치 · 키별 금액 두 곳 불일치</text></g>
+      </svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>입력과 기대표가 오류를 구별하는지 시험한다</h2>
+    <p class="hint">독립 예제를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>로 실행한다. 가상 자료와 표준 라이브러리만 사용한다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">import csv
+from collections import Counter
+from io import StringIO
+
+source = """shop,order,amountWon
+A,001,1200
+A,002,500
+A,003,-1
+A,002,500
+A,1,800
+"""
+rows = list(csv.reader(StringIO(source)))
+assert rows[0] == ["shop", "order", "amountWon"]
+assert len(rows) == 6
+counts = Counter((s, key) for s, key, _ in rows[1:])
+rejected = {}
+for i, (shop, order, value) in enumerate(rows[1:], 1):
+    if counts[shop, order] &gt; 1:
+        rejected[i] = "중복"
+    elif int(value) &lt;= 0:
+        rejected[i] = "금액"
+assert rejected == {2: "중복", 3: "금액", 4: "중복"}
+
+a, b = ("A", "001"), ("A", "1")
+expected = {a: 1200, b: 800}
+valid = [(s, key, int(v)) for i, (s, key, v)
+         in enumerate(rows[1:], 1) if i not in rejected]
+assert valid == [("A", "001", 1200), ("A", "1", 800)]
+for name, saved, count in [
+    ("확정 전", {}, 2),
+    ("확정 후", {a: 1200}, 1),
+    ("재실행", {a: 1200, b: 800}, 0),
+]:
+    assert saved.items() &lt;= expected.items()
+    missing = expected.keys() - saved.keys()
+    assert len(missing) == count
+    print(name, "추가", len(missing))
+
+swapped = {a: 800, b: 1200}
+assert sum(expected.values()) == sum(swapped.values()) == 2000
+diff = [key for key in expected if expected[key] != swapped[key]]
+assert len(diff) == 2
+print("금액 불일치", len(diff))</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">확정 전 추가 2
+확정 후 추가 1
+재실행 추가 0
+금액 불일치 2</code>
+    <p>실습은 입력이 계획한 중복과 금액 오류를 포함하는지 확인하고, 사전 상태에 따라 필요한 추가 건수를 계산한다. 정수로 읽을 수 있는 금액만 사용했다. 형식이 깨진 파일은 별도 사례로 분리한다.</p>
+    <p>여기에서 확인한 것은 합성 자료와 기대표의 관계다. 실제 구현의 원자적 저장이나 재개는 검증하지 않았다. 이후 격리 환경에서 얻은 원장은 키 중복을 먼저 확인한 다음 누락·초과·금액 차이로 구분해 대조한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$test-fixture-builder 매장과 문자열 주문 번호를 키로 정산 CSV와 독립 기대표를 만들어 줘. 첫 행 확정 직전과 직후, 재실행 때의 추가 건수를 나누고 금액만 바꿔 합계가 같은 대조군도 준비해 줘. 운영 자료와 DB는 사용하지 마.</p>
+    <details>
+      <summary>다른 매장의 001번을 한 줄 더 넣으면?</summary>
+      <p>키에 매장이 포함되므로 다른 매장의 주문은 독립적이다. 정상 금액이라면 새 매장의 001번을 기대표에 추가하고 매장별 합계도 따로 기록한다.</p>
+    </details>
+  </div>
+  <p>이어서 읽기 · <a href="data-reconcile-advanced.html">두 원장 비교</a></p>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="test-fixture-builder-junior.html">초급 개발자판</a></p>
+  </footer>
+</main>
+</body>
+</html>

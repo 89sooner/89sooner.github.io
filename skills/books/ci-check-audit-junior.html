@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>초록색 CI에서 사라진 결제 검사 · ci-check-audit 초급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 개발과 검증</b><code>ci-check-audit</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>초록색 CI에서 사라진 결제 검사</h1>
+      <p>결제 금액 계산을 고치고 변경 요청을 올렸습니다. CI가 평소보다 금방 끝났지요. 전체 작업은 성공인데 결제 테스트의 실행 건수가 보이지 않습니다. 어디부터 볼까요?</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 286" role="img" aria-label="모니터에 녹색 성공 표시가 떴지만 돋보기 속 결제 검사는 건너뜀으로 표시됩니다." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="286" rx="0" fill="#CBEDDF" stroke="none" stroke-width="3"/><path d="M0 216H420V286H0Z" fill="#CCA47F" stroke="none" stroke-width="3"/><path d="M0 216H420" fill="none" stroke="#22334B" stroke-width="3"/><rect x="169" y="195" width="68" height="53" rx="4" fill="#91A7CB" stroke="#22334B" stroke-width="3"/><rect x="132" y="240" width="142" height="12" rx="6" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><rect x="46" y="28" width="314" height="185" rx="15" fill="#22334B" stroke="#22334B" stroke-width="3"/><rect x="57" y="39" width="292" height="153" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><circle cx="202" cy="202" r="4" fill="#FFD063" stroke="none" stroke-width="3"/><circle cx="111" cy="85" r="23" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><path d="M100 85l9 8l15 -16" fill="none" stroke="#22334B" stroke-width="5"/><text x="206" y="90" text-anchor="middle" font-size="23" style="font-weight:700" fill="#22334B">작업 성공</text><path d="M83 120H316" fill="none" stroke="#9EAFBF" stroke-width="2"/><text x="143" y="158" text-anchor="middle" font-size="20" style="font-weight:700" fill="#22334B">결제 검사</text><path d="M303 191l61 59" fill="none" stroke="#22334B" stroke-width="21"/><circle cx="278" cy="158" r="57" fill="#FFF8D8" stroke="#22334B" stroke-width="7"/><text x="278" y="166" text-anchor="middle" font-size="22" style="font-weight:700" fill="#22334B">건너뜀</text><g transform="translate(386 92) scale(1) rotate(0)"><path d="M0 -15 Q1 -2 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -2 0 -15Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+      </svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>조건문이 고른 길을 그려요</h2>
+      <p>GitHub Actions에서 한 작업은 여러 단계로 구성됩니다. 여기서는 모든 변경에 문법 검사를 하고, 결제 폴더가 바뀔 때만 결제 테스트 단계를 실행합니다.</p>
+      <p>팀은 공용 가격 모듈이 달라져도 결제 테스트를 요구합니다. 그런데 공용 파일만 바뀌면 설정의 실행 조건은 거짓입니다. 다른 단계가 모두 성공하면 작업이 초록색으로 끝날 수 있어요.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" role="img" aria-label="공용 가격 파일이 바뀌면 문법 검사는 실행되지만 결제 폴더를 조건으로 둔 결제 검사는 생략됩니다." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="62" y="14" width="296" height="65" rx="11" fill="#FFD063" stroke="#22334B" stroke-width="2"/><text x="210.0" y="43.5" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">공용 가격 파일 수정</text><text x="210.0" y="65.5" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">shared/prices.py</text><path d="M210 80v23H106M210 103H314" fill="none" stroke="#22334B" stroke-width="3"/><g transform="translate(106 103) scale(1) rotate(0)"><path d="M0 0v21m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(314 103) scale(1) rotate(0)"><path d="M0 0v21m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <rect x="13" y="130" width="186" height="70" rx="11" fill="#87BFFB" stroke="#22334B" stroke-width="2"/><text x="106.0" y="162.0" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">문법 검사</text><text x="106.0" y="184.0" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">항상 실행</text><rect x="221" y="130" width="186" height="70" rx="11" fill="#C1B2FF" stroke="#22334B" stroke-width="2"/><text x="314.0" y="162.0" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">결제 검사</text><text x="314.0" y="184.0" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">결제 폴더만</text><g transform="translate(106 201) scale(1) rotate(0)"><path d="M0 0v25m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(314 201) scale(1) rotate(0)"><path d="M0 0v25m-6 -8l6 8l6 -8" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <rect x="13" y="232" width="186" height="50" rx="12" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><text x="106" y="263" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">실행 후 성공</text><rect x="221" y="232" width="186" height="50" rx="12" fill="#FF916B" stroke="#22334B" stroke-width="3"/><text x="314" y="263" text-anchor="middle" font-size="18" style="font-weight:700" fill="#22334B">건너뜀</text>
+      </svg>
+      <p class="takeaway">오른쪽 단계가 실행될 조건과 팀이 요구한 조건을 나란히 적어 보세요. 공용 파일만 고친 경우가 빠집니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="사례의 세 가지 관찰">
+    <li><span>팀의 약속</span><b>결제 검사 필수</b></li>
+    <li><span>실제 기록</span><b>건너뜀</b></li>
+    <li><span>작업 전체</span><b>성공</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>생략과 실패를 구분하세요</h2>
+      <p>설정은 가능한 경로를 보여 줍니다. 같은 커밋의 같은 실행 기록에서 단계 이름과 상태까지 찾아야 실제 생략을 확인할 수 있습니다. 기록이 없다면 판정을 보류하고 필요한 기록을 요청하세요.</p>
+    </div>
+    <figure class="screen"><b>가상 실행 17 · 결제 단계</b><code>변경  shared/prices.py
+문법  success
+<span>결제  skipped</span>
+전체  success</code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$ci-check-audit 공용 가격 파일이나 결제 폴더 변경 때 결제 검사는 필수야. 제공한 설정과 같은 커밋의 실행 기록에서 누락 경로를 찾고, 바꿀 조건과 검증 사례를 제안해 줘. 설정 수정과 재실행은 하지 마.</p>
+  </section>
+  <details>
+    <summary>작업이 초록색이고 결제 단계도 성공으로 표시되면 충분할까요?</summary>
+    <p>단계 오류를 허용했을 수도 있어요. 원본 결과와 최종 표시를 대조하고, 실제로 실행한 명령과 종료 코드, 테스트 건수도 확인하세요.</p>
+  </details>
+  <p>이어서 읽기 · <a href="verify-digest-junior.html">실행 로그 읽기</a></p>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="ci-check-audit-eli5.html">다섯 살 버전</a></p>
+  </footer>
+</main>
+</body>
+</html>

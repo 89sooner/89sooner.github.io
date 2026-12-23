@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>응답을 읽는 순간 깨지는 계약 · contract-test-implementation 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture g rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>contract-test-implementation</code></div>
+      <h1>응답을 읽는 순간 깨지는 계약</h1>
+      <p>서버가 주문 001의 금액을 1,200원에서 120,000원으로 잘못 보냈다. JSON은 유효하고 금액도 정수다. 명세의 자료형 검사는 통과한다. 실제 소비자가 지켜야 할 값은 어디에서 검증할까?</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+      <svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 290" role="img" aria-label="정수형 검사만으로 구분하기 어려운 1200과 120000을 원래 주문의 금액과 대조한다." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="290" rx="15" fill="#132F44" stroke="none" stroke-width="3"/><path d="M20 56h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 78h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 100h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 122h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 144h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 166h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 188h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 210h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 232h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 254h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 276h380" fill="none" stroke="#2A465A" stroke-width="1"/><text x="210" y="36" text-anchor="middle" font-size="18" style="font-weight:700" fill="#CEF1F8">GET /orders/001</text><rect x="43" y="67" width="334" height="58" rx="12" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><text x="210" y="103" text-anchor="middle" font-size="22" style="font-weight:700" fill="#22334B">amountWon  ·  정수</text><path d="M210 128v22H108v28M210 150H312v28" fill="none" stroke="#FFFEF5" stroke-width="3"/><rect x="15" y="179" width="186" height="76" rx="11" fill="#74D8BB" stroke="#22334B" stroke-width="2"/><text x="108.0" y="214.0" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">1,200원</text><text x="108.0" y="236.0" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">기대와 일치</text><rect x="219" y="179" width="186" height="76" rx="11" fill="#FF916B" stroke="#22334B" stroke-width="2"/><text x="312.0" y="214.0" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">120,000원</text><text x="312.0" y="236.0" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">100배 차이</text>
+      </svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>응답과 소비자 결과를 함께 관찰한다</h2>
+      <p>계약의 기준은 승인된 요청과 기대 결과다. 주문 001에 1,200원을 고정하고 HTTP 상태, 미디어 유형, 필수 필드와 단위를 기록한다. 공급자 명세와 소비자 요구가 다르면 차이를 남기고 어느 쪽을 바꿀지 보류한다.</p>
+      <p>합성 응답은 전송 계층에 넣는다. 소비자가 쓰는 디코더와 변환 함수를 실행하고 최종 주문 번호와 금액을 확인한다. 인위적으로 틀린 응답이 올바른 검증문에 걸리는지 확인하고 허용된 필드가 추가된 응답도 유지한다.</p>
+      <p>404는 오류 코드를 함께 확인한다. 오류 객체를 빈 주문으로 바꾸면 이후 단계에서 정상 주문과 구별하기 어렵다.</p>
+    </div>
+    <figure class="map">
+      <svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 400" role="img" aria-label="승인된 기대 값과 전송한 JSON을 분리한다. 성공 주문 및 주문 없음 오류를 구분해서 소비자 결과와 비교한다." stroke-linecap="round" stroke-linejoin="round">
+        <path d="M316 80v36M316 188v17H105v17M316 205v17" fill="none" stroke="var(--wire)" stroke-width="3"/><path d="M105 294v13H316v-13M210 307v12" fill="none" stroke="var(--wire)" stroke-width="3"/><path d="M105 80v26H31v94H105v22" fill="none" stroke="var(--wire)" stroke-width="3"/><g class="port"><rect x="10" y="8" width="190" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="105.0" y="38" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">승인된 예시</text><text x="105.0" y="63" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">번호와 금액</text></g>
+        <g class="unit"><rect x="222" y="8" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="316.0" y="38" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">합성 응답</text><text x="316.0" y="63" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">상태와 JSON</text></g>
+        <g class="unit"><rect x="222" y="116" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="316.0" y="146" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">소비자 코드</text><text x="316.0" y="171" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">디코더와 오류 처리</text></g>
+        <g class="end"><rect x="10" y="222" width="190" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="105.0" y="252" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">200 · 주문</text><text x="105.0" y="277" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">001과 1,200원</text></g>
+        <g class="port"><rect x="222" y="222" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="316.0" y="252" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">404 · 오류</text><text x="316.0" y="277" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">주문 객체 없음</text></g>
+        <g class="end"><rect x="43" y="319" width="334" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="210.0" y="349" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">기대 결과와 대조</text><text x="210.0" y="374" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">잘못된 입력은 원인별로 확인</text></g>
+      </svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>같은 소비자에 정상과 결함 사례를 넣는다</h2>
+    <p class="hint">독립 예제를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>로 실행한다. 가상 자료와 표준 라이브러리만 사용한다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">import json
+
+def consume(status, body):
+    row = json.loads(body)
+    if status == 404 and row.get("code") == "ORDER_NOT_FOUND":
+        return ("주문 없음",)
+    if status != 200:
+        return ("상태 오류",)
+    if "id" not in row:
+        return ("누락",)
+    if row["id"] is None:
+        return ("null",)
+    if type(row["id"]) is not str:
+        return ("번호 형식",)
+    if type(row.get("amountWon")) is not int:
+        return ("금액 형식",)
+    return ("주문", row["id"], row["amountWon"])
+
+base = {"id": "001", "amountWon": 1200}
+expected = ("주문", "001", 1200)
+cases = [
+    ("정상", 200, base, expected),
+    ("추가", 200, dict(base, note="ok"), expected),
+    ("누락", 200, {"amountWon": 1200}, ("누락",)),
+    ("빈값", 200, dict(base, id=None), ("null",)),
+    ("숫자", 200, dict(base, id=1), ("번호 형식",)),
+    ("오류", 404, {"code": "ORDER_NOT_FOUND"}, ("주문 없음",)),
+]
+for name, status, payload, wanted in cases:
+    actual = consume(status, json.dumps(payload))
+    assert actual == wanted
+    print(name, *actual)
+
+changed = dict(base, amountWon=120000)
+result = consume(200, json.dumps(changed))
+assert result[:2] == expected[:2]
+assert result[2] != expected[2]
+print("금액 불일치", expected[2], result[2])</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">정상 주문 001 1200
+추가 주문 001 1200
+누락 누락
+빈값 null
+숫자 번호 형식
+오류 주문 없음
+금액 불일치 1200 120000</code>
+    <p>마지막 사례는 형식 검사를 통과한 잘못된 금액을 의도적으로 넣은 대조군이다. 실제 후보가 이 값을 보내면 계약 테스트는 기대 금액과의 동등 비교에서 실패해야 한다.</p>
+    <p>실습의 작은 소비자는 JSON 객체만 다룬다. 실제 적용 시 저장소의 소비자 진입점과 헤더 검사를 통과시킨다. 합성 자료만으로 서버 응답을 보장할 수 없으므로 서버 검증이 필요하면 허용된 격리 환경에서 같은 입력과 검증문을 사용한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$contract-test-implementation 주문 001의 승인 예시를 기준으로 실제 소비자 디코더를 호출하는 테스트를 작성해 줘. 200 응답의 번호 형식과 금액 단위, 누락과 null, 404 오류 코드를 각각 검증해 줘. 합성 응답만 쓰고 운영 구현은 바꾸지 마.</p>
+    <details>
+      <summary>소비자가 숫자 1을 문자열로 바꾸면 충분할까?</summary>
+      <p>문자열 1과 001이 다른 주문을 가리킬 수 있다. 원본 형식과 변환된 값 모두를 확인하고 승인된 규칙 없이 0을 붙이지 않는다.</p>
+    </details>
+  </div>
+  <p>이어서 읽기 · <a href="api-compat-check-advanced.html">API 호환성 대조</a></p>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="contract-test-implementation-junior.html">초급 개발자판</a></p>
+  </footer>
+</main>
+</body>
+</html>

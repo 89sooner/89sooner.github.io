@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>씨앗 가게 연습 날 · test-fixture-builder</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--mint);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">test-fixture-builder 스킬 · 다섯 살 버전</p>
+    <h1>씨앗 가게 연습 날</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="병아리 곁에 하트 화분과 달 화분이 있어요. 하트에는 새싹 둘, 달에는 하나가 자라요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#FDEBBC" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#C7E495" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(92 136) scale(1.28) rotate(0)"><path d="M-21 47v17M21 47v17" fill="none" stroke="#22334B" stroke-width="13"/><path d="M-25 6q-13 6 -18 26q-1 13 12 8l15 -13M25 6q13 6 18 26q1 13 -12 8l-15 -13" fill="#FFD063" stroke="#22334B" stroke-width="3"/><rect x="-29" y="1" width="58" height="54" rx="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><path d="M-13 7v17h26V7M-16 55V37h32v18" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><path d="M-9 -39q-14 -42 10 -20q20 -25 13 8l-7 11" fill="#FF916B" stroke="#22334B" stroke-width="3"/><rect x="-47" y="-53" width="94" height="72" rx="33" fill="#FFD063" stroke="#22334B" stroke-width="3"/><circle cx="-18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="-30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><path d="M-9 -10L0 -15L9 -10L0 -3Z" fill="#FF9449" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(235 139) scale(1) rotate(0)"><path d="M-46 0l12 61h68L46 0Z" fill="#E89765" stroke="#22334B" stroke-width="3"/><rect x="-55" y="-9" width="110" height="19" rx="6" fill="#FFB88D" stroke="#22334B" stroke-width="3"/><g transform="translate(0 34) scale(0.87) rotate(0)"><path d="M0 -13Q-22 -30 -17 -4L0 15L17 -4Q22 -30 0 -13Z" fill="#FF916B" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(-21.0 -7) scale(1) rotate(0)"><path d="M0 0v-36M0 -21q-20 0 -19 -19q17 -2 19 19q0 -28 17 -28q5 19 -17 28Z" fill="#B8DE8F" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(21.0 -7) scale(1) rotate(0)"><path d="M0 0v-36M0 -21q-20 0 -19 -19q17 -2 19 19q0 -28 17 -28q5 19 -17 28Z" fill="#B8DE8F" stroke="#22334B" stroke-width="3"/></g>
+        </g>
+        <g transform="translate(351 139) scale(1) rotate(0)"><path d="M-46 0l12 61h68L46 0Z" fill="#E89765" stroke="#22334B" stroke-width="3"/><rect x="-55" y="-9" width="110" height="19" rx="6" fill="#FFB88D" stroke="#22334B" stroke-width="3"/><g transform="translate(0 34) scale(0.87) rotate(0)"><path d="M4 -19A19 19 0 1 0 16 10A17 17 0 0 1 4 -19Z" fill="#C1B2FF" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(0.0 -7) scale(1) rotate(0)"><path d="M0 0v-36M0 -21q-20 0 -19 -19q17 -2 19 19q0 -28 17 -28q5 19 -17 28Z" fill="#B8DE8F" stroke="#22334B" stroke-width="3"/></g>
+        </g>
+        <g transform="translate(169 66) scale(1) rotate(0)"><path d="M0 -15 Q1 -2 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -2 0 -15Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        <g transform="translate(312 50) scale(0.75) rotate(0)"><path d="M0 -15 Q1 -2 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -2 0 -15Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+      </svg>
+    </figure>
+    <p class="lead">병아리가 종이 씨앗으로 가게 놀이를 해요. 잠깐 쉬었다가 다시 시작해도 씨앗을 꼭 맞게 나눠 줄 수 있을까요?</p>
+  </header>
+  <ol class="pages">
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="하트 쪽지에는 씨앗 두 알, 달 쪽지에는 한 알을 그렸어요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#FDEBBC" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#C7E495" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(86 147) scale(1) rotate(0)"><path d="M-21 47v17M21 47v17" fill="none" stroke="#22334B" stroke-width="13"/><path d="M-25 6q-13 6 -18 26q-1 13 12 8l15 -13M25 6q13 6 18 26q1 13 -12 8l-15 -13" fill="#FFD063" stroke="#22334B" stroke-width="3"/><rect x="-29" y="1" width="58" height="54" rx="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><path d="M-13 7v17h26V7M-16 55V37h32v18" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><path d="M-9 -39q-14 -42 10 -20q20 -25 13 8l-7 11" fill="#FF916B" stroke="#22334B" stroke-width="3"/><rect x="-47" y="-53" width="94" height="72" rx="33" fill="#FFD063" stroke="#22334B" stroke-width="3"/><circle cx="-18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="-30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><path d="M-9 -10L0 -15L9 -10L0 -3Z" fill="#FF9449" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(209 126) scale(1.36) rotate(-6)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M0 -13Q-22 -30 -17 -4L0 15L17 -4Q22 -30 0 -13Z" fill="#FF916B" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(-9.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        <g transform="translate(9.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+        <g transform="translate(334 124) scale(1.36) rotate(7)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M4 -19A19 19 0 1 0 16 10A17 17 0 0 1 4 -19Z" fill="#C1B2FF" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(0.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+      </svg>
+      </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>먼저 답을 그려요</h2>
+        <p class="say">하트 화분에는 씨앗 두 알, 달 화분에는 한 알. 병아리가 가게를 열기 전에 답을 그려 두었어요.</p>
+        <p class="grown"><b>어른 말로</b>진짜 손님 자료를 쓰지 않고 작은 연습 자료를 만들어요. 맞는 답은 확인하려는 프로그램과 따로 정해요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="별 그림 쪽지 두 장을 빨간 집게로 모아 두었어요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#FDEBBC" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#C7E495" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(66 136) scale(0.96) rotate(-9)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M0 -13Q-22 -30 -17 -4L0 15L17 -4Q22 -30 0 -13Z" fill="#FF916B" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(-9.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        <g transform="translate(9.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+        <g transform="translate(147 134) scale(0.96) rotate(4)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M4 -19A19 19 0 1 0 16 10A17 17 0 0 1 4 -19Z" fill="#C1B2FF" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(0.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+        <rect x="204" y="58" width="189" height="149" rx="12" fill="#FFCFB5" stroke="#22334B" stroke-width="3"/><g transform="translate(263 131) scale(1.08) rotate(-4)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M0 -19L6 -6L20 -5L9 5L12 18L0 11L-12 18L-9 5L-20 -5L-6 -6Z" fill="#FFD063" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(0.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+        <g transform="translate(337 128) scale(1.08) rotate(8)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M0 -19L6 -6L20 -5L9 5L12 18L0 11L-12 18L-9 5L-20 -5L-6 -6Z" fill="#FFD063" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(0.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+        <rect x="278" y="42" width="44" height="48" rx="9" fill="#FF916B" stroke="#22334B" stroke-width="3"/><circle cx="300" cy="59" r="7" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/>
+      </svg>
+      </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>똑같은 별이 두 장</h2>
+        <p class="say">별 화분 쪽지가 두 장 더 왔어요. “우리 가게 약속은 같은 이름이 두 번 오면 둘 다 기다리기!” 두 장을 집게로 꼭 집었어요.</p>
+        <p class="grown"><b>어른 말로</b>같은 번호가 반복되면 어느 줄을 받을지 먼저 정해요. 이번 연습에서는 겹친 줄을 모두 빼기로 했어요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="하트 화분에는 새싹 둘이 자랐고 달 화분에는 아직 아무것도 없어요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#FDEBBC" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#C7E495" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(83 145) scale(1) rotate(0)"><path d="M-21 47v17M21 47v17" fill="none" stroke="#22334B" stroke-width="13"/><path d="M-25 6q-13 6 -18 26q-1 13 12 8l15 -13M25 6q13 6 18 26q1 13 -12 8l-15 -13" fill="#FFD063" stroke="#22334B" stroke-width="3"/><rect x="-29" y="1" width="58" height="54" rx="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><path d="M-13 7v17h26V7M-16 55V37h32v18" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><path d="M-9 -39q-14 -42 10 -20q20 -25 13 8l-7 11" fill="#FF916B" stroke="#22334B" stroke-width="3"/><rect x="-47" y="-53" width="94" height="72" rx="33" fill="#FFD063" stroke="#22334B" stroke-width="3"/><circle cx="-18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="-30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><path d="M-9 -10L0 -15L9 -10L0 -3Z" fill="#FF9449" stroke="#22334B" stroke-width="3"/></g>
+        <text x="123" y="72" text-anchor="middle" font-size="22" style="font-weight:700" fill="#22334B">Z</text><text x="150" y="49" text-anchor="middle" font-size="27" style="font-weight:700" fill="#22334B">Z</text><g transform="translate(218 140) scale(1) rotate(0)"><path d="M-46 0l12 61h68L46 0Z" fill="#E89765" stroke="#22334B" stroke-width="3"/><rect x="-55" y="-9" width="110" height="19" rx="6" fill="#FFB88D" stroke="#22334B" stroke-width="3"/><g transform="translate(0 34) scale(0.87) rotate(0)"><path d="M0 -13Q-22 -30 -17 -4L0 15L17 -4Q22 -30 0 -13Z" fill="#FF916B" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(-21.0 -7) scale(1) rotate(0)"><path d="M0 0v-36M0 -21q-20 0 -19 -19q17 -2 19 19q0 -28 17 -28q5 19 -17 28Z" fill="#B8DE8F" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(21.0 -7) scale(1) rotate(0)"><path d="M0 0v-36M0 -21q-20 0 -19 -19q17 -2 19 19q0 -28 17 -28q5 19 -17 28Z" fill="#B8DE8F" stroke="#22334B" stroke-width="3"/></g>
+        </g>
+        <g transform="translate(347 140) scale(1) rotate(0)"><path d="M-46 0l12 61h68L46 0Z" fill="#E89765" stroke="#22334B" stroke-width="3"/><rect x="-55" y="-9" width="110" height="19" rx="6" fill="#FFB88D" stroke="#22334B" stroke-width="3"/><g transform="translate(0 34) scale(0.87) rotate(0)"><path d="M4 -19A19 19 0 1 0 16 10A17 17 0 0 1 4 -19Z" fill="#C1B2FF" stroke="#22334B" stroke-width="3"/></g>
+        </g>
+        <circle cx="215" cy="58" r="20" fill="none" stroke="#1A7461" stroke-width="5"/>
+      </svg>
+      </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>하트까지 하고 낮잠</h2>
+        <p class="say">하트 화분에 두 알을 넣고 쪽지에 동그라미를 그렸어요. 꼬박꼬박, 병아리가 잠이 들었어요.</p>
+        <p class="grown"><b>어른 말로</b>작업이 중간에 멈춘 장면도 미리 준비해요. 어디까지 저장됐는지 적어 두세요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="하트는 두 알, 달은 한 알로 처음 그려 둔 답과 각 화분이 맞아요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#FDEBBC" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#C7E495" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(73 84) scale(0.86) rotate(-5)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M0 -13Q-22 -30 -17 -4L0 15L17 -4Q22 -30 0 -13Z" fill="#FF916B" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(-9.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        <g transform="translate(9.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+        <g transform="translate(146 142) scale(1) rotate(0)"><path d="M-46 0l12 61h68L46 0Z" fill="#E89765" stroke="#22334B" stroke-width="3"/><rect x="-55" y="-9" width="110" height="19" rx="6" fill="#FFB88D" stroke="#22334B" stroke-width="3"/><g transform="translate(0 34) scale(0.87) rotate(0)"><path d="M0 -13Q-22 -30 -17 -4L0 15L17 -4Q22 -30 0 -13Z" fill="#FF916B" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(-21.0 -7) scale(1) rotate(0)"><path d="M0 0v-36M0 -21q-20 0 -19 -19q17 -2 19 19q0 -28 17 -28q5 19 -17 28Z" fill="#B8DE8F" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(21.0 -7) scale(1) rotate(0)"><path d="M0 0v-36M0 -21q-20 0 -19 -19q17 -2 19 19q0 -28 17 -28q5 19 -17 28Z" fill="#B8DE8F" stroke="#22334B" stroke-width="3"/></g>
+        </g>
+        <g transform="translate(269 81) scale(0.86) rotate(6)"><rect x="-36" y="-47" width="72" height="94" rx="8" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(0 -13) scale(1) rotate(0)"><path d="M4 -19A19 19 0 1 0 16 10A17 17 0 0 1 4 -19Z" fill="#C1B2FF" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(0.0 22) scale(1) rotate(0)"><path d="M-6 1q0 -8 10 -13q10 30 -10 13Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+        </g>
+        <g transform="translate(342 142) scale(1) rotate(0)"><path d="M-46 0l12 61h68L46 0Z" fill="#E89765" stroke="#22334B" stroke-width="3"/><rect x="-55" y="-9" width="110" height="19" rx="6" fill="#FFB88D" stroke="#22334B" stroke-width="3"/><g transform="translate(0 34) scale(0.87) rotate(0)"><path d="M4 -19A19 19 0 1 0 16 10A17 17 0 0 1 4 -19Z" fill="#C1B2FF" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(0.0 -7) scale(1) rotate(0)"><path d="M0 0v-36M0 -21q-20 0 -19 -19q17 -2 19 19q0 -28 17 -28q5 19 -17 28Z" fill="#B8DE8F" stroke="#22334B" stroke-width="3"/></g>
+        </g>
+        <g transform="translate(206 48) scale(1) rotate(0)"><path d="M0 -15 Q1 -2 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -2 0 -15Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+      </svg>
+      </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>다시 열어도 딱 세 알</h2>
+        <p class="say">“하트는 벌써 줬지!” 달 화분에만 한 알을 넣었어요. 쪽지랑 나란히 보니 하트에 둘, 달에 하나. 딱 맞아요!</p>
+        <p class="grown"><b>어른 말로</b>모두 더한 값이 맞아도 엉뚱한 곳에 들어갔을 수 있어요. 처음 정한 답과 한 곳씩 맞춰 봐요.</p>
+      </div>
+    </li>
+  </ol>
+  <section class="ask">
+    <h2>함께 생각해 봐요</h2>
+    <p>하트에 한 알, 달에 두 알을 놓아도 세 알이에요. 답이 맞을까요?</p>
+    <details>
+      <summary>친구의 대답 듣기</summary>
+      <p>“하트가 하나 모자라! 달 쪽에 하나가 더 있네. 처음 그린 답이랑 하나씩 비교해 보자.”</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>이어서 읽기 · <a href="test-fixture-builder-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

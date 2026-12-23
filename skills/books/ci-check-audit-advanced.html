@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>실패가 성공으로 바뀌는 두 지점 · ci-check-audit 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture g rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>ci-check-audit</code></div>
+      <h1>실패가 성공으로 바뀌는 두 지점</h1>
+      <p>테스트 도구는 실패를 알렸는데 작업이 초록색이다. 파이프에서 원본 종료 코드가 사라졌을까? 아니면 단계가 실패했고 그 뒤 오류 허용 규칙이 적용됐을까? 두 경우 모두 수정해야 할 위치를 알아내려면 명령부터 최종 작업까지 추적해야 한다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+      <svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 290" role="img" aria-label="도구 종료 1이 셸에서 0으로 바뀌는 경로와 단계 실패가 오류 허용 뒤 성공으로 바뀌는 경로를 나란히 비교한다." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="290" rx="15" fill="#132F44" stroke="none" stroke-width="3"/><path d="M20 56h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 78h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 100h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 122h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 144h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 166h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 188h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 210h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 232h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 254h380" fill="none" stroke="#2A465A" stroke-width="1"/><path d="M20 276h380" fill="none" stroke="#2A465A" stroke-width="1"/><text x="210" y="36" text-anchor="middle" font-size="18" style="font-weight:700" fill="#CEF1F8">도구 실패가 가려지는 경로</text><rect x="15" y="65" width="185" height="67" rx="11" fill="#FFD063" stroke="#22334B" stroke-width="2"/><text x="107.5" y="95.5" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">파이프 마지막</text><text x="107.5" y="117.5" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">후처리 종료 0</text><rect x="220" y="65" width="185" height="67" rx="11" fill="#FF916B" stroke="#22334B" stroke-width="2"/><text x="312.5" y="95.5" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">오류 허용</text><text x="312.5" y="117.5" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">단계 실패</text><g transform="translate(107 136) scale(1) rotate(0)"><path d="M0 0v35m-6 -8l6 8l6 -8" fill="none" stroke="#FFFEF5" stroke-width="3"/></g>
+        <g transform="translate(313 136) scale(1) rotate(0)"><path d="M0 0v35m-6 -8l6 8l6 -8" fill="none" stroke="#FFFEF5" stroke-width="3"/></g>
+        <rect x="15" y="177" width="185" height="75" rx="11" fill="#74D8BB" stroke="#22334B" stroke-width="2"/><text x="107.5" y="211.5" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">셸 종료 0</text><text x="107.5" y="233.5" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">단계 성공</text><rect x="220" y="177" width="185" height="75" rx="11" fill="#74D8BB" stroke="#22334B" stroke-width="2"/><text x="312.5" y="211.5" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">셸 종료 1</text><text x="312.5" y="233.5" text-anchor="middle" font-size="16" style="font-weight:700" fill="#22334B">최종 성공</text>
+      </svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>검사 결과와 전달 과정을 따로 읽는다</h2>
+      <p>필수 단계를 실행해야 하는 변경인지부터 확인한다. 이벤트 필터로 워크플로 전체가 빠진 경우와 조건문으로 특정 단계만 빠진 경우에는 서로 다른 기록이 남는다. 기록이 없으면 생략 여부를 단정할 수 없다.</p>
+      <p>실행됐다면 실제 셸 옵션을 확인한다. Bash에서 <code>pipefail</code>이 꺼져 있고 첫 명령이 실패해도 마지막 명령이 성공하면 파이프는 0을 반환한다. 단계에 도달한 값부터 성공이다. 이 경우 단계의 오류 허용을 없애도 검사가 실패로 보이지 않는다.</p>
+      <p>반대로 셸이 1을 전달했다면 GitHub Actions 단계의 <code>outcome</code>은 실패다. <code>continue-on-error</code>가 적용되면 <code>conclusion</code>은 성공일 수 있다. 이후 집계 단계가 원래 실패를 복원하는지도 추적한다.</p>
+    </div>
+    <figure class="map">
+      <svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 400" role="img" aria-label="실제 테스트 종료, 파이프 반환, 단계 결과 보정, 최종 작업까지 실패 전달 여부를 확인한다." stroke-linecap="round" stroke-linejoin="round">
+        <path d="M210 78v13H104v17M210 91H316v17" fill="none" stroke="var(--wire)" stroke-width="3"/><path d="M104 180v32M316 180v32" fill="none" stroke="var(--wire)" stroke-width="3"/><path d="M104 284v13H316v-13M210 297v19" fill="none" stroke="var(--wire)" stroke-width="3"/><g class="unit"><rect x="45" y="6" width="330" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="210.0" y="36" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">테스트 실행</text><text x="210.0" y="61" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">원본 종료 코드 1</text></g>
+        <g class="port"><rect x="10" y="108" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="104.0" y="138" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">후처리 결과만</text><text x="104.0" y="163" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">셸 종료 0</text></g>
+        <g class="port"><rect x="222" y="108" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="316.0" y="138" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">실패 전달</text><text x="316.0" y="163" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">셸 종료 1</text></g>
+        <g class="unit"><rect x="10" y="212" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="104.0" y="242" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">단계 성공</text><text x="104.0" y="267" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">outcome 성공</text></g>
+        <g class="unit"><rect x="222" y="212" width="188" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="316.0" y="242" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">단계 오류 허용</text><text x="316.0" y="267" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">outcome 실패</text></g>
+        <g class="end"><rect x="42" y="316" width="336" height="72" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="210.0" y="346" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">두 경로의 최종 표시</text><text x="210.0" y="371" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">추가 집계가 없으면 성공</text></g>
+      </svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>같은 실패에 두 옵션을 바꿔 본다</h2>
+    <p class="hint">독립 예제를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>로 실행한다. 가상 자료와 표준 라이브러리만 사용한다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">def trace(test_exit, pipefail, tolerate, restore):
+    # 후처리는 항상 성공하고 검사는 한 번 실행된다.
+    shell_exit = test_exit if pipefail else 0
+    outcome = "실패" if shell_exit else "성공"
+    conclusion = "성공" if tolerate else outcome
+    job = outcome if restore else conclusion
+    return shell_exit, outcome, conclusion, job
+
+cases = [
+    ("파이프", 1, False, False, False,
+     (0, "성공", "성공", "성공")),
+    ("허용", 1, True, True, False,
+     (1, "실패", "성공", "성공")),
+    ("복원", 1, True, True, True,
+     (1, "실패", "성공", "실패")),
+    ("필수", 1, True, False, False,
+     (1, "실패", "실패", "실패")),
+    ("정상", 0, True, False, False,
+     (0, "성공", "성공", "성공")),
+]
+for name, rc, strict, allow, restore, expected in cases:
+    actual = trace(rc, strict, allow, restore)
+    assert actual == expected
+    print(name, *actual)</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">파이프 0 성공 성공 성공
+허용 1 실패 성공 성공
+복원 1 실패 성공 실패
+필수 1 실패 실패 실패
+정상 0 성공 성공 성공</code>
+    <p>각 줄은 셸 종료 코드, 단계 원본 결과, 오류 허용 후 결과, 최종 작업 상태 순이다. 복원 사례는 뒤 단계에서 원본 결과를 읽어 실패를 다시 보고하도록 명시한 경우다. 첫 사례에서는 그 단계가 읽을 값도 성공이다.</p>
+    <p>실습은 명령 두 개와 한 작업을 모델링한다. 셸이나 CI를 실행하지 않는다. 실제 점검에서는 같은 커밋·이벤트·시도·행렬 조합의 원본 명령과 로그를 확인한다. 원본 종료 코드가 없으면 집계 상태로 채워 넣지 않는다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$ci-check-audit 필수 주문 검사에서 실제 셸 옵션, 파이프의 종료 상태, 단계 오류 허용과 후속 집계를 추적해 줘. 설정상 가능한 경로와 같은 실행에서 관측한 결과를 구분하고 근거가 빠진 곳을 밝혀 줘. 실행이나 수정은 하지 마.</p>
+    <details>
+      <summary>행렬의 한 조합에서만 실패를 허용한다면?</summary>
+      <p>그 조합이 승인된 실험 대상인지 먼저 확인한다. 필수 조합이 생략됐거나 취소됐는지도 따로 보며, 다른 조합의 성공으로 빠진 실행을 채우지 않는다.</p>
+    </details>
+  </div>
+  <p>이어서 읽기 · <a href="verify-digest-advanced.html">로그 판정의 경계</a></p>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="ci-check-audit-junior.html">초급 개발자판</a></p>
+  </footer>
+</main>
+</body>
+</html>

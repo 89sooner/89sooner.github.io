@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>초록 깃발과 빈 도장 칸 · ci-check-audit</title>
+<style>
+/* layout: a tall picture book. one big drawing and one short sentence per page,
+   sides alternating; on phones the drawing stacks over the words */
+:root{
+  --paper:#F6F8FC; --scene:#E4ECF8; --panel:#FFFFFF; --ink:#1F2A44; --muted:#53617F; --line:#C5D3EA;
+  --pencil:#F5B82E; --on-pencil:#1F2A44; --stamp:#D93A32; --robo-a:#F08A4B; --robo-b:#3BA99C; --sky:#7FB0E8;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --gap-page:clamp(3rem,8vw,5.5rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+    --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121829; --scene:#1A2238; --panel:#232D49; --ink:#EAF0FB; --muted:#A3B2D1; --line:#33415F;
+  --pencil:#F2BC45; --on-pencil:#1F2A44; --stamp:#FF6B61; --robo-a:#F2955A; --robo-b:#4CBDAE; --sky:#6C9FDD;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:1.125rem; line-height:1.65;
+  padding-inline:clamp(16px,4vw,40px);
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.book{
+  max-width:60rem; margin-inline:auto; padding-block:clamp(2rem,6vw,4rem);
+  display:flex; flex-direction:column; gap:var(--gap-page);
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; text-wrap:balance}
+p{margin:0}
+code{
+  font-family:var(--mono); font-size:.88em; white-space:normal; overflow-wrap:anywhere;
+  background:var(--scene); color:var(--ink); padding:.12em .4em; border-radius:6px;
+}
+
+/* drawings */
+.pic{margin:0; background:var(--scene); border-radius:28px; overflow:hidden; max-width:100%}
+.pic svg{display:block; width:100%; height:auto}
+/* cover */
+.cover{display:flex; flex-direction:column; gap:1.25rem}
+.eyebrow{font-family:var(--mono); font-size:.85rem; letter-spacing:.04em; color:var(--muted)}
+h1{font-size:clamp(2.6rem,8vw,4.4rem); line-height:1.08}
+.lead{font-size:clamp(1.3rem,3.2vw,1.7rem); line-height:1.5; max-width:38rem}
+
+/* the small print for grown-ups */
+.grown{
+  font-size:.95rem; line-height:1.6; color:var(--muted); max-width:38rem;
+  border-top:2px dashed var(--line); padding-top:.75rem;
+}
+.grown b{font-family:var(--display); font-weight:400; color:var(--ink); margin-right:.5em}
+
+/* pages */
+.pages{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--gap-page)}
+.page{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:clamp(1.25rem,4vw,3rem); align-items:center;
+}
+.page:nth-child(even) .pic{order:2}
+.words{display:flex; flex-direction:column; gap:.85rem; min-width:0}
+.no{
+  display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%;
+  background:var(--pencil); color:var(--on-pencil); border:3px solid var(--ink);
+  font-family:var(--display); font-size:1.35rem; line-height:1;
+}
+.words h2{font-size:clamp(1.75rem,4.4vw,2.5rem); line-height:1.2}
+.say{font-size:clamp(1.15rem,2.5vw,1.35rem); line-height:1.6}
+
+footer{font-size:.9rem; color:var(--muted); overflow-wrap:anywhere}
+footer a, .tools a{color:var(--ink); text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+h1,h2,.no,.grown b,summary{font-weight:700;letter-spacing:-.035em}
+h1{font-size:clamp(2.15rem,6.4vw,3.9rem);line-height:1.17}
+.words h2{font-size:clamp(1.65rem,3.5vw,2.2rem);line-height:1.32}
+.cover{gap:1rem}
+.pic{background:var(--tint);border:1px solid var(--line)}
+.pic svg{font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.cover .pic{margin-block:.5rem}
+.grown{font-size:1rem}
+.ask{padding:clamp(1.2rem,4vw,2rem);border-radius:24px;background:var(--tint);border:1px solid var(--line)}
+.ask h2{font-size:1.45rem;margin-bottom:.5rem}
+details{margin-top:1rem;border-radius:14px;background:var(--panel)}
+summary{cursor:pointer;padding:1rem}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details p{padding:0 1rem 1rem}
+footer{border-top:2px solid var(--line);padding-block:1.5rem}
+footer p+p{margin-top:.6rem}
+@media(max-width:720px){
+ .page{grid-template-columns:minmax(0,1fr)}
+ .page:nth-child(even) .pic{order:0}
+ .pic{border-radius:18px}
+}
+@media print{.page,header,.ask{break-inside:avoid}.book{gap:2rem}}
+:root{--tint:var(--scene);--accent:var(--mint);--peach:#FFB888;--mint:#70CEB5;--gold:#FFCC58;--lilac:#BBA4F4;--blue:#83B9F6;--pink:#FF9191}
+@supports(color:color-mix(in srgb,red,blue)){:root{--tint:color-mix(in srgb,var(--accent) 17%,var(--paper))}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="cover">
+    <p class="eyebrow">ci-check-audit 스킬 · 다섯 살 버전</p>
+    <h1>초록 깃발과 빈 도장 칸</h1>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="곰돌이가 초록 깃발 앞에서 도장 하나가 빠진 카드를 보고 있어요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#CDEBFB" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#B9E2A1" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(291 40) scale(1) rotate(0)"><path d="M0 0V152" fill="none" stroke="#22334B" stroke-width="6"/><path d="M0 3C40 -15 51 24 97 4L79 35L97 61C52 77 38 41 0 59Z" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><circle cx="0" cy="-5" r="7" fill="#FFD063" stroke="#22334B" stroke-width="3"/><path d="M27 22l9 11l18 -16" fill="none" stroke="#22334B" stroke-width="6"/></g>
+        <g transform="translate(88 132) scale(1.33) rotate(0)"><path d="M-21 47v17M21 47v17" fill="none" stroke="#22334B" stroke-width="13"/><path d="M-25 6q-13 6 -18 26q-1 13 12 8l15 -13M25 6q13 6 18 26q1 13 -12 8l-15 -13" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><rect x="-29" y="1" width="58" height="54" rx="16" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><path d="M-13 7v17h26V7M-16 55V37h32v18" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><circle cx="-36" cy="-47" r="17" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="36" cy="-47" r="17" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="-36" cy="-47" r="8" fill="#FF916B" stroke="none" stroke-width="3"/><circle cx="36" cy="-47" r="8" fill="#FF916B" stroke="none" stroke-width="3"/><rect x="-47" y="-53" width="94" height="72" rx="33" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="-18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="-30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="0" cy="-4" r="5" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><text x="52" y="-55" text-anchor="middle" font-size="28" style="font-weight:700" fill="#22334B">?</text></g>
+        <g transform="translate(213 142) scale(0.85) rotate(-7)"><rect x="-90" y="-58" width="180" height="116" rx="12" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><rect x="-35" y="-66" width="70" height="19" rx="7" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><rect x="-70" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/><g transform="translate(-39 5) scale(1.2) rotate(0)"><circle cx="0" cy="0" r="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/></g>
+        <rect x="9" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/></g>
+        <g transform="translate(233 46) scale(1) rotate(0)"><path d="M0 -15 Q1 -2 13 0 Q1 1 0 15 Q-1 1 -13 0 Q-1 -2 0 -15Z" fill="#FFD063" stroke="#22334B" stroke-width="2"/></g>
+      </svg>
+    </figure>
+    <p class="lead">숲속 소풍길 끝에 초록 깃발이 펄럭여요. 곰돌이가 도장을 다 모았을까요?</p>
+  </header>
+  <ol class="pages">
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="갈림길의 팻말에 동그라미와 세모가 그려져 있고 곰돌이의 카드 두 칸이 비어 있어요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#CDEBFB" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#B9E2A1" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(87 141) scale(1) rotate(0)"><path d="M-21 47v17M21 47v17" fill="none" stroke="#22334B" stroke-width="13"/><path d="M-25 6q-13 6 -18 26q-1 13 12 8l15 -13M25 6q13 6 18 26q1 13 -12 8l-15 -13" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><rect x="-29" y="1" width="58" height="54" rx="16" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><path d="M-13 7v17h26V7M-16 55V37h32v18" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><circle cx="-36" cy="-47" r="17" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="36" cy="-47" r="17" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="-36" cy="-47" r="8" fill="#FF916B" stroke="none" stroke-width="3"/><circle cx="36" cy="-47" r="8" fill="#FF916B" stroke="none" stroke-width="3"/><rect x="-47" y="-53" width="94" height="72" rx="33" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="-18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="-30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><path d="M-7 -6q7 10 14 0" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(190 151) scale(0.64) rotate(7)"><rect x="-90" y="-58" width="180" height="116" rx="12" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><rect x="-35" y="-66" width="70" height="19" rx="7" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><rect x="-70" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/><rect x="9" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/></g>
+        <rect x="311" y="51" width="15" height="149" rx="2" fill="#C58A56" stroke="#22334B" stroke-width="3"/><rect x="260" y="52" width="117" height="51" rx="12" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(290 78) scale(1) rotate(0)"><circle cx="0" cy="0" r="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(346 78) scale(1) rotate(0)"><path d="M0 -18L18 14H-18Z" fill="#FFD063" stroke="#22334B" stroke-width="3"/></g>
+      </svg>
+      </figure>
+      <div class="words">
+        <span class="no">1</span>
+        <h2>도장을 두 개 모아요</h2>
+        <p class="say">동그라미 언덕에 들르고, 세모 다리를 건너기로 했어요. 곰돌이는 도장 두 개를 꼭 받아 오기로 했지요.</p>
+        <p class="grown"><b>어른 말로</b>프로그램을 바꿀 때마다 꼭 확인할 일을 정해요. 여러 검사를 자동으로 돌리는 일을 CI라고 불러요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="동그라미 도장을 받은 곰돌이가 세모 다리 옆에 난 샛길을 봐요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#CDEBFB" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#B9E2A1" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><path d="M205 254Q300 169 369 95" fill="none" stroke="#FFFEF5" stroke-width="44"/><path d="M54 183Q124 92 214 176" fill="none" stroke="#AC603E" stroke-width="28"/><path d="M54 181Q124 90 214 174" fill="none" stroke="#FFD063" stroke-width="15"/><rect x="117" y="44" width="11" height="90" rx="3" fill="#CE9648" stroke="#22334B" stroke-width="3"/><rect x="94" y="31" width="58" height="50" rx="12" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><g transform="translate(123 55) scale(1) rotate(0)"><path d="M0 -18L18 14H-18Z" fill="#FFD063" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(267 139) scale(0.85) rotate(0)"><path d="M-21 47v17M21 47v17" fill="none" stroke="#22334B" stroke-width="13"/><path d="M-25 6q-13 6 -18 26q-1 13 12 8l15 -13M25 6q13 6 18 26q1 13 -12 8l-15 -13" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><rect x="-29" y="1" width="58" height="54" rx="16" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><path d="M-13 7v17h26V7M-16 55V37h32v18" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><circle cx="-36" cy="-47" r="17" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="36" cy="-47" r="17" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="-36" cy="-47" r="8" fill="#FF916B" stroke="none" stroke-width="3"/><circle cx="36" cy="-47" r="8" fill="#FF916B" stroke="none" stroke-width="3"/><rect x="-47" y="-53" width="94" height="72" rx="33" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="-18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="-30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><path d="M-7 -6q7 10 14 0" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(346 163) scale(0.61) rotate(-4)"><rect x="-90" y="-58" width="180" height="116" rx="12" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><rect x="-35" y="-66" width="70" height="19" rx="7" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><rect x="-70" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/><g transform="translate(-39 5) scale(1.2) rotate(0)"><circle cx="0" cy="0" r="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/></g>
+        <rect x="9" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/></g>
+      </svg>
+      </figure>
+      <div class="words">
+        <span class="no">2</span>
+        <h2>지름길로 가 볼까?</h2>
+        <p class="say">동그라미 도장을 꾹! 어라, 오른쪽에 새 길이 났어요. “이쪽으로 가면 다리를 건너지 않아도 돼!”</p>
+        <p class="grown"><b>어른 말로</b>어떤 파일을 바꿨는지에 따라 검사 하나를 건너뛰도록 설정할 수 있어요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="도착 깃발은 올라갔지만 큰 카드 오른쪽 칸에는 도장이 없어요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#CDEBFB" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#B9E2A1" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(310 58) scale(0.87) rotate(0)"><path d="M0 0V152" fill="none" stroke="#22334B" stroke-width="6"/><path d="M0 3C40 -15 51 24 97 4L79 35L97 61C52 77 38 41 0 59Z" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><circle cx="0" cy="-5" r="7" fill="#FFD063" stroke="#22334B" stroke-width="3"/><path d="M27 22l9 11l18 -16" fill="none" stroke="#22334B" stroke-width="6"/></g>
+        <g transform="translate(142 126) scale(1.22) rotate(-5)"><rect x="-90" y="-58" width="180" height="116" rx="12" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><rect x="-35" y="-66" width="70" height="19" rx="7" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><rect x="-70" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/><g transform="translate(-39 5) scale(1.2) rotate(0)"><circle cx="0" cy="0" r="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/></g>
+        <rect x="9" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/></g>
+        <text x="270" y="112" text-anchor="middle" font-size="50" style="font-weight:700" fill="#22334B">?</text>
+      </svg>
+      </figure>
+      <div class="words">
+        <span class="no">3</span>
+        <h2>한 칸이 비었네</h2>
+        <p class="say">초록 깃발까지 왔어요. 가방을 열어 보니 동그라미 옆이 텅 비었어요. “다리에 들렀다는 도장이 없잖아!”</p>
+        <p class="grown"><b>어른 말로</b>전체가 성공으로 보여도 필요한 검사가 빠질 수 있어요. 규칙만 읽어서는 오늘 어느 길로 갔는지 몰라요. 오늘 기록도 봐야 해요.</p>
+      </div>
+    </li>
+    <li class="page">
+      <figure class="pic">
+        <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 254" role="img" aria-label="친구들이 동그라미 도장 하나와 지름길의 발자국을 함께 살펴봐요." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="254" rx="0" fill="#CDEBFB" stroke="none" stroke-width="3"/><g transform="translate(8 44) scale(0.85) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(342 48) scale(0.76) rotate(0)"><path d="M0 0a14 14 0 0 1 10 -24a22 22 0 0 1 42 4a11 11 0 1 1 8 20Z" fill="#FFFEF5" stroke="none" stroke-width="3"/></g>
+        <path d="M0 191Q92 160 200 183T420 173V254H0Z" fill="#B9E2A1" stroke="none" stroke-width="3"/><path d="M17 225l-3 -5m8 6l4 -8M386 230l-3 -5m8 6l4 -8M194 218l-3 -5m8 6l4 -8" fill="none" stroke="#589973" stroke-width="3"/><g transform="translate(79 136) scale(1) rotate(0)"><path d="M-21 47v17M21 47v17" fill="none" stroke="#22334B" stroke-width="13"/><path d="M-25 6q-13 6 -18 26q-1 13 12 8l15 -13M25 6q13 6 18 26q1 13 -12 8l-15 -13" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><rect x="-29" y="1" width="58" height="54" rx="16" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><path d="M-13 7v17h26V7M-16 55V37h32v18" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><circle cx="-36" cy="-47" r="17" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="36" cy="-47" r="17" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="-36" cy="-47" r="8" fill="#FF916B" stroke="none" stroke-width="3"/><circle cx="36" cy="-47" r="8" fill="#FF916B" stroke="none" stroke-width="3"/><rect x="-47" y="-53" width="94" height="72" rx="33" fill="#D49B6A" stroke="#22334B" stroke-width="3"/><circle cx="-18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="-30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><path d="M-7 -6q7 10 14 0" fill="none" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(349 146) scale(0.87) rotate(0)"><path d="M-21 47v17M21 47v17" fill="none" stroke="#22334B" stroke-width="13"/><path d="M-25 6q-13 6 -18 26q-1 13 12 8l15 -13M25 6q13 6 18 26q1 13 -12 8l-15 -13" fill="#FFD063" stroke="#22334B" stroke-width="3"/><rect x="-29" y="1" width="58" height="54" rx="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/><path d="M-13 7v17h26V7M-16 55V37h32v18" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><path d="M-9 -39q-14 -42 10 -20q20 -25 13 8l-7 11" fill="#FF916B" stroke="#22334B" stroke-width="3"/><rect x="-47" y="-53" width="94" height="72" rx="33" fill="#FFD063" stroke="#22334B" stroke-width="3"/><circle cx="-18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="18" cy="-20" r="4" fill="#22334B" stroke="none" stroke-width="3"/><circle cx="-30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><circle cx="30" cy="-8" r="6" fill="#F78971" stroke="none" stroke-width="3"/><path d="M-9 -10L0 -15L9 -10L0 -3Z" fill="#FF9449" stroke="#22334B" stroke-width="3"/></g>
+        <g transform="translate(200 93) scale(0.84) rotate(3)"><rect x="-90" y="-58" width="180" height="116" rx="12" fill="#FFFEF5" stroke="#22334B" stroke-width="3"/><rect x="-35" y="-66" width="70" height="19" rx="7" fill="#87BFFB" stroke="#22334B" stroke-width="3"/><rect x="-70" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/><g transform="translate(-39 5) scale(1.2) rotate(0)"><circle cx="0" cy="0" r="16" fill="#74D8BB" stroke="#22334B" stroke-width="3"/></g>
+        <rect x="9" y="-26" width="62" height="62" rx="10" fill="#F0F0E7" stroke="#22334B" stroke-width="2"/></g>
+        <g transform="translate(145 195) scale(1) rotate(65)"><circle cx="0" cy="0" r="7" fill="#744626" stroke="none" stroke-width="3"/><circle cx="-6" cy="-9" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="1" cy="-11" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="8" cy="-8" r="3" fill="#744626" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(177 186) scale(1) rotate(65)"><circle cx="0" cy="0" r="7" fill="#744626" stroke="none" stroke-width="3"/><circle cx="-6" cy="-9" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="1" cy="-11" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="8" cy="-8" r="3" fill="#744626" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(209 177) scale(1) rotate(65)"><circle cx="0" cy="0" r="7" fill="#744626" stroke="none" stroke-width="3"/><circle cx="-6" cy="-9" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="1" cy="-11" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="8" cy="-8" r="3" fill="#744626" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(241 168) scale(1) rotate(65)"><circle cx="0" cy="0" r="7" fill="#744626" stroke="none" stroke-width="3"/><circle cx="-6" cy="-9" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="1" cy="-11" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="8" cy="-8" r="3" fill="#744626" stroke="none" stroke-width="3"/></g>
+        <g transform="translate(273 159) scale(1) rotate(65)"><circle cx="0" cy="0" r="7" fill="#744626" stroke="none" stroke-width="3"/><circle cx="-6" cy="-9" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="1" cy="-11" r="3" fill="#744626" stroke="none" stroke-width="3"/><circle cx="8" cy="-8" r="3" fill="#744626" stroke="none" stroke-width="3"/></g>
+      </svg>
+      </figure>
+      <div class="words">
+        <span class="no">4</span>
+        <h2>오늘 걸어온 길</h2>
+        <p class="say">곰돌이가 발자국을 따라가 봤어요. “맞아, 내가 지름길로 갔지!” 빈칸은 그대로 두고 함께 걷던 친구에게 알려 줬어요.</p>
+        <p class="grown"><b>어른 말로</b>이번 실행 기록에서 건너뛴 검사와 통과한 검사를 따로 표시해요. 빠진 칸은 확인하기 전까지 남겨 둬요.</p>
+      </div>
+    </li>
+  </ol>
+  <section class="ask">
+    <h2>함께 생각해 봐요</h2>
+    <p>어제 받은 세모 도장이 하나 있어요. 오늘 카드에 붙여도 될까요?</p>
+    <details>
+      <summary>친구의 대답 듣기</summary>
+      <p>“오늘 다리를 건넜는지 알고 싶잖아. 어제 도장은 어제 카드에 두자!”</p>
+    </details>
+  </section>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>이어서 읽기 · <a href="ci-check-audit-junior.html">초급 개발자판 읽기</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>리뷰를 읽었는데 무엇을 고치라는 걸까? · soonho-voice 초급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--paper:#fcfaf4;--panel:#fff;--scene:#f6eddc;--ink:#192f3a;--muted:#49616b;--line:#d2dbd9;
+ --brand:#116557;--soft:#e0f2eb;--accent:#a33f1f;
+ --display:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#11202a;--scene:#243747;--ink:#f6f4e9;--muted:#bad0d5;--panel:#1d303c;--brand:#8fe3c7;--line:#415964;--accent:#ffb388;--soft:#203f3d;}
+body{font:1.06rem/1.76 var(--display);margin:0;background:var(--paper);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(63rem,91%);margin:auto;padding:clamp(1.25rem,4.6vw,3.5rem) 0 3rem}
+h1,h2,figure,p,ol{margin:0}
+h1,h2{line-height:1.33;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(1.82rem,3.75vw,2.75rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.4rem,2.5vw,1.78rem);margin-bottom:.8rem}
+.shelf,.cover,.case,.sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem)}
+.shelf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:2px solid var(--ink);padding-bottom:.75rem;font-size:.95rem}
+.shelf b,.tag,.task b{color:var(--brand)}
+.shelf code{color:var(--muted);font-size:.9rem}
+.cover,.case,.sample{padding:clamp(1.85rem,4vw,3rem) 0;border-bottom:1px solid var(--line)}
+.cover p:last-child{color:var(--muted);font-size:1.13rem}
+.tag{display:block;font-weight:800;letter-spacing:.025em;font-size:.9rem;margin-bottom:.5rem}
+.pic{border-radius:1.35rem;background:var(--scene);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.scene,.diagram{--i:var(--ink);--k:#142e39;--p:var(--panel);--m:#76dbc1;--r:#ff977d;--l:#c3b6fa;--y:#ffcc62;--b:#8dbeff;--shade:#1a394422;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:730;letter-spacing:-.035em}
+svg .caption{font-weight:600}
+.wash-mint{--wash:#cff2df}
+.wash-sky{--wash:#dcecff}
+.wash-sand{--wash:#ffedc6}
+.wash-lav{--wash:#eae4fc}
+.wash-rose{--wash:#ffe1d5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}}
+:root[data-theme="dark"] .scene g[class^="wash-"]{--wash:#223d48;--shade:#09182080}
+.pic:has(.diagram){background:var(--panel);border:1px solid var(--line);border-radius:1.15rem}
+.pic .takeaway{padding:1rem 1.1rem;font-size:.98rem;color:var(--ink);background:var(--soft);line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;list-style:none;padding:1.25rem 0 0}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);padding:1.1rem 1rem;text-align:center;border-radius:1rem}
+.flow li:last-child{background:var(--soft);border-color:var(--brand)}
+.flow li+li:before{content:"→";position:absolute;left:-1.22rem;top:calc(50% - .78rem);height:1.56rem;width:1.56rem;line-height:1.5;background:var(--paper);border-radius:50%;color:var(--brand);font-weight:800}
+.flow span{display:block;color:var(--muted);font-size:.94rem}
+.flow b{font-size:1.13rem}
+.case{border:0;padding-bottom:.25rem}
+.screen{background:#152d37;color:#fff6e3;overflow:hidden;border-radius:1rem;box-shadow:0 5px 0 #102a3912}
+.screen b{display:flex;align-items:center;gap:.85rem;padding:.7rem 1.1rem;border-bottom:1px solid #36505c;color:#bcd4dd;font-size:.89rem}
+.screen b:before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#98ddc7;box-shadow:1rem 0 #ffd578,2rem 0 #fa9b77;margin-right:2.1rem}
+.screen code{display:block;font:.94rem/1.9 ui-monospace,Consolas,"Noto Sans Mono CJK KR",monospace;padding:1.2rem;white-space:pre-wrap;tab-size:2}
+.screen span{color:#a2f4d5}
+.task{padding:clamp(1rem,3.5vw,2rem);border-radius:1.15rem;background:var(--soft);margin-top:2rem}
+.task p{margin-top:.35rem;user-select:all}
+summary,a{cursor:pointer;color:var(--brand);font-weight:750;text-underline-offset:.26em}
+summary{padding:1rem 0;min-height:44px}
+details{margin-top:.65rem}
+details p{border-left:3px solid var(--brand);padding:.3rem 1rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{font-size:.94rem;padding-top:1.3rem;margin-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);word-break:normal}
+footer a{display:inline-block;padding:.55rem 0}
+@media(max-width:740px){
+ .cover,.case,.sample{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .case>div,.case figure{grid-column:auto;grid-row:auto}
+ .shelf{font-size:.88rem}
+ .flow{grid-template-columns:1fr;gap:.65rem}
+ .flow li{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.5rem;padding:.8rem 1rem}
+ .flow li+li:before{left:calc(50% - .78rem);top:-1.13rem;transform:rotate(90deg);text-align:center}
+ .flow b{text-align:right}
+ .screen code{font-size:.86rem}
+}
+@media print{
+ :root{--paper:white!important;--panel:white!important;--scene:#f6eddc!important;--ink:#111!important;--brand:#164437!important;--muted:#333!important;--soft:#eee!important}
+ .cover,.case,.sample,.task,.flow,details,figure{break-inside:avoid}
+ .scene g[class^="wash-"]{--wash:#eee!important}
+ .screen,.screen b,.screen span{color:#111;background:#fff}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="shelf"><b>초급 개발자판 · 협업과 기억</b><code>soonho-voice</code></div>
+  <header class="cover">
+    <div>
+      <span class="tag">01　오늘의 상황</span>
+      <h1>리뷰를 읽었는데 무엇을 고치라는 걸까?</h1>
+      <p>에이전트가 주문 목록에 결제 상태 필터를 붙였습니다. 민지가 필터를 켜 보니 목록은 12건인데 총 건수는 340건입니다. AI에게 리뷰 초안을 부탁했더니 칭찬과 ‘정합성 이슈’라는 말만 돌아왔습니다. 이대로 올려도 될까요?</p>
+    </div>
+    <figure class="pic">
+      <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 286" role="img" aria-label="왼쪽 리뷰 초안은 긴 줄이 가득하고 물음표가 붙었습니다. 오른쪽 쪽지는 세 줄로 끝납니다." stroke-linecap="round" stroke-linejoin="round">
+        <g class="wash-sky"><rect x="0" y="0" width="420" height="286" rx="0" fill="var(--wash)" stroke="none" stroke-width="0"/><ellipse cx="212" cy="262" rx="178" ry="12" fill="var(--shade)" stroke="none" stroke-width="0"/>
+        <g transform="rotate(-4 116 142)"><rect x="37" y="37" width="172" height="208" rx="10" fill="var(--i)" stroke="none" stroke-width="3"/><rect x="32" y="32" width="172" height="208" rx="10" fill="#fffdf6" stroke="var(--i)" stroke-width="2.5"/><rect x="32" y="32" width="172" height="38" rx="10" fill="var(--l)" stroke="var(--i)" stroke-width="2.5"/><text x="118" y="57" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--k)">리뷰 초안</text><path d="M50 92H186M50 112H176M50 132H184" fill="none" stroke="#9db0bb" stroke-width="7"/><rect x="46" y="148" width="144" height="32" rx="7" fill="var(--y)" stroke="none" stroke-width="3"/><text x="118" y="170" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--k)">정합성 이슈</text><path d="M50 200H182M50 220H140" fill="none" stroke="#9db0bb" stroke-width="7"/></g>
+        <g transform="rotate(4 318 136)"><rect x="251" y="49" width="142" height="174" rx="10" fill="var(--i)" stroke="none" stroke-width="3"/><rect x="246" y="44" width="142" height="174" rx="10" fill="#fffdf6" stroke="var(--i)" stroke-width="2.5"/><path d="M292 44V30h50v14" fill="var(--r)" stroke="var(--i)" stroke-width="2.5"/><circle cx="268" cy="86" r="9" fill="var(--b)" stroke="var(--k)" stroke-width="2"/><text x="284" y="91" text-anchor="start" font-size="15.5" style="font-weight:700" fill="var(--k)">본 것</text><circle cx="268" cy="130" r="9" fill="var(--y)" stroke="var(--k)" stroke-width="2"/><text x="284" y="135" text-anchor="start" font-size="15.5" style="font-weight:700" fill="var(--k)">되어야 하는 것</text><circle cx="268" cy="174" r="9" fill="var(--m)" stroke="var(--k)" stroke-width="2"/><text x="284" y="179" text-anchor="start" font-size="15.5" style="font-weight:700" fill="var(--k)">할 일</text></g>
+        <circle cx="205" cy="48" r="22" fill="var(--r)" stroke="var(--i)" stroke-width="2.5"/><text x="205" y="57" text-anchor="middle" font-size="27" style="font-weight:700" fill="var(--k)">?</text>
+        <path d="M196 254L300 236L310 246L300 254Z" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/><path d="M196 254l-2 -13L300 236" fill="var(--y)" stroke="var(--i)" stroke-width="2.5"/></g>
+      </svg>
+    </figure>
+  </header>
+  <section class="case">
+    <div>
+      <span class="tag">02　그림으로 분석하기</span>
+      <h2>본 것에서 할 일까지 세 문장</h2>
+      <p>코멘트 하나에는 세 가지만 적습니다. 필터를 켰을 때 본 두 숫자를 씁니다. 두 숫자가 같은 조건을 써야 한다고 씁니다. 마지막에 고칠 곳을 씁니다.</p>
+      <p style="margin-top:.8rem">‘정합성 측면의 잠재적 이슈’는 어느 숫자가 틀렸는지 알려 주지 않습니다. 읽는 사람이 되물어야 한다면 아직 덜 쓴 코멘트입니다.</p>
+    </div>
+    <figure class="pic">
+      <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 296" role="img" aria-label="본 것은 목록 12건과 총 건수 340건입니다. 둘은 같은 조건으로 세어야 합니다. 할 일은 총 건수 쿼리에 상태 조건을 넣는 것입니다." stroke-linecap="round" stroke-linejoin="round">
+        <text x="14" y="50" text-anchor="start" font-size="17" style="font-weight:700" fill="var(--i)">본 것</text>
+        <text x="14" y="150" text-anchor="start" font-size="17" style="font-weight:700" fill="var(--i)">되어야</text><text x="14" y="172" text-anchor="start" font-size="17" style="font-weight:700" fill="var(--i)">하는 것</text>
+        <text x="14" y="260" text-anchor="start" font-size="17" style="font-weight:700" fill="var(--i)">할 일</text>
+        <rect x="96" y="14" width="132" height="62" rx="11" fill="var(--b)" stroke="var(--k)" stroke-width="2"/><text x="162.0" y="39" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--k)">목록</text><text x="162.0" y="60" text-anchor="middle" font-size="16" style="font-weight:700" fill="var(--k)">12건</text>
+        <rect x="274" y="14" width="132" height="62" rx="11" fill="var(--r)" stroke="var(--k)" stroke-width="2"/><text x="340.0" y="39" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--k)">총 건수</text><text x="340.0" y="60" text-anchor="middle" font-size="16" style="font-weight:700" fill="var(--k)">340건</text>
+        <path d="M242 40h18M242 50h18M258 34l-14 22" fill="none" stroke="var(--i)" stroke-width="3"/>
+        <path d="M162 82v28m-6 -7l6 7l6 -7" fill="none" stroke="var(--i)" stroke-width="3"/><path d="M340 82v28m-6 -7l6 7l6 -7" fill="none" stroke="var(--i)" stroke-width="3"/>
+        <rect x="96" y="120" width="310" height="62" rx="11" fill="var(--y)" stroke="var(--k)" stroke-width="2"/><text x="251.0" y="145" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--k)">두 숫자를 같은 조건으로 센다</text><text x="251.0" y="166" text-anchor="middle" font-size="16" style="font-weight:700" fill="var(--k)">결제 완료인 주문만</text>
+        <path d="M251 188v28m-6 -7l6 7l6 -7" fill="none" stroke="var(--i)" stroke-width="3"/>
+        <rect x="96" y="226" width="310" height="58" rx="11" fill="var(--m)" stroke="var(--k)" stroke-width="2"/><text x="251.0" y="251" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--k)">총 건수 쿼리에 조건 추가</text><text x="251.0" y="272" text-anchor="middle" font-size="16" style="font-weight:700" fill="var(--k)">status</text>
+      </svg>
+      <p class="takeaway">틀린 두 숫자를 나란히 적으면 설명이 짧아집니다. 고칠 위치까지 적으면 되묻지 않습니다.</p>
+    </figure>
+  </section>
+  <ol class="flow" aria-label="사례의 세 가지 관찰">
+    <li><span>목록</span><b>12건</b></li>
+    <li><span>총 건수</span><b>340건</b></li>
+    <li><span>고칠 곳</span><b>총 건수 쿼리</b></li>
+  </ol>
+  <section class="sample">
+    <div>
+      <span class="tag">03　실무에서 읽는 법</span>
+      <h2>검사기가 잡는 것과 사람이 볼 것</h2>
+      <p>문장 검사기는 느낌표, 인사말, 섞인 끝맺음과 긴 문장을 찾습니다. ‘고칠 것’은 바꾸고 ‘볼 것’은 읽어 보고 정합니다. 총 건수가 정말 340건인지는 검사기가 모릅니다. 필터를 직접 켜서 확인하세요.</p>
+    </div>
+    <figure class="screen"><b>가상 리뷰 · 고치기 전과 후</b><code>전반적으로 훌륭한 PR입니다! 다만 정합성 이슈가 있어 보입니다.
+고칠 것  느낌표를 뺀다
+고칠 것  인사, 칭찬, 예고를 빼고 본 것부터 쓴다
+볼 것    이음말을 빼거나 바꾼다
+
+결제 완료로 걸러도 총 건수가 340건으로 나온다.
+목록과 같은 조건으로 세어야 한다.
+총 건수 쿼리에도 status 조건을 넣어라.
+<span>걸린 것이 없다.</span></code></figure>
+  </section>
+  <section class="task">
+    <b>직접 요청해 보기</b>
+    <p>$soonho-voice 이 PR에서 본 문제를 리뷰 코멘트로 써 줘. 결제 완료로 거르면 목록은 12건인데 총 건수는 340건이야. 본 것, 되어야 하는 것, 할 일을 세 문장 안에 쓰고 올리지는 마.</p>
+  </section>
+  <details>
+    <summary>검사기에 걸린 문장이 없으면 바로 올려도 될까요?</summary>
+    <p>문장 모양만 통과한 것입니다. 숫자를 다시 확인하고 총 건수를 쓰는 다른 화면이 있는지 보세요. 잘 모르는 부분은 단정하지 말고 물어봅니다. 초안을 읽어 본 뒤 올리라고 말할 때만 올립니다.</p>
+  </details>
+  <p>이어서 읽기 · <a href="build-html-artifacts-junior.html">회의에서 바로 비교할 수 있는 한 장</a></p>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="soonho-voice-eli5.html">다섯 살 버전</a></p>
+  </footer>
+</main>
+</body>
+</html>

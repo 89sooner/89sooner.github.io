@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>‘아니다’는 존댓말이 아니다 · soonho-voice 고급 개발자판</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#112b38;--soft:#455e6b;--paper:#fff;--line:#c6d7da;--teal:#07685e;--pale:#e1f4eb;--wire:#316b80;--tint:#e5effb;--blue:#1d4f86;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d28;--fg:#edf6fa;--soft:#bad0db;--paper:#172c39;--line:#446273;--teal:#8de7c9;--pale:#183d3a;--wire:#86c9dc;--tint:#203b55;--blue:#abd4ff}}
+body,h1,h2,figure,p,pre{margin:0}
+body{background:var(--bg);color:var(--fg);font:1.06rem/1.85 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+main{width:min(96%,62rem);padding:clamp(12px,3vw,32px);margin:auto}
+header,section,.ask{padding-block:2.1rem;border-bottom:1px solid var(--line)}
+.cover,.plan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center}
+.cover{padding-top:1.2rem}
+.tag,.source,nav,button{display:flex;align-items:center;gap:.8rem;font-weight:750;flex-wrap:wrap}
+.tag,.kicker{font-size:.87rem;color:var(--teal);font-weight:800;letter-spacing:.035em}
+.tag code{background:var(--pale);padding:.14rem .56rem;border-radius:.45rem;letter-spacing:0}
+code,pre{font-family:var(--mono);letter-spacing:0}
+h1,h2{letter-spacing:-.052em;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4.1vw,2.8rem);margin:.75rem 0 1rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.72rem);margin:.36rem 0 1.1rem}
+.cover p,.hint,footer{color:var(--soft)}
+svg{display:block;width:100%;height:auto;font:650 16px system-ui,sans-serif;letter-spacing:-.02em}
+.blueprint{font-family:var(--mono);border-radius:1.25rem}
+nav{margin-top:1rem;font-size:.94rem}
+a{color:var(--teal);text-underline-offset:.25em}
+.map{background:var(--paper);border:1px solid var(--line);border-radius:1.1rem;padding:.75rem}
+.architecture{max-width:28rem;margin:auto}
+.unit,.port,.end{--title:var(--fg);--sub:var(--soft);--box:var(--bg);--edge:var(--line)}
+.port{--title:var(--blue);--box:var(--tint);--edge:var(--blue)}
+.end{--title:var(--teal);--box:var(--pale);--edge:var(--teal)}
+.architecture g rect{fill:var(--box);stroke:var(--edge);stroke-width:1.4}
+.architecture g path{stroke:var(--wire)}
+.hint{font-size:.95rem}
+.source{justify-content:space-between;margin-top:1.2rem;background:#223848;color:#9cf1d5;font:700 .88rem/1.5 var(--mono);border-radius:1rem 1rem 0 0;padding:.5rem 1.2rem;min-height:3.65rem}
+button{font:700 .86rem/1.4 system-ui;color:#fff;background:#354f61;cursor:pointer;border:1px solid #7f9eb0;border-radius:.6rem;padding:.35rem .76rem;min-height:44px}
+pre,.result{white-space:pre;overflow:auto;line-height:1.7;font-size:.95rem;tab-size:4}
+pre{padding:1.1rem 1.35rem;background:#0d2130;color:#e5f4ff;border-radius:0 0 1rem 1rem}
+.result{display:block;padding:.85rem 1.15rem;border-left:4px solid var(--teal);background:var(--pale);margin-bottom:1rem;border-radius:.18rem .8rem .8rem .18rem}
+.run .kicker:last-of-type{margin:1.3rem 0 .5rem}
+.ask>p{background:var(--tint);padding:1.2rem 1.4rem;border-radius:.9rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:750;color:var(--teal);padding:.6rem 0}
+:focus-visible{outline:3px solid #df863f;outline-offset:3px}
+footer{font-size:.88rem;padding:1.5rem 0}
+footer p+p{margin-top:.55rem}
+@media(max-width:760px){
+ main{width:100%;padding:1.1rem}
+ body{font-size:1rem}
+ .cover,.plan{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .cover{padding-top:.65rem}
+ header,section,.ask{padding-block:1.55rem}
+ .pic{width:min(100%,28rem);margin:auto}
+ .map{padding:.24rem;margin-inline:-.35rem}
+ .source,pre,.result{padding-inline:.85rem}
+ pre,.result{font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media print{
+ :root,:root:not([data-theme]),:root[data-theme]{color-scheme:light;--bg:white;--fg:black;--soft:#234;--paper:white;--line:#aaa;--pale:#eee;--teal:#064e43;--tint:#eef;--blue:#235;--wire:#346}
+ nav,button{display:none}
+ main{width:100%;padding:0}
+ figure,pre,h2,details{break-inside:avoid}
+ .source,pre,.result{background:white;color:black;white-space:pre-wrap;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <div class="tag">고급 개발자판 <code>soonho-voice</code></div>
+      <h1>‘아니다’는 존댓말이 아니다</h1>
+      <p>조사 보고서의 끝맺음을 ‘~다’로 맞췄는데 검사기가 존댓말이 섞였다고 경고한다. 걸린 문장은 ‘원인은 캐시가 아니다.’ 하나다. 끝에 붙은 ‘니다’만 보고 판정했기 때문이다. 바로 앞 글자의 받침을 보면 ‘맞습니다’와 ‘아니다’가 갈라진다.</p>
+      <nav aria-label="이 책의 목차">
+        <a href="#plan">구조도</a>
+        <a href="#run">실행 코드</a>
+        <a href="#ask">직접 요청</a>
+      </nav>
+    </div>
+    <figure class="pic">
+      <svg class="blueprint" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 290" role="img" aria-label="맞습니다는 니다 앞 글자에 비읍 받침이 있어 존댓말이고 아니다는 받침이 없어 평서문이다." stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0" y="0" width="420" height="290" rx="15" fill="#132F44" stroke="none" stroke-width="3"/>
+        <path d="M20 62h380M20 84h380M20 106h380M20 128h380M20 150h380M20 172h380M20 194h380M20 216h380M20 238h380M20 260h380M20 282h380" fill="none" stroke="#1E3D53" stroke-width="1"/>
+        <text x="210" y="40" text-anchor="middle" font-size="18" style="font-weight:700" fill="#CEF1F8">‘니다’ 바로 앞 글자의 받침</text>
+        <rect x="18" y="84" width="40" height="46" rx="7" fill="#24455C" stroke="#CEF1F8" stroke-width="1.6"/><text x="38" y="115" text-anchor="middle" font-size="25" style="font-weight:700" fill="#E8F6FA">맞</text><rect x="63" y="84" width="40" height="46" rx="7" fill="#74D8BB" stroke="#CEF1F8" stroke-width="1.6"/><text x="83" y="115" text-anchor="middle" font-size="25" style="font-weight:700" fill="#22334B">습</text><rect x="108" y="84" width="40" height="46" rx="7" fill="#24455C" stroke="#CEF1F8" stroke-width="1.6"/><text x="128" y="115" text-anchor="middle" font-size="25" style="font-weight:700" fill="#E8F6FA">니</text><rect x="153" y="84" width="40" height="46" rx="7" fill="#24455C" stroke="#CEF1F8" stroke-width="1.6"/><text x="173" y="115" text-anchor="middle" font-size="25" style="font-weight:700" fill="#E8F6FA">다</text>
+        <rect x="250" y="84" width="40" height="46" rx="7" fill="#FFD063" stroke="#CEF1F8" stroke-width="1.6"/><text x="270" y="115" text-anchor="middle" font-size="25" style="font-weight:700" fill="#22334B">아</text><rect x="295" y="84" width="40" height="46" rx="7" fill="#24455C" stroke="#CEF1F8" stroke-width="1.6"/><text x="315" y="115" text-anchor="middle" font-size="25" style="font-weight:700" fill="#E8F6FA">니</text><rect x="340" y="84" width="40" height="46" rx="7" fill="#24455C" stroke="#CEF1F8" stroke-width="1.6"/><text x="360" y="115" text-anchor="middle" font-size="25" style="font-weight:700" fill="#E8F6FA">다</text>
+        <path d="M83 134v26m-6 -7l6 7l6 -7M270 134v26m-6 -7l6 7l6 -7" fill="none" stroke="#FFFEF5" stroke-width="3"/>
+        <rect x="18" y="166" width="175" height="44" rx="9" fill="#24455C" stroke="#74D8BB" stroke-width="2"/><text x="105" y="193" text-anchor="middle" font-size="14.5" style="font-weight:700" fill="#E8F6FA">받침 ㅂ, 나머지 17</text>
+        <rect x="228" y="166" width="175" height="44" rx="9" fill="#24455C" stroke="#FFD063" stroke-width="2"/><text x="315" y="193" text-anchor="middle" font-size="14.5" style="font-weight:700" fill="#E8F6FA">받침 없음, 나머지 0</text>
+        <rect x="18" y="226" width="175" height="42" rx="21" fill="#74D8BB" stroke="none" stroke-width="3"/><text x="105" y="254" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">존댓말</text>
+        <rect x="228" y="226" width="175" height="42" rx="21" fill="#FFD063" stroke="none" stroke-width="3"/><text x="315" y="254" text-anchor="middle" font-size="19" style="font-weight:700" fill="#22334B">평서문</text>
+      </svg>
+    </figure>
+  </header>
+  <section class="case plan" id="plan">
+    <div>
+      <div class="kicker">01　아키텍처</div>
+      <h2>문장을 고른 다음 따로 판정한다</h2>
+      <p>코드와 인용문을 먼저 뺀다. 남이 쓴 말과 코드에 든 느낌표까지 고치라고 하면 안 되기 때문이다. 표의 칸에서는 길이와 끝맺음을 보지 않는다. 남은 글을 문장으로 나눠 끝맺음과 길이를 따로 본다.</p>
+      <p style="margin-top:.8rem">완성형 한글의 코드에는 받침 순서가 들어 있다. 글자 코드에서 ‘가’의 코드를 빼고 28로 나눈 나머지가 17이면 받침은 ㅂ이다. 그래서 낱말 목록 없이도 ‘합니다’, ‘맞습니다’, ‘됩니까’를 찾는다.</p>
+      <p style="margin-top:.8rem">해요체에는 이 규칙이 통하지 않는다. ‘요’로 끝나는 말에서 ‘필요’와 ‘중요’ 같은 명사를 따로 뺀다. 두 규칙 모두 문장의 모양만 본다. 내용이 맞는지는 판정하지 못한다.</p>
+    </div>
+    <figure class="map">
+      <svg class="architecture" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 400" role="img" aria-label="초안에서 코드와 인용문을 빼고 문장을 나눈 뒤 끝맺음과 길이를 따로 판정해 고칠 것과 볼 것으로 모은다." stroke-linecap="round" stroke-linejoin="round">
+        <path d="M210 76v28m-6 -7l6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="3"/>
+        <path d="M210 180v16H104v16m-6 -7l6 7l6 -7M210 196H316v16m-6 -7l6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="3"/>
+        <path d="M104 288v16H316v-16M210 304v16m-6 -7l6 7l6 -7" fill="none" stroke="var(--wire)" stroke-width="3"/>
+        <g class="port"><rect x="45" y="6" width="330" height="70" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="210.0" y="36" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">초안</text><text x="210.0" y="60" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">Markdown 또는 HTML</text></g>
+        <g class="unit"><rect x="45" y="110" width="330" height="70" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="210.0" y="140" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">문장만 고르기</text><text x="210.0" y="164" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">코드와 인용문은 뺀다</text></g>
+        <g class="unit"><rect x="10" y="218" width="188" height="70" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="104.0" y="248" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">끝맺음</text><text x="104.0" y="272" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">‘니다’ 앞 글자의 받침</text></g>
+        <g class="unit"><rect x="222" y="218" width="188" height="70" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="316.0" y="248" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">길이와 꾸밈</text><text x="316.0" y="272" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">어절 수와 느낌표</text></g>
+        <g class="end"><rect x="42" y="326" width="336" height="70" rx="12" fill="none" stroke="#22334B" stroke-width="3"/><text x="210.0" y="356" text-anchor="middle" font-size="18" style="font-weight:700" fill="var(--title)">고칠 것과 볼 것</text><text x="210.0" y="380" text-anchor="middle" font-size="15" style="font-weight:700" fill="var(--sub)">고칠 것이 있으면 종료 코드 1</text></g>
+      </svg>
+    </figure>
+  </section>
+  <section class="run" id="run">
+    <div class="kicker">02　실행과 검증</div>
+    <h2>끝 글자와 받침의 판정을 나란히 놓는다</h2>
+    <p class="hint">독립 예제를 example.py로 저장하고 Python 3.10 이상에서 <code>python3 example.py</code>로 실행한다. 가상 문장과 표준 라이브러리만 사용한다.</p>
+    <div class="source">example.py</div>
+    <pre><code class="language-python">def final(char):
+    # 받침 없음까지 28가지가 차례로 반복된다.
+    return (ord(char) - ord("가")) % 28
+
+def by_ending(sentence):
+    return sentence.rstrip(".?").endswith(("니다", "니까"))
+
+def by_final(sentence):
+    body = sentence.rstrip(".?")
+    return by_ending(sentence) and len(body) &gt; 2 and final(body[-3]) == 17
+
+draft = [
+    ("총 건수가 맞지 않습니다.", True),
+    ("원인은 캐시가 아니다.", False),
+    ("이대로 병합해도 됩니까?", True),
+    ("응답이 늦으니까.", False),
+    ("같은 조건으로 센다.", False),
+]
+for text, polite in draft:
+    print(text, by_ending(text), by_final(text))
+    assert by_final(text) is polite
+print("끝 글자만 본 오판", sum(by_ending(t) != p for t, p in draft))</code></pre>
+    <div class="kicker">예상 출력</div>
+    <code class="result">총 건수가 맞지 않습니다. True True
+원인은 캐시가 아니다. True False
+이대로 병합해도 됩니까? True True
+응답이 늦으니까. True False
+같은 조건으로 센다. False False
+끝 글자만 본 오판 2</code>
+    <p>둘째와 넷째 줄에서 두 판정이 갈린다. 끝 글자만 보면 멀쩡한 평서문 두 개를 고치라고 한다. 이 예제는 판정 하나만 옮긴 것이다. 실제 검사기는 문장 끝의 따옴표와 괄호도 지운 뒤에 판정한다.</p>
+  </section>
+  <div class="ask" id="ask">
+    <div class="kicker">03　실무 적용</div>
+    <h2>직접 요청해 보기</h2>
+    <p>$soonho-voice 이 조사 보고서의 끝맺음을 ‘~다’로 맞추고 긴 문장을 나눠 줘. 숫자와 결론은 바꾸지 마. 검사기가 잘못 잡은 문장이 있으면 따로 알려 줘.</p>
+    <details>
+      <summary>검사기를 통과하면 사람이 쓴 글처럼 읽힐까?</summary>
+      <p>보장하지 않는다. 짧고 꾸밈없는 문장도 내용이 비어 있을 수 있다. 검사기는 고칠 곳을 좁히는 데 쓴다. 첫 문장에 결론이 있는지, 숫자가 맞는지는 직접 읽고 확인한다.</p>
+    </details>
+  </div>
+  <p style="margin-top:1rem">이어서 읽기 · <a href="build-html-artifacts-advanced.html">한 데이터에서 두 화면 만들기</a></p>
+  <footer>
+    <p><a href="../index.html">그림책 도서관으로 돌아가기</a></p>
+    <p>같은 주제를 더 쉽게 · <a href="soonho-voice-junior.html">초급 개발자판</a></p>
+  </footer>
+</main>
+</body>
+</html>

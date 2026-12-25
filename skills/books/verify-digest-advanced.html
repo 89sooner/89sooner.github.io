@@ -166,7 +166,7 @@ for (name, msg), n in groups.most_common(1):
     <div class="kicker">예상 출력</div>
     <code class="result">FAIL
 test 2 expected 200 got 409</code>
-    <p>정리 단계의 OK는 테스트의 종료 코드 1을 바꾸지 못한다. 요약 공간을 늘리거나 줄여도 같은 판정이 나와야 한다. 누락된 단계는 상세 보고에서 미실행으로 남긴다.</p>
+    <p>정리 단계의 OK는 테스트의 종료 코드 1을 바꾸지 못한다. 요약 공간을 늘리거나 줄여도 같은 판정이 나와야 한다. 누락된 단계는 프로젝트 규칙이 허락하면 따로 실행하고, 그래도 결과가 없으면 상세 보고에 미실행으로 남긴다. 종료 코드가 0인 단계도 버전과 커밋이 설정과 같은지, 도구가 규칙대로 판정했는지 확인한다.</p>
   </section>
   <div class="ask" id="ask">
     <div class="kicker">03　실무 적용</div>
